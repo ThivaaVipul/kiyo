@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:kiyo/features/update/widgets/update_banner.dart';
 import 'package:kiyo/l10n/app_localizations.dart';
+import 'package:kiyo/ui/whole_word_text.dart';
 
 /// A stand-in until the course path arrives in M4.
 class HomePage extends StatelessWidget {
@@ -28,9 +29,9 @@ class HomePage extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           children: [
             const UpdateBanner(),
-            Text(l10n.homeHeadline, style: text.headlineMedium),
+            WholeWordText(l10n.homeHeadline, style: text.headlineMedium!, textAlign: TextAlign.start),
             const SizedBox(height: 8),
-            Text(l10n.homeSoon, style: text.bodyLarge),
+            WholeWordText(l10n.homeSoon, style: text.bodyLarge!, textAlign: TextAlign.start),
           ],
         ),
       ),
