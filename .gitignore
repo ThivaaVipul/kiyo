@@ -1,0 +1,33 @@
+# Python (lesson tools and release tooling)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Kotlin compiler sessions (created by Gradle builds)
+.kotlin/
+
+# Release workflow output
+release-notes.md
+dist/
+
+# Signing keys never enter the repo
+*.jks
+*.keystore
+key.properties
+
+# Voice models and work files stay on the PC; only the finished clips are committed
+tools/.models/
+tools/.work/
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local secrets (for example a voice service key) never enter the repo
+*.local.json
+.env

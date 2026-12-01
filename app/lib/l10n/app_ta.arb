@@ -1,0 +1,18 @@
+{
+  "@@locale": "ta",
+  "appTitle": "Kiyo",
+  "homeHeadline": "அன்றாடச் சிங்களம் கற்போம்",
+  "homeSoon": "பாடங்கள் விரைவில் வருகின்றன.",
+  "settingsTitle": "அமைப்புகள்",
+  "settingsLanguage": "மொழி",
+  "languageTamil": "தமிழ்",
+  "languageEnglish": "English",
+  "settingsVersion": "பதிப்பு {version}",
+  "settingsLocalBuild": "உள்ளூர்ப் பதிப்பு",
+  "settingsCheckUpdates": "புதுப்பிப்பைச் சரிபார்",
+  "updateReady": "Kiyo {version} தயார்",
+  "updateAction": "புதுப்பி",
+  "updateDismiss": "பிறகு",
+  "updateLatest": "சமீபத்திய பதிப்பு உங்களிடம் உள்ளது",
+  "updateFailed": "புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை"
+}

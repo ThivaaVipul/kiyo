@@ -1,0 +1,28 @@
+{
+  "@@locale": "en",
+  "appTitle": "Kiyo",
+  "homeHeadline": "Learn everyday Sinhala",
+  "homeSoon": "Lessons are on their way.",
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "languageTamil": "தமிழ்",
+  "languageEnglish": "English",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "settingsLocalBuild": "Local build",
+  "settingsCheckUpdates": "Check for updates",
+  "updateReady": "Kiyo {version} is ready",
+  "@updateReady": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "updateAction": "Update",
+  "updateDismiss": "Not now",
+  "updateLatest": "You have the latest version",
+  "updateFailed": "Couldn't check for updates"
+}

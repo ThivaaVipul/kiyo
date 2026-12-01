@@ -1,0 +1,20 @@
+# Normalize to LF in the repo and working tree, Windows included.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.jks binary
+*.keystore binary
+*.ogg binary
+*.opus binary
+*.m4a binary
+*.wav binary
+*.mp4 binary

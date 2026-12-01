@@ -1,0 +1,43 @@
+name: kiyo
+description: "Learn everyday Sinhala through Tamil and English."
+publish_to: 'none'
+
+# The release workflow sets the real version and build number on each release
+# (scripts/release); this is the first release's version.
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  equatable: ^3.0.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.2
+  flutter_localizations:
+    sdk: flutter
+  go_router: ^17.5.0 # 18 moves to the standalone material_ui library
+  http: ^1.6.0
+  intl: any # the version flutter_localizations pins
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  bloc_test: ^10.0.1
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  # Bundled so Sinhala and Tamil look and shape the same on every phone (SIL Open Font
+  # License, assets/fonts/OFL.txt). The Latin face is picked in the look pass.
+  fonts:
+    - family: NotoSansSinhala
+      fonts:
+        - asset: assets/fonts/NotoSansSinhala.ttf
+    - family: NotoSansTamil
+      fonts:
+        - asset: assets/fonts/NotoSansTamil.ttf

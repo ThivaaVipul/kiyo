@@ -1,0 +1,149 @@
+# Kiyo architecture
+
+How Kiyo is built. The product decisions are in [PLAN.md](PLAN.md). Sections marked M0 are settled by the risk checks.
+
+## The parts
+
+```
+ on the PC (checked in CI)                          the phone
+ +----------------------------------+         +-----------------------------+
+ | content/  lessons as text        |         | Flutter app (app.kiyo)      |
+ | tools/    check, helper letters, |  pack   |  lessons, practice, reviews |
+ |           voice, clip checks,    +-------->|  (FSRS), letters, signs,    |
+ |           mouth tracks, pack     | assets  |  characters and motion;     |
+ |                                  |         |  progress in SQLite         |
+ +----------------------------------+         +--------------+--------------+
+                                                             | online only
+                                        Google speech recognition (Speak and check)
+                                        GitHub Releases (update check, family build)
+```
+
+- **Lessons** (`content/`): every phrase, dialogue, tip, letter set and sign as text files: the single source of truth.
+- **Tools** (`tools/`, Python): check the lessons, generate the helper lines, voice the clips, check each clip, work out the mouth tracks, and pack everything for the app.
+- **The app** (`app/`): one Flutter app for Android. All it teaches is inside it; only Speak and check and the update check go online.
+- No server, no accounts, nothing stored off the phone.
+
+## Repository layout
+
+```
+kiyo/
+  app/                    Flutter app (Android)
+    assets/content/       packed lessons (made by tools/pack, committed)
+    assets/audio/         voice clips (made by tools/voice, committed)
+    assets/art/           SVG art: cast in parts, scene kit, props, path, badges
+    assets/sfx/           feedback sounds
+    lib/app/              shell, router, theme and motion tokens, l10n
+    lib/core/             content, helper lines, audio, srs, db, speech, settings
+    lib/art/              characters, scenes, particles, the motion set
+    lib/features/         home, lesson, practice, review, letters, signs, settings, onboarding
+    test/                 unit, widget and golden tests (key animation frames included)
+    test_preview/         frame renders, contact sheets and preview clips (git-excluded)
+  content/
+    lessons/              one YAML file per lesson
+    letters.yaml          letter sets and their sign words
+    signs.yaml            the signs: kind, lines, colours
+    cast.yaml             the characters: name, look, voice
+    voices.yaml           the voice models and their settings
+    audio.lock.json       per clip: text hash, voice, check results (made by tools/voice)
+  tools/                  Python: check, letters, voice, pack, with tests
+  docs/                   PLAN.md, ARCHITECTURE.md, CONTENT.md (writing guide, M2)
+  .github/workflows/      ci.yml, release.yml
+```
+
+## Lessons as data
+
+A phrase, in a lesson file:
+
+```yaml
+phrases:
+  - id: canteen.tea-please          # stable: progress and clips hang on it
+    si: මට තේ එකක් දෙන්න             # spoken form
+    ta: எனக்கு ஒரு தேநீர் தாருங்கள்
+    en: Give me a tea, please.
+    tip:                              # optional, one line each
+      ta: ...
+      en: ...
+    checked: [wiktionary, translator] # the sources it was checked against
+```
+
+- **A lesson:** `id`, `unit`, `title` (ta, en), `scene` (which scene kit to set), `dialogue` (lines of a cast member and a phrase id), `new` (the phrase ids it teaches), optional `tips` and practice settings. Phrases can be shared between lessons by id.
+- **A letter set:** the letters, a sound hint per letter, and the sign words it unlocks.
+- **A sign:** `kind` (bus board, shop, street, office), its lines (Sinhala, plus Tamil and English where real signs carry them), colours.
+- **A cast member:** name, look (which body, face and colour parts), and voice. Each character always speaks with the same voice.
+
+`tools/check` refuses: duplicate or changed ids, missing Tamil or English, a phrase without sources, a dialogue line pointing nowhere, a sign word using letters its set hasn't taught yet, and text with stray characters (wrong joiners, mixed scripts).
+
+`tools/pack` writes one JSON file per lesson plus an index into `app/assets/content/`, with the helper lines and mouth tracks already in it, so the app never converts scripts or analyses audio itself.
+
+## Helper letters (M0c)
+
+Sinhala and Tamil are both abugidas (consonants carrying vowel signs) from the same family, so one table plus a few rules converts Sinhala to Tamil letters, and another to English letters:
+
+- consonants with their built-in vowel, the vowel killer (al-lakuna) and the vowel signs, short and long;
+- joined letters unpacked to their sounds: yansaya (consonant + ya), rakaransaya (consonant + ra), repaya (ra + consonant) and touching letters;
+- the half-nasal letters (ng-g, n-d, m-b) written as a nasal plus the consonant;
+- in the Tamil letters, க ச ட த ப always mean the hard sound; a voiced sound gets a small ³ after its syllable, following the convention Tamil already uses for Sanskrit words (தெ³ is "de"), and the "ae" vowels get a small ᵃ (கேᵃம is "kǣma"). Aspirated letters are written plain (spoken Sinhala doesn't aspirate them); ශ and ෂ become ஷ, ස ஸ, ජ ஜ, ං ங்; න is ந at the start of a word and before த, otherwise ன;
+- English letters follow the everyday Sri Lankan way of writing Sinhala (th for the dental t, t for the retroflex one, w for ව), with a line over long vowels (ā ī ū ē ō) and æ, ǣ for the "ae" sounds. Doubled vowels were ruled out: Tamil readers take "ee" as ஈ.
+
+The letter tables are data (`tools/letters/table.psv`, UTF-8) and the converter is plain code, so the rules can be read and changed without touching logic. A golden list (124 rows in M0, about 300 by M2) pins every rule. The app shows the generated lines and draws the marks small and in a softer colour.
+
+## Voices and clips (M0a, M2)
+
+- `content/cast.yaml` gives each character a voice; `content/voices.yaml` holds the voice models and settings. Two voices to start (picked in M0a): SinhalaVITS F2 "Sanuki" (a woman) and M2 "Roshan" (a man), VITS models from Dialog Axiata and the University of Moratuwa (MPL-2.0), run on the PC with Coqui TTS. Each checkpoint is scanned for unsafe pickle content and loaded weights-only.
+- `tools/voice` voices every phrase and dialogue line whose text changed, at normal speed only. Slow playback is the app's job (75%, pitch kept).
+- Each clip: silence trimmed, loudness evened, mono, compressed (Opus or AAC, decided in M2), around 8 KB a phrase.
+- Each clip is checked: transcribed back by a recognizer that knows Sinhala and compared with its phrase; loudness, clipping and noise measured. Failures are voiced again or flagged.
+- Each clip also gets a **mouth track**: the clip's loudness sampled at 30 frames a second and turned into 4 mouth shapes (closed, small, open, wide), so a character talks in time with its voice.
+- `content/audio.lock.json` records each clip's text hash, voice and check results. CI fails if a clip is missing or its phrase changed after voicing.
+- A voice service key, if the chosen voice needs one, lives only on the PC or in GitHub secrets, never in the app.
+
+## Motion and art (M0d, M3)
+
+Playful and game-like, done properly: everything moves with purpose, and every piece is checked frame by frame.
+
+- **Style:** flat vector art with rounded, geometric shapes and bold, friendly colours, set in everyday Sri Lankan places (a bus, a three-wheeler, a shop, a canteen, a campus). Kiyo's own cast and look, nothing copied.
+- **The cast:** a few characters drawn in parts (body, head, eyes, brows, mouth shapes, arms) as SVG, so one drawing can blink, talk, point, cheer and look sad. Parts are shared across characters to keep the art consistent and the workload sane.
+- **Scenes:** a kit of backgrounds and props per situation, combined by the lesson's `scene` instead of drawn one by one.
+- **Drawing:** SVGs compiled ahead of time (vector_graphics), so the phone draws them fast, at any screen size, without blur.
+- **Motion:** Flutter's own animation (controllers, springs, tween sequences, flutter_animate for sequences) and a small painter for particles (confetti, sparkles, the streak flame). No Rive or Lottie: both are authored in visual editors, while SVG and code can be written, rendered and tested by an agent.
+- **The motion set:** a closed list of named motions with their timings and curves in `lib/app/motion.dart`: press (buttons squash and spring back), right (pop, tick, sparkle), wrong (shake, soft tint), progress (the bar fills with a shine), celebration (the cast cheers, confetti), streak (the flame counts up), unlock (a path node bounces open), idle (breathing, blinking), talk (mouth track), react (happy, thinking, sad). Widgets use these, never their own timings.
+- **Talking:** while a dialogue clip plays, its speaker's mouth follows the clip's mouth track in step with the playback position; the listener idles and reacts.
+- **Sound and touch:** short sounds for right, wrong and lesson done, picked with earshot, and a light haptic tap. Both can be switched off.
+- **Reduced motion:** when the phone asks for less motion (`MediaQuery.disableAnimations`), every animation has a calm, static version: no bouncing, no confetti, characters still.
+- **Performance:** smooth on a mid-range phone at 60 frames a second, and at 90 or 120 where the screen allows. Characters and particles sit behind repaint boundaries so they redraw alone; no expensive blurs or layers in loops; frame timings checked in a profile build.
+
+**How the agent builds and verifies it:** a dedicated graphics and motion agent takes one piece at a time (a character, a scene kit, one motion). For each piece it writes the SVG or code, then a frame test that steps a fixed clock and renders key frames to PNG. From those it makes a contact sheet and a short silent preview clip (ffmpeg) in `test_preview/`, and checks the frames itself: shapes, spacing, timing, easing, nothing clipped, Tamil and large text intact. A few key frames become golden tests, so later changes can't break the art unnoticed. Claude reviews each piece before it is merged, and the slow-emulator timing check runs before each release.
+
+## The app
+
+- Flutter, Android only, `minSdk 26`, package `app.kiyo`, Tamil and English (gen-l10n, ARB files; Tamil first). Release APKs for 64-bit and 32-bit ARM; an app bundle for Play later.
+- Feature-first: `lib/app/` (shell, go_router, theme and motion tokens), `lib/core/` (content loader, helper-line rendering, audio player, SRS, database, speech, settings), `lib/art/` (cast, scenes, particles, motions), `lib/features/<feature>/`. Cubits with Equatable state; package imports.
+- **Content:** the packed JSON, read from assets one lesson at a time; read-only.
+- **Progress** (drift, SQLite): lessons done, each phrase's review state, the daily log (goal, streak), settings. Included in Android's backup.
+- **Reviews:** FSRS schedules each phrase. The day's reviews come before new lessons, capped so a missed week doesn't turn into a wall.
+- **Audio:** bundled clips through just_audio, normal and slow; the playback position drives the talking mouths.
+- **Practice:** each type is a widget fed by lesson data: listen and pick, build the sentence, listen and reply, read the sign, speak and check.
+- **Signs** are drawn in Flutter from `signs.yaml` (board shapes, colours, the bundled fonts), so no photos are needed.
+- **Speak and check:** Android's speech recognizer (Google) with the Sinhala locale. Matching ignores spacing, joiners and small slips, and accepts close attempts. Offered only when online; the microphone is asked for on first use, after a one-line notice that the voice goes to Google.
+- **Reminder:** one local notification a day at the learner's time (inexact, so no exact-alarm permission).
+- **Updates (family build):** once a day the app checks the latest GitHub release with a light request and offers the new APK, which downloads in the browser. The Play build turns this off (a build flag).
+- **Report a mistake:** opens the email app with the phrase id, lesson and app version.
+- **Permissions:** `INTERNET` (speech check, update check), `RECORD_AUDIO` (speech check), `POST_NOTIFICATIONS` (reminder). Nothing else.
+
+## Showing Sinhala and Tamil (M0b)
+
+Noto Sans Sinhala and Noto Sans Tamil are bundled (SIL Open Font License), with a Latin face picked in the look pass. Flutter shapes text with HarfBuzz, which handles Sinhala's joined letters. Golden tests render the hard cases (yansaya, rakaransaya, repaya, touching letters), so a Flutter upgrade can't break them unnoticed.
+
+## Releases and CI
+
+- `ci.yml`, on pull requests: one quick job that runs only what changed: the lesson checks and tool tests (Python), the clip lock check, and the app's format, analyze and tests (golden frames included).
+- `release.yml`, on a version tag: builds the signed APKs with the key from GitHub secrets and attaches them to a GitHub Release.
+- Public repo rules: secrets only in GitHub secrets, no `pull_request_target`, nothing personal in files, commits or test data.
+- Versions `x.y.z`, build number `x*1000000 + y*1000 + z`.
+
+## Testing
+
+- Tools (pytest): the lesson checks, the helper-letter golden list, the packer, the clip lock, the mouth tracks.
+- App: unit tests (content loading, review scheduling across days, answer matching, helper-line rendering), widget tests (the lesson flow and each practice type), golden tests (Sinhala joined letters, key animation frames, screens in Tamil and large text).
+- Motion: frame renders, contact sheets and preview clips for every animation (see Motion and art), plus frame timings in a profile build.
+- Phones: the emulator or a family phone, always with your OK. The voices, the motion and Speak and check are tried on a real phone before the family test.
