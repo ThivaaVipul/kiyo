@@ -10,6 +10,7 @@ This covers:
 - `content/`: lessons, phrases, tips, letter sets and signs;
 - `app/assets/content/`: the packed lessons;
 - `app/assets/audio/`: the voice clips;
+- `app/assets/sfx/`: the feedback sounds (made in code from earshot's sound bank, no recordings);
 - `app/assets/art/`: the characters, scenes and other art.
 
 Not covered, each under its own licence:
