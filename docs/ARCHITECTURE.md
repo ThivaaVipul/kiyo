@@ -156,6 +156,25 @@ Playful and game-like, done properly: everything moves with purpose, and every p
 - **Report a mistake:** opens the email app with the phrase id, lesson and app version.
 - **Permissions:** `INTERNET` (speech check, update check), `RECORD_AUDIO` (speech check), `POST_NOTIFICATIONS` (reminder). Nothing else.
 
+## Lessons in the app (M4)
+
+The contract the M4 parts build to; interfaces in `lib/core/` (content, progress, audio, reminder), in-memory fakes in `test/support/core_fakes.dart`.
+
+- **Content:** `ContentRepository` reads the packed JSON (`AssetContentRepository`): the course index, a lesson, or a phrase by id through the lesson that teaches it.
+- **Progress:** `ProgressStore` (drift): finished lessons, one FSRS card per taught phrase, and sessions by day. Finishing a lesson gives its phrases cards rated good, so their first review comes when FSRS says. A practice answer rates its phrase: right first try good, right after a miss hard, a miss again.
+- **Daily goal and streak:** a session is a finished lesson or review. The goal ring is today's sessions over the daily goal (1 by default, set in Settings). The streak counts days in a row with a session, ending today, or yesterday while today has none yet.
+- **Home:** the course path; lesson 1 is always open, each next lesson opens when the one before is done. When phrases are due, a review entry sits above the next lesson.
+- **A lesson session:**
+  1. the dialogue in its scene, line by line: the speaker talks with the clip in their voice, the bubble shows the four lines, any line can be replayed or slowed;
+  2. the phrase cards, each with the four lines, play and slow, its tip and Report a mistake;
+  3. practice, about 10 exercises: listen and pick the meaning (every phrase), build the sentence from word tiles (phrases of two or more words), listen and reply (a dialogue line, pick the next line from the other speaker); a missed exercise comes back once at the end;
+  4. done: celebration, the streak, phrases learned.
+- **A review session:** up to 20 due phrases, listen and pick or build the sentence, each answer rated.
+- **Audio:** `ClipPlayer` plays one clip at a time (just_audio), normal or 0.75 speed; its position drives the speaker's mouth. `FeedbackPlayer` plays the right, wrong and done sounds with a light buzz.
+- **Reminder:** `Reminder` schedules one inexact daily notification at the learner's time, asking for the notification permission first (Android 13 and later).
+- **First open:** a short welcome from the cast, the teaching language, and the reminder time; then Home.
+- **Report a mistake:** opens the email app with the phrase id, the lesson and the app version.
+
 ## Showing Sinhala and Tamil (M0b)
 
 Noto Sans Sinhala and Noto Sans Tamil are bundled (SIL Open Font License), with a Latin face picked in the look pass. Flutter shapes text with HarfBuzz, which handles Sinhala's joined letters. Golden tests render the hard cases (yansaya, rakaransaya, repaya, touching letters), so a Flutter upgrade can't break them unnoticed.

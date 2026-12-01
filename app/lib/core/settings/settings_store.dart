@@ -20,6 +20,21 @@ abstract interface class SettingsStore {
   bool get vibration;
 
   Future<void> setVibration(bool on);
+
+  /// The daily reminder, in minutes after midnight; null when it is off.
+  int? get reminder;
+
+  Future<void> setReminder(int? minutes);
+
+  /// Sessions a day that fill the daily goal ring.
+  int get dailyGoal;
+
+  Future<void> setDailyGoal(int sessions);
+
+  /// True once the first-open welcome is done.
+  bool get welcomed;
+
+  Future<void> setWelcomed(bool done);
 }
 
 class PrefsSettingsStore implements SettingsStore {
@@ -29,13 +44,16 @@ class PrefsSettingsStore implements SettingsStore {
   static const _lastUpdateCheck = 'last_update_check';
   static const _sound = 'sound';
   static const _vibration = 'vibration';
+  static const _reminder = 'reminder';
+  static const _dailyGoal = 'daily_goal';
+  static const _welcomed = 'welcomed';
 
   final SharedPreferencesWithCache _prefs;
 
   static Future<PrefsSettingsStore> open() async => PrefsSettingsStore._(
     await SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: {_language, _lastUpdateCheck, _sound, _vibration},
+        allowList: {_language, _lastUpdateCheck, _sound, _vibration, _reminder, _dailyGoal, _welcomed},
       ),
     ),
   );
@@ -66,4 +84,23 @@ class PrefsSettingsStore implements SettingsStore {
 
   @override
   Future<void> setVibration(bool on) => _prefs.setBool(_vibration, on);
+
+  @override
+  int? get reminder => _prefs.getInt(_reminder);
+
+  @override
+  Future<void> setReminder(int? minutes) =>
+      minutes == null ? _prefs.remove(_reminder) : _prefs.setInt(_reminder, minutes);
+
+  @override
+  int get dailyGoal => _prefs.getInt(_dailyGoal) ?? 1;
+
+  @override
+  Future<void> setDailyGoal(int sessions) => _prefs.setInt(_dailyGoal, sessions);
+
+  @override
+  bool get welcomed => _prefs.getBool(_welcomed) ?? false;
+
+  @override
+  Future<void> setWelcomed(bool done) => _prefs.setBool(_welcomed, done);
 }

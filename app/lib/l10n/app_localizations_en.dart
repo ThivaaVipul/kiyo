@@ -62,4 +62,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateFailed => 'Couldn\'t check for updates';
+
+  @override
+  String get m4CoreSlot => '';
+
+  @override
+  String get m4PlayerSlot => '';
+
+  @override
+  String get m4HomeSlot => '';
 }
