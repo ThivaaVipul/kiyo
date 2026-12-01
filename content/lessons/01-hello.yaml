@@ -1,0 +1,72 @@
+# Lesson 1: greetings, thanks, sorry, yes and no. Kavya bumps into Nuwan at the campus gate.
+id: hello
+unit: first-words
+title: {ta: "வணக்கம், நன்றி, மன்னிக்கவும்", en: "Hello, thanks and sorry"}
+scene: campus-gate
+dialogue:
+  - {speaker: kavya, phrase: hello.samawenna}
+  - {speaker: nuwan, phrase: hello.kamak-naha}
+  - {speaker: nuwan, phrase: hello.ayubowan}
+  - {speaker: kavya, phrase: hello.ayubowan}
+  - {speaker: nuwan, phrase: hello.kohomada}
+  - {speaker: kavya, phrase: hello.hondayi}
+  - {speaker: kavya, phrase: hello.sthuthiyi}
+  - {speaker: nuwan, phrase: hello.passe-hambawemu}
+phrases:
+  - id: hello.ayubowan
+    si: ආයුබෝවන්
+    ta: வணக்கம்
+    en: "Hello"
+    tip:
+      ta: "யாரிடமும், எந்த நேரத்திலும் சொல்லலாம். நண்பர்கள் பெரும்பாலும் ஹலோ என்பார்கள்."
+      en: "Polite for anyone at any time of day; friends often just say hello."
+    checked: [wikivoyage, wiktionary, opensubtitles, google-translate]
+  - id: hello.kohomada
+    si: කොහොමද?
+    ta: எப்படி இருக்கிறீர்கள்?
+    en: "How are you?"
+    tip:
+      ta: "நேரடிப் பொருள் எப்படி என்பது. சிங்களத்தில் நீங்கள் என்ற சொல் அடிக்கடி விடப்படும்."
+      en: "Literally 'how?'; Sinhala often leaves out the word for you."
+    checked: [wikivoyage, wiktionary, opensubtitles, google-translate]
+  - id: hello.hondayi
+    si: හොඳයි
+    ta: நன்றாக இருக்கிறேன்
+    en: "I'm fine"
+    checked: [wikivoyage, wiktionary, opensubtitles, google-translate]
+  - id: hello.sthuthiyi
+    si: ස්තූතියි
+    ta: நன்றி
+    en: "Thank you"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: hello.samawenna
+    si: සමාවෙන්න
+    ta: மன்னிக்கவும்
+    en: "Sorry"
+    tip:
+      ta: "ஒருவரின் கவனத்தை ஈர்க்கவும் இதையே சொல்லலாம்."
+      en: "Also means excuse me, to get someone's attention."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: hello.kamak-naha
+    si: කමක් නැහැ
+    ta: பரவாயில்லை
+    en: "It's okay"
+    checked: [opensubtitles, google-translate]
+  - id: hello.ow
+    si: ඔව්
+    ta: ஆம்
+    en: "Yes"
+    checked: [wikivoyage, wiktionary, opensubtitles, google-translate]
+  - id: hello.naha
+    si: නැහැ
+    ta: இல்லை
+    en: "No"
+    tip:
+      ta: "வேகமான பேச்சில் இது சுருங்கி நே போல ஒலிக்கும்."
+      en: "In quick speech it often shrinks to nae."
+    checked: [wikivoyage, wiktionary, opensubtitles, google-translate]
+  - id: hello.passe-hambawemu
+    si: පස්සේ හම්බවෙමු
+    ta: பிறகு சந்திப்போம்
+    en: "See you later"
+    checked: [opensubtitles, google-translate]
