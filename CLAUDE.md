@@ -9,7 +9,7 @@ An Android app that teaches everyday spoken Sinhala, and reading Sinhala on boar
 flutter pub get
 dart format lib test          # page width 120 (analysis_options.yaml); CI fails on unformatted code
 flutter analyze               # strict mode, must be clean
-flutter test
+flutter test                  # on this PC the SVG compiler can drop a file under memory pressure: touch that SVG and re-run
 flutter gen-l10n              # after editing lib/l10n/*.arb; the generated files are committed
 flutter build apk --debug     # before pushing a change to android/ or the pubspec
 
