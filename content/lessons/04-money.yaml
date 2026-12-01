@@ -1,0 +1,72 @@
+# Lesson 4: asking the price, prices in rupees, and a little bargaining. Kavya buys something
+# from Sunil's shop.
+id: money
+unit: first-words
+title: {ta: "காசும் விலையும்", en: "Money and prices"}
+scene: shop
+dialogue:
+  - {speaker: kavya, phrase: money.meka-kiyada}
+  - {speaker: sunil, phrase: money.dahayi}
+  - {speaker: kavya, phrase: money.ganan-wadiyi}
+  - {speaker: kavya, phrase: money.adu-karanna}
+  - {speaker: sunil, phrase: money.atasiyayi}
+  - {speaker: kavya, phrase: money.gannam}
+  - {speaker: sunil, phrase: hello.sthuthiyi}
+phrases:
+  - id: money.meka-kiyada
+    si: මේක කීයද?
+    ta: இது என்ன விலை?
+    en: "How much is this?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: money.panahayi
+    si: රුපියල් පනහයි
+    ta: ஐம்பது ரூபாய்
+    en: "It's fifty rupees"
+    tip:
+      ta: "சிங்களத்தில் ரூபாய் முதலில் வரும், பிறகு தொகை. கடைசியில் உள்ள யி, ஆகும் என்ற பொருளைத் தருகிறது."
+      en: "Rupees comes first, then the amount; the final yi means it is."
+    checked: [wikivoyage, wiktionary, opensubtitles, google-translate]
+  - id: money.siyayi
+    si: රුපියල් සීයයි
+    ta: நூறு ரூபாய்
+    en: "It's a hundred rupees"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: money.pansiyayi
+    si: රුපියල් පන්සීයයි
+    ta: ஐநூறு ரூபாய்
+    en: "It's five hundred rupees"
+    tip:
+      ta: "தமிழில் ஐந்து ஐநூறில் ஐ ஆவது போல, நூறுக்கு முன் ஐந்து பன் ஆகிறது."
+      en: "Five becomes pan before a hundred, as Tamil aindhu becomes ai in ainooru."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: money.atasiyayi
+    si: රුපියල් අටසීයයි
+    ta: எண்ணூறு ரூபாய்
+    en: "It's eight hundred rupees"
+    checked: [wiktionary, opensubtitles, google-translate]
+  - id: money.dahayi
+    si: රුපියල් දාහයි
+    ta: ஆயிரம் ரூபாய்
+    en: "It's a thousand rupees"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: money.ganan-wadiyi
+    si: ගණන් වැඩියි
+    ta: விலை அதிகம்
+    en: "It's too expensive"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: money.adu-karanna
+    si: ටිකක් අඩු කරන්න පුළුවන්ද?
+    ta: கொஞ்சம் குறைக்க முடியுமா?
+    en: "Can you lower the price a little?"
+    tip:
+      ta: "சந்தைகளிலும் தெருக் கடைகளிலும் பேரம் பேசுவது வழக்கம், சுப்பர்மார்க்கெட்டுகளில் இல்லை."
+      en: "Bargaining is normal at markets and street stalls, not in supermarkets."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: money.gannam
+    si: හරි, මම මේක ගන්නම්
+    ta: சரி, நான் இதை எடுக்கிறேன்
+    en: "Okay, I'll take this"
+    tip:
+      ta: "ன்னம் என்று முடியும் வினைக்கு நான் செய்வேன் என்ற பொருள்."
+      en: "The ending -nnam means I will: gannam, I'll take."
+    checked: [wikivoyage, opensubtitles, google-translate]
