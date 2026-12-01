@@ -51,6 +51,25 @@ flutter:
     - path: assets/art/sunil/
       transformers:
         - package: vector_graphics_compiler
+    # Each scene's layers (lib/art/scene.dart), one folder per scene id lessons use.
+    - path: assets/art/scenes/campus-gate/
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/art/scenes/classroom/
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/art/scenes/shop/
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/art/scenes/bus-stop/
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/art/scenes/street/
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/art/scenes/canteen/
+      transformers:
+        - package: vector_graphics_compiler
 
   # Bundled so Sinhala and Tamil look and shape the same on every phone (SIL Open Font
   # License, assets/fonts/OFL.txt). The Latin face is picked in the look pass.
