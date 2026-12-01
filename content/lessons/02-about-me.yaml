@@ -1,0 +1,79 @@
+# Lesson 2: name, home town, study and work, and asking someone to say it again or slower.
+# Nuwan meets Kavya in class.
+id: about-me
+unit: first-words
+title: {ta: "என்னைப் பற்றி", en: "About me"}
+scene: classroom
+dialogue:
+  - {speaker: nuwan, phrase: about-me.oyage-nama}
+  - {speaker: kavya, phrase: about-me.mage-nama}
+  - {speaker: nuwan, phrase: about-me.gama-koheda}
+  - {speaker: kavya, phrase: about-me.aye-kiyanna}
+  - {speaker: nuwan, phrase: about-me.gama-koheda}
+  - {speaker: kavya, phrase: about-me.mage-gama}
+  - {speaker: kavya, phrase: about-me.therenne-naha}
+  - {speaker: nuwan, phrase: hello.kamak-naha}
+phrases:
+  - id: about-me.mage-nama
+    si: මගේ නම කාව්‍යා
+    ta: என் பெயர் காவ்யா
+    en: "My name is Kavya"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: about-me.oyage-nama
+    si: ඔයාගේ නම මොකක්ද?
+    ta: உங்கள் பெயர் என்ன?
+    en: "What's your name?"
+    tip:
+      ta: "ஒயா என்பது நண்பர்களுக்கும் சம வயதினருக்குமான நீங்கள். பெரியவர்களிடம் மஹத்தயா போன்ற மரியாதைச் சொல்லைச் சொல்லுங்கள்."
+      en: "oya (you) is for friends and people your age; with elders, use a title such as mahaththaya."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: about-me.gama-koheda
+    si: ඔයාගේ ගම කොහෙද?
+    ta: உங்கள் ஊர் எது?
+    en: "Where are you from?"
+    checked: [opensubtitles, google-translate, wiktionary]
+  - id: about-me.mage-gama
+    si: මගේ ගම මහනුවර
+    ta: என் ஊர் கண்டி
+    en: "I'm from Kandy"
+    tip:
+      ta: "மஹனுவர என்பது கண்டியின் சிங்களப் பெயர். அந்த இடத்தில் உங்கள் ஊரைச் சொல்லுங்கள்."
+      en: "Mahanuwara is the Sinhala name for Kandy; put your own town there."
+    checked: [opensubtitles, google-translate, wiktionary]
+  - id: about-me.igena-gannawa
+    si: මම කැම්පස් එකේ ඉගෙන ගන්නවා
+    ta: நான் கம்பஸில் படிக்கிறேன்
+    en: "I study at the campus"
+    tip:
+      ta: "பேச்சு வழக்கில் இந்த வினை நான், நீங்கள், அவர், நாங்கள் எல்லோருக்கும் ஒரே வடிவம்தான்."
+      en: "In speech this verb stays the same for I, you, he, she and we."
+    checked: [opensubtitles, google-translate, wikivoyage]
+  - id: about-me.wada-karanawa
+    si: මම බැංකුවක වැඩ කරනවා
+    ta: நான் ஒரு வங்கியில் வேலை செய்கிறேன்
+    en: "I work at a bank"
+    checked: [opensubtitles, google-translate]
+  - id: about-me.therenne-naha
+    si: මට සිංහල හොඳට තේරෙන්නේ නැහැ
+    ta: எனக்குச் சிங்களம் நன்றாகப் புரியாது
+    en: "I don't understand Sinhala well"
+    tip:
+      ta: "தமிழில் எனக்குப் புரியாது என்பது போல, இங்கும் நான் அல்ல, எனக்கு என்ற வடிவமே வருகிறது."
+      en: "Like Tamil enakku puriyaathu, Sinhala says mata (to me) here, not mama (I)."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: about-me.hemin-kiyanna
+    si: ටිකක් හෙමින් කියන්න
+    ta: கொஞ்சம் மெதுவாகச் சொல்லுங்கள்
+    en: "Please say it a bit slowly"
+    tip:
+      ta: "கியன்ன போல ன்ன என்று முடியும் வினை, சொல்லுங்கள் என்பது போன்ற மரியாதையான வேண்டுகோள்."
+      en: "Verbs ending in -nna, like kiyanna, are polite requests."
+    checked: [opensubtitles, google-translate, madura]
+  - id: about-me.aye-kiyanna
+    si: ආයෙත් කියන්න පුළුවන්ද?
+    ta: திரும்பச் சொல்ல முடியுமா?
+    en: "Can you say that again?"
+    tip:
+      ta: "முடியுமா என்பதில் உள்ள ஆ போல, கடைசியில் வரும் த ஒலி இதைக் கேள்வியாக்குகிறது."
+      en: "The final da makes it a question, like the aa in Tamil mudiyumaa."
+    checked: [opensubtitles, google-translate]
