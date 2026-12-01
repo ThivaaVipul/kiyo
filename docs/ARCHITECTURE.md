@@ -44,36 +44,57 @@ kiyo/
     signs.yaml            the signs: kind, lines, colours
     cast.yaml             the characters: name, look, voice
     voices.yaml           the voice models and their settings
+    sources.yaml          the sources phrases are checked against
     audio.lock.json       per clip: text hash, voice, check results (made by tools/voice)
-  tools/                  Python: check, letters, voice, pack, with tests
+  tools/                  Python: check, letters, voice, pack, with tests (voicing needs requirements-voice.txt)
   docs/                   PLAN.md, ARCHITECTURE.md, CONTENT.md (writing guide, M2)
   .github/workflows/      ci.yml, release.yml
 ```
 
-## Lessons as data
+## Lessons as data (M2)
 
-A phrase, in a lesson file:
+Everything a lesson needs lives in `content/` as UTF-8 YAML. Ids are lowercase (`[a-z0-9-]`, dots between parts), unique across the course, and never change once shipped: progress and clips hang on them.
+
+**`content/lessons/NN-<lesson id>.yaml`**, one file per lesson; `NN` sets the course order:
 
 ```yaml
-phrases:
-  - id: canteen.tea-please          # stable: progress and clips hang on it
-    si: මට තේ එකක් දෙන්න             # spoken form
-    ta: எனக்கு ஒரு தேநீர் தாருங்கள்
-    en: Give me a tea, please.
-    tip:                              # optional, one line each
-      ta: ...
-      en: ...
-    checked: [wiktionary, translator] # the sources it was checked against
+id: hello                        # the lesson id
+unit: first-words
+title: {ta: ..., en: "Hello, thanks and sorry"}
+scene: street                    # the scene kit it is set in (art from M3)
+dialogue:                        # 4 to 8 lines, in order
+  - {speaker: nuwan, phrase: hello.ayubowan}
+  - {speaker: kavya, phrase: hello.ayubowan}
+phrases:                         # the 6 to 10 phrases this lesson teaches, in teaching order
+  - id: hello.ayubowan           # <lesson id>.<slug>
+    si: ආයුබෝවන්                 # spoken Sinhala, NFC; a joiner only where Sinhala spelling needs one
+    ta: வணக்கம்                  # the meaning in everyday Sri Lankan Tamil
+    en: Hello                    # the meaning in English, plain ASCII
+    tip: {ta: ..., en: ...}      # optional, one line each
+    checked: [wiktionary, glosbe]    # at least two keys from content/sources.yaml
 ```
 
-- **A lesson:** `id`, `unit`, `title` (ta, en), `scene` (which scene kit to set), `dialogue` (lines of a cast member and a phrase id), `new` (the phrase ids it teaches), optional `tips` and practice settings. Phrases can be shared between lessons by id.
-- **A letter set:** the letters, a sound hint per letter, and the sign words it unlocks.
-- **A sign:** `kind` (bus board, shop, street, office), its lines (Sinhala, plus Tamil and English where real signs carry them), colours.
-- **A cast member:** name, look (which body, face and colour parts), and voice. Each character always speaks with the same voice.
+A dialogue line may use a phrase taught in an earlier lesson; every phrase is defined exactly once.
 
-`tools/check` refuses: duplicate or changed ids, missing Tamil or English, a phrase without sources, a dialogue line pointing nowhere, a sign word using letters its set hasn't taught yet, and text with stray characters (wrong joiners, mixed scripts).
+**`content/cast.yaml`**: who speaks, each with one voice, and the narrator who reads the phrase cards:
 
-`tools/pack` writes one JSON file per lesson plus an index into `app/assets/content/`, with the helper lines and mouth tracks already in it, so the app never converts scripts or analyses audio itself.
+```yaml
+narrator: kavya
+cast:
+  kavya: {name: {ta: ..., en: Kavya}, voice: f2, about: "the learner, a Tamil student"}
+  nuwan: {name: {ta: ..., en: Nuwan}, voice: m2, about: "her Sinhala classmate"}
+```
+
+**`content/voices.yaml`**: the voice models (where to fetch them, file names, checksums, licence). **`content/sources.yaml`**: the sources a phrase can be checked against (name, URL, licence).
+
+**Checks** (`python -m kiyo_tools.check`, run in CI) refuse: a missing or malformed field; a duplicated or badly formed id; a speaker or phrase that doesn't exist; a lesson outside 6 to 10 phrases or 4 to 8 dialogue lines; fewer than two known sources; Sinhala text with Latin letters, stray joiners or characters the helper letters can't convert; Tamil text outside the Tamil block; English outside plain ASCII; and, unless `--no-audio`, a needed clip that is missing from the clip lock or was voiced from different text.
+
+**Packing** (`python -m kiyo_tools.pack`; `--check` in CI fails when the packed files are stale) writes compact JSON into `app/assets/content/`, with the helper lines, clip files, lengths and mouth tracks filled in, so the app never converts scripts or analyses audio itself:
+
+- `index.json`: `{"version": 1, "lessons": [{"id", "unit", "order", "title", "phrases"}]}`, where `phrases` is the count.
+- `lessons/<id>.json`: the lesson's fields, its `cast` (only the speakers it uses, with their voice) and each phrase as `{"id", "si", "ta", "en", "tip"?, "letters": {"ta", "en"}, "clips": {"<voice>": {"file", "ms", "mouth"}}}`. Dialogue lines point at phrases by id; the app plays the clip in the speaker's voice.
+
+Letter sets and signs (`content/letters.yaml`, `content/signs.yaml`) join in M5.
 
 ## Helper letters (M0c)
 
@@ -89,13 +110,18 @@ The letter tables are data (`tools/letters/table.psv`, UTF-8) and the converter 
 
 ## Voices and clips (M0a, M2)
 
-- `content/cast.yaml` gives each character a voice; `content/voices.yaml` holds the voice models and settings. Two voices to start (picked in M0a): SinhalaVITS F2 "Sanuki" (a woman) and M2 "Roshan" (a man), VITS models from Dialog Axiata and the University of Moratuwa (MPL-2.0), run on the PC with Coqui TTS. Each checkpoint is scanned for unsafe pickle content and loaded weights-only.
-- `tools/voice` voices every phrase and dialogue line whose text changed, at normal speed only. Slow playback is the app's job (75%, pitch kept).
-- Each clip: silence trimmed, loudness evened, mono, compressed (Opus or AAC, decided in M2), around 8 KB a phrase.
-- Each clip is checked: transcribed back by a recognizer that knows Sinhala and compared with its phrase; loudness, clipping and noise measured. Failures are voiced again or flagged.
-- Each clip also gets a **mouth track**: the clip's loudness sampled at 30 frames a second and turned into 4 mouth shapes (closed, small, open, wide), so a character talks in time with its voice.
-- `content/audio.lock.json` records each clip's text hash, voice and check results. CI fails if a clip is missing or its phrase changed after voicing.
-- A voice service key, if the chosen voice needs one, lives only on the PC or in GitHub secrets, never in the app.
+- Two voices (picked in M0a): SinhalaVITS F2 "Sanuki" (`f2`, a woman) and M2 "Roshan" (`m2`, a man), VITS models from Dialog Axiata and the University of Moratuwa (MPL-2.0), run on the PC with Coqui TTS through the models' own Sinhala-to-Roman front end. `content/cast.yaml` gives each character one of them.
+- **Needed clips:** one per dialogue line in its speaker's voice and one per taught phrase in the narrator's voice, de-duplicated by phrase and voice. Each is `app/assets/audio/<voice>/<phrase id>.ogg`: Opus, mono, silence trimmed, loudness evened, a few KB a phrase. Slow playback is the app's job (75%, pitch kept).
+- **Voicing** (`python -m kiyo_tools.voice`, on the PC only) voices what is missing or stale. Its heavy dependencies are in `tools/requirements-voice.txt` and its models in `~/.kiyo/models` (never in the repo): each checkpoint is downloaded once, checked against its checksum in `content/voices.yaml`, scanned for unsafe pickle content, loaded weights-only, and kept as generator weights only.
+- **Each clip is checked:** transcribed back by a Sinhala recognizer and compared with its phrase (character error rate), and its loudness and peak measured. A clip over the error limit is voiced again with a new seed, then flagged for review.
+- **Mouth track:** 30 frames a second, one digit per frame (0 closed, 1 small, 2 open, 3 wide), from the trimmed clip's loudness with a syllable pulse, so long vowels don't freeze the mouth open.
+- **`content/audio.lock.json`** records every clip; CI never voices, it only checks the lock against the current text:
+
+  ```json
+  {"version": 1, "clips": {"m2/hello.ayubowan": {"sha": "<first 16 hex of the sha256 of the NFC Sinhala>", "ms": 1240, "mouth": "0012332100", "heard": "...", "cer": 0.0, "lufs": -16.0}}}
+  ```
+
+- A voice service key, if a later voice needs one, lives only on the PC or in GitHub secrets, never in the app or the repo.
 
 ## Motion and art (M0d, M3)
 
