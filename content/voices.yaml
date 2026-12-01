@@ -1,0 +1,46 @@
+# The voice models (docs/ARCHITECTURE.md, Voices and clips) and the recognizer for the round trip.
+# `python -m kiyo_tools.models setup` fetches them into ~/.kiyo/models (KIYO_MODELS overrides it),
+# never into the repo. Each is pinned to a revision and a checksum, so a re-upload can't change a
+# voice unnoticed; each checkpoint is scanned for unsafe pickle content, loaded weights-only and
+# kept as generator weights only.
+
+voices:
+  f2:
+    name: Sanuki
+    about: SinhalaVITS F2, a woman's voice (Dialog Axiata and the Dialog-UoM Research Lab)
+    repo: dialoglk/SinhalaVITS-TTS-F2
+    revision: db11f510c2459ebe9e3f92c04daed7a8fa3af4c8
+    checkpoint: Sanuki_190000.pth
+    checkpoint_sha256: f980fda44d2b264f6a4ec14069fa6dfc91a51b4979fbcbebb557d22b72e7b19a
+    config: Sanuki_config.json
+    licence: MPL-2.0
+    # The models' own Sinhala-to-Roman front end: tools/kiyo_tools/data/dialog_roman.psv
+    front_end: dialog-roman
+  m2:
+    name: Roshan
+    about: SinhalaVITS M2, a man's voice (Dialog Axiata and the Dialog-UoM Research Lab)
+    repo: dialoglk/SinhalaVITS-TTS-M2
+    revision: 910605269fd5ab31177129458655d3c5a36b8529
+    checkpoint: Roshan_270000.pth
+    checkpoint_sha256: c265dcf0b4659317a12c39fcb64c6d012cc40f6d4ee1dbbb4bf42f022b195040
+    config: Roshan_config.json
+    licence: MPL-2.0
+    front_end: dialog-roman
+
+# Each clip is transcribed back by this Sinhala recognizer and compared with its phrase.
+recognizer:
+  repo: SinhaSpeech/whisper-small-sinhala-run12-best
+  revision: 96eac6280bc937432db4b58c5ec2641826732552
+  licence: Apache-2.0
+  weights_sha256: 38f25d86f541c4652e2d2cb84e1567c8013ed271baf982a814d086bee4d2c3bb
+  files:
+    - model.safetensors
+    - config.json
+    - generation_config.json
+    - preprocessor_config.json
+    - added_tokens.json
+    - merges.txt
+    - normalizer.json
+    - special_tokens_map.json
+    - tokenizer_config.json
+    - vocab.json
