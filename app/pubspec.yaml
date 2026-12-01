@@ -72,7 +72,7 @@ flutter:
         - package: vector_graphics_compiler
 
   # Bundled so Sinhala and Tamil look and shape the same on every phone (SIL Open Font
-  # License, assets/fonts/OFL.txt). The Latin face is picked in the look pass.
+  # License, assets/fonts/OFL.txt), with Nunito for Latin text.
   fonts:
     - family: NotoSansSinhala
       fonts:
@@ -80,3 +80,7 @@ flutter:
     - family: NotoSansTamil
       fonts:
         - asset: assets/fonts/NotoSansTamil.ttf
+    # Variable weight axis (200 to 1000); the theme sets the weight on every style.
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
