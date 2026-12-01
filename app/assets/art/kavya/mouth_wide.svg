@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 400 520">
+  <defs>
+    <clipPath id="w"><path d="M176 244C190 241 210 241 224 244C225 263 214 273 200 273C186 273 175 263 176 244Z"/></clipPath>
+  </defs>
+  <path d="M176 244C190 241 210 241 224 244C225 263 214 273 200 273C186 273 175 263 176 244Z" fill="#5E1F30"/>
+  <g clip-path="url(#w)">
+    <rect x="170" y="236" width="60" height="13" fill="#FFFFFF"/>
+    <ellipse cx="200" cy="273" rx="14" ry="8" fill="#E8706E"/>
+  </g>
+</svg>

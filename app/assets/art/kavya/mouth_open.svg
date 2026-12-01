@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 400 520">
+  <defs>
+    <clipPath id="m"><ellipse cx="200" cy="253" rx="13" ry="12"/></clipPath>
+  </defs>
+  <ellipse cx="200" cy="253" rx="13" ry="12" fill="#5E1F30"/>
+  <ellipse cx="200" cy="263" rx="9" ry="6" fill="#E8706E" clip-path="url(#m)"/>
+</svg>

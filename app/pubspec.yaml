@@ -21,12 +21,15 @@ dependencies:
   intl: any # the version flutter_localizations pins
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
+  vector_graphics: ^1.3.2
 
 dev_dependencies:
   bloc_test: ^10.0.1
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  vector_graphics_codec: ^1.2.0 # the art budget test reads the compiled parts
+  vector_graphics_compiler: ^1.3.8 # compiles the SVG parts at build time (asset transformer)
 
 flutter:
   uses-material-design: true
@@ -38,6 +41,10 @@ flutter:
     - assets/content/lessons/
     - assets/audio/f2/
     - assets/audio/m2/
+    # Each character's parts, one folder per character id, compiled from SVG when the app is built.
+    - path: assets/art/kavya/
+      transformers:
+        - package: vector_graphics_compiler
 
   # Bundled so Sinhala and Tamil look and shape the same on every phone (SIL Open Font
   # License, assets/fonts/OFL.txt). The Latin face is picked in the look pass.
