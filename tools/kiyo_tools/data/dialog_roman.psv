@@ -1,0 +1,89 @@
+# The Sinhala-to-Roman front end of the SinhalaVITS voices (content/voices.yaml): the romanized
+# Sinhala the models were trained on. The mapping comes from romanizer.py in the model repos
+# dialoglk/SinhalaVITS-TTS-F2 and -M2, by Dialog Axiata PLC and the Dialog-UoM Research Lab.
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
+# of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#
+# Applied by tools/kiyo_tools/romanize.py: the zero-width joiner is dropped, then each consonant
+# takes the vowel of the sign after it (the empty sign when none follows), and the other letters
+# map on their own. Where the original lists a second spelling for a letter (Æ, ṃ, ṣ, Ḥ), its first
+# one always wins, so only that one is kept here.
+# kind|sinhala|roman
+cons|ඛ|kh
+cons|ඨ|ṭh
+cons|ඝ|gh
+cons|ඡ|ch
+cons|ඣ|jh
+cons|ඦ|ñj
+cons|ඪ|ḍh
+cons|ඬ|ṇḍ
+cons|ථ|th
+cons|ධ|dh
+cons|ඵ|ph
+cons|භ|bh
+cons|ඹ|mb
+cons|ඳ|ṉd
+cons|ඟ|ṉg
+cons|ඥ|gn
+cons|ක|k
+cons|ග|g
+cons|ච|c
+cons|ජ|j
+cons|ඤ|ñ
+cons|ට|ṭ
+cons|ඩ|ḍ
+cons|ණ|ṇ
+cons|ත|t
+cons|ද|d
+cons|න|n
+cons|ප|p
+cons|බ|b
+cons|ම|m
+cons|ය|y
+cons|ර|r
+cons|ල|l
+cons|ව|v
+cons|ශ|ś
+cons|ෂ|ş
+cons|ස|s
+cons|හ|h
+cons|ළ|ḷ
+cons|ෆ|f
+sign|්|
+sign||a
+sign|ා|ā
+sign|ැ|æ
+sign|ෑ|ǣ
+sign|ි|i
+sign|ී|ī
+sign|ු|u
+sign|ූ|ū
+sign|ෙ|e
+sign|ේ|ē
+sign|ෛ|ai
+sign|ො|o
+sign|ෝ|ō
+sign|ෘ|ṛ
+sign|ෲ|ṝ
+sign|ෞ|au
+sign|ෳ|ḹ
+special|ඓ|ai
+special|ඖ|au
+special|ඍ|ṛ
+special|ඎ|ṝ
+special|ඐ|ḹ
+special|අ|a
+special|ආ|ā
+special|ඇ|æ
+special|ඈ|ǣ
+special|ඉ|i
+special|ඊ|ī
+special|උ|u
+special|ඌ|ū
+special|එ|e
+special|ඒ|ē
+special|ඔ|o
+special|ඕ|ō
+special|ඞ්|ṅ
+special|ං|ṁ
+special|ඃ|ḥ
