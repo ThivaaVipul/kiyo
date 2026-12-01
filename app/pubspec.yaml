@@ -19,6 +19,7 @@ dependencies:
   go_router: ^17.5.0 # 18 moves to the standalone material_ui library
   http: ^1.6.0
   intl: any # the version flutter_localizations pins
+  just_audio: ^0.10.6
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
   vector_graphics: ^1.3.2
@@ -70,6 +71,10 @@ flutter:
     - path: assets/art/scenes/canteen/
       transformers:
         - package: vector_graphics_compiler
+    - assets/sfx/tap.ogg
+    - assets/sfx/right.ogg
+    - assets/sfx/wrong.ogg
+    - assets/sfx/done.ogg
 
   # Bundled so Sinhala and Tamil look and shape the same on every phone (SIL Open Font
   # License, assets/fonts/OFL.txt), with Nunito for Latin text.
