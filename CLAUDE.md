@@ -22,6 +22,14 @@ python -m venv .venv && .venv/Scripts/python -m pip install -r requirements-dev.
 .venv/Scripts/python -m pytest
 cd tools && ../.venv/Scripts/python -X utf8 -m kiyo_tools.letters "<sinhala>"   # try the helper lines
 
+# Lessons, from tools/ with the repo venv
+../.venv/Scripts/python -m kiyo_tools.check --root ..     # --no-audio while writing, before voicing
+../.venv/Scripts/python -m kiyo_tools.pack --root ..      # then commit app/assets/content; CI runs --check
+
+# Voicing, PC only, in the voice venv outside the repo (install steps at the top of tools/requirements-voice.txt)
+~/.kiyo/venv-voice/Scripts/python -X utf8 -m kiyo_tools.models setup       # once: voices and recognizer into ~/.kiyo/models
+~/.kiyo/venv-voice/Scripts/python -X utf8 -m kiyo_tools.voice --root ..    # voices missing or stale clips, then pack
+
 # Plain ASCII in code (CI runs it on every pull request)
 python scripts/check_ascii.py
 ```
