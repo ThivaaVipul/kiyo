@@ -162,7 +162,7 @@ Noto Sans Sinhala and Noto Sans Tamil are bundled (SIL Open Font License), with 
 
 ## Releases and CI
 
-- `ci.yml`, on pull requests: one quick job that runs only what changed: the lesson checks and tool tests (Python), the clip lock check, and the app's format, analyze and tests (golden frames included).
+- `ci.yml`, on pull requests: one quick job that runs only what changed: the lesson checks and tool tests (Python), the clip lock check, and the app's format, analyze and tests. Golden frames run locally only (tagged golden; text and vectors render slightly differently on Linux), so CI skips them.
 - `release.yml`, on a version tag: builds the signed APKs with the key from GitHub secrets and attaches them to a GitHub Release.
 - Public repo rules: secrets only in GitHub secrets, no `pull_request_target`, nothing personal in files, commits or test data.
 - Versions `x.y.z`, build number `x*1000000 + y*1000 + z`.

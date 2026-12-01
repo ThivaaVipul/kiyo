@@ -80,7 +80,8 @@ jobs:
           fi
           dart format --output=none --set-exit-if-changed lib test
           flutter analyze
-          flutter test
+          # Golden key frames render differently on Linux; they run locally.
+          flutter test --exclude-tags golden
 
       # The lesson tools and the release tooling, then the lessons themselves: their
       # checks, the clip lock against the text, and the packed copies the app reads.

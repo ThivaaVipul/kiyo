@@ -1,0 +1,4 @@
+# Golden key frames render a little differently on each OS, so CI runs
+# flutter test --exclude-tags golden; run them locally.
+tags:
+  golden: {}
