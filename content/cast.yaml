@@ -1,0 +1,9 @@
+# Who speaks in the lessons, each with one voice from content/voices.yaml, and the narrator who
+# reads the phrase cards. Two people in one scene need different voices: nuwan and sunil share m2,
+# so they never talk in the same scene.
+
+narrator: kavya
+cast:
+  kavya: {name: {ta: காவ்யா, en: Kavya}, voice: f2, about: "the learner, a Tamil student"}
+  nuwan: {name: {ta: நுவன், en: Nuwan}, voice: m2, about: "her Sinhala classmate"}
+  sunil: {name: {ta: சுனில், en: Sunil}, voice: m2, about: "a shopkeeper"}
