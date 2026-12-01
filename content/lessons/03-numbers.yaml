@@ -1,0 +1,75 @@
+# Lesson 3: numbers one to ten (eleven to twenty come in a later lesson). Nuwan and Kavya count
+# in turns.
+id: numbers
+unit: first-words
+title: {ta: "எண்கள் ஒன்று முதல் பத்து வரை", en: "Numbers 1 to 10"}
+scene: classroom
+dialogue:
+  - {speaker: nuwan, phrase: numbers.eka}
+  - {speaker: kavya, phrase: numbers.deka}
+  - {speaker: nuwan, phrase: numbers.thuna}
+  - {speaker: kavya, phrase: numbers.hathara}
+  - {speaker: nuwan, phrase: numbers.paha}
+  - {speaker: kavya, phrase: numbers.haya}
+  - {speaker: nuwan, phrase: numbers.hatha}
+  - {speaker: kavya, phrase: numbers.ata}
+phrases:
+  - id: numbers.eka
+    si: එක
+    ta: ஒன்று
+    en: "One"
+    tip:
+      ta: "ஆங்கிலச் சொல்லுக்குப் பின் வந்தால் அந்த என்று பொருள், பஸ் எக என்றால் அந்த பஸ்."
+      en: "After an English word, eka means 'the': bas eka is the bus."
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
+  - id: numbers.deka
+    si: දෙක
+    ta: இரண்டு
+    en: "Two"
+    tip:
+      ta: "பொருட்களை எண்ணும்போது எண்ணின் இறுதியில் க் சேர்ப்பார்கள்."
+      en: "To count things, add k: dekak means two of them."
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
+  - id: numbers.thuna
+    si: තුන
+    ta: மூன்று
+    en: "Three"
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
+  - id: numbers.hathara
+    si: හතර
+    ta: நான்கு
+    en: "Four"
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
+  - id: numbers.paha
+    si: පහ
+    ta: ஐந்து
+    en: "Five"
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
+  - id: numbers.haya
+    si: හය
+    ta: ஆறு
+    en: "Six"
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
+  - id: numbers.hatha
+    si: හත
+    ta: ஏழு
+    en: "Seven"
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
+  - id: numbers.ata
+    si: අට
+    ta: எட்டு
+    en: "Eight"
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
+  - id: numbers.nawaya
+    si: නවය
+    ta: ஒன்பது
+    en: "Nine"
+    tip:
+      ta: "பலர் இதை நமய என்றும் சொல்வார்கள்."
+      en: "Many people say namaya."
+    checked: [wiktionary, opensubtitles, google-translate]
+  - id: numbers.dahaya
+    si: දහය
+    ta: பத்து
+    en: "Ten"
+    checked: [wiktionary, wikivoyage, opensubtitles, google-translate]
