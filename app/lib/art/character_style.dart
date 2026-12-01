@@ -8,18 +8,20 @@ import 'package:equatable/equatable.dart';
 class CharacterStyle extends Equatable {
   const CharacterStyle({required this.shadow, required this.confetti, required this.sparkles});
 
-  /// The M0 sample's colours, until the look pass picks Kiyo's.
+  /// Kiyo's look ("Bright and bouncy"): teal, mango and coral on cream, with
+  /// soft warm shadows.
   static const standard = CharacterStyle(
-    shadow: Color(0x241B2540),
+    shadow: Color(0x2A5A3A1A),
     confetti: [
-      Color(0xFFFF6B5B), // coral
-      Color(0xFFFFC53D), // sunflower
-      Color(0xFF1FB39E), // teal
-      Color(0xFF4C9BFF), // sky
-      Color(0xFF8C6CF2), // violet
-      Color(0xFFFF8FB8), // pink
+      Color(0xFF14A89A), // teal
+      Color(0xFFFFB020), // mango
+      Color(0xFFFF6B57), // coral
+      Color(0xFFC4ECE5), // pale teal
+      Color(0xFFFFE08A), // pale mango
+      Color(0xFFFF9A8A), // pale coral
     ],
-    sparkles: [Color(0xFFFFB81F), Color(0xFF1FB39E), Color(0xFFFF6B5B)],
+    // Mango twice: rewards are mango, so most sparkles are.
+    sparkles: [Color(0xFFFFB020), Color(0xFF14A89A), Color(0xFFFFB020), Color(0xFFFF6B57)],
   );
 
   /// The ground shadow at rest; it fades as the character leaves the ground.
