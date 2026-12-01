@@ -34,3 +34,6 @@ Thumbs.db
 # Local secrets (for example a voice service key) never enter the repo
 *.local.json
 .env
+
+# Golden mismatch images flutter test writes next to a failing golden
+app/test/**/failures/
