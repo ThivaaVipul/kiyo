@@ -1,0 +1,19 @@
+# Voicing stack for `python -m kiyo_tools.voice` and `python -m kiyo_tools.models` (PC only, never CI).
+# Install into a venv outside the repo, from the repo root (about 1.5 GB):
+#   py -3.14 -m venv %USERPROFILE%\.kiyo\venv-voice
+#   %USERPROFILE%\.kiyo\venv-voice\Scripts\python -m pip install --no-cache-dir -r tools/requirements-voice.txt
+# torch, torchaudio and torchcodec come from PyTorch's CPU index: voicing runs on the CPU, and the
+# default PyPI builds are larger (CUDA on Linux). Coqui TTS 0.28 on Python 3.14 needs exactly this
+# torch and torchaudio pair, plus torchcodec and six.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.11.0
+torchaudio==2.11.1
+torchcodec==0.17.0
+six==1.17.0
+coqui-tts==0.28.0
+transformers==5.24.1
+safetensors==0.8.0
+soundfile==0.14.0
+numpy==2.5.5
+PyYAML==6.0.4
