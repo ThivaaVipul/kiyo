@@ -45,6 +45,12 @@ flutter:
     - path: assets/art/kavya/
       transformers:
         - package: vector_graphics_compiler
+    - path: assets/art/nuwan/
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/art/sunil/
+      transformers:
+        - package: vector_graphics_compiler
 
   # Bundled so Sinhala and Tamil look and shape the same on every phone (SIL Open Font
   # License, assets/fonts/OFL.txt). The Latin face is picked in the look pass.
