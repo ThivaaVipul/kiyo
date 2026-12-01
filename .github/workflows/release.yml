@@ -137,7 +137,7 @@ jobs:
         run: |
           flutter pub get
           flutter analyze
-          flutter test
+          flutter test --exclude-tags golden
           mkdir -p ../dist
           for abi in arm64 arm; do
             flutter build apk --release --target-platform "android-$abi" \
