@@ -21,6 +21,9 @@ key.properties
 tools/.models/
 tools/.work/
 
+# Frame renders, contact sheets and preview clips are checked by eye, never committed
+app/test_preview/out/
+
 # Editors and OS
 .idea/
 .vscode/
