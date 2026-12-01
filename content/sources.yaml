@@ -1,0 +1,30 @@
+# The sources a phrase is checked against (docs/CONTENT.md, Checking a phrase). Each phrase lists
+# at least two of these keys in `checked`, at least one of them real usage, not only a translator.
+# Sources only confirm a phrase: nothing is copied from them.
+
+sources:
+  opensubtitles:
+    name: "OpenSubtitles parallel corpus on OPUS (v2024, English-Sinhala and Sinhala-Tamil)"
+    url: "https://opus.nlpl.eu/"
+    licence: "Research corpus of subtitles from https://www.opensubtitles.org/; the text belongs to its authors. Counted and read locally, nothing copied."
+    good_for: "Real dialogue: which of two spoken forms people use more, with the aligned English. The Tamil side is noisy."
+  wikivoyage:
+    name: "Wikivoyage Sinhala phrasebook"
+    url: "https://en.wikivoyage.org/wiki/Sinhala_phrasebook"
+    licence: "CC BY-SA 4.0; used to check, nothing copied."
+    good_for: "Everyday spoken phrases with pronunciation, and notes on pronouns, questions, negatives and requests."
+  wiktionary:
+    name: "English Wiktionary, Sinhalese entries"
+    url: "https://en.wiktionary.org/wiki/Category:Sinhalese_language"
+    licence: "CC BY-SA 4.0; used to check, nothing copied."
+    good_for: "Word meanings, register labels (formal, informal), variant forms, numbers, Tamil loanwords."
+  google-translate:
+    name: "Google Translate"
+    url: "https://translate.google.com/"
+    licence: "No licence for its output (Google Terms of Service); used only to check."
+    good_for: "Back-translation of a phrase from Sinhala to English and to Tamil, one phrase per line. Leans written, never the only source."
+  madura:
+    name: "Madura English-Sinhala Dictionary"
+    url: "https://www.maduraonline.com/"
+    licence: "All rights reserved; used only to check."
+    good_for: "English to Sinhala word lists and spelling variants. Leans literary."
