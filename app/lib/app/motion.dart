@@ -60,4 +60,82 @@ abstract final class Motion {
   static const burstDelay = cheerCrouch;
   static const burstLife = Duration(milliseconds: 2100);
   static const sparkleLife = Duration(milliseconds: 480);
+
+  // The UI motions (lib/ui) start here. Amplitudes stay with each widget.
+
+  // Press: the face sinks onto its ledge, then springs back slightly past rest.
+  static const pressDown = Duration(milliseconds: 70);
+  static const Curve pressDownCurve = Curves.easeOut;
+  static const pressSpring = SpringDescription(mass: 1, stiffness: 820, damping: 21);
+
+  // Right: the answer tints and pops, a tick draws in, sparkles fly off it.
+  static const rightTint = Duration(milliseconds: 160);
+  static const Curve rightTintCurve = Curves.easeOut;
+  static const rightPop = Duration(milliseconds: 420);
+  static const rightTickDelay = Duration(milliseconds: 60);
+  static const rightTick = Duration(milliseconds: 380);
+  static const Curve rightTickCurve = Curves.easeOutBack;
+  static const rightTickDrawAt = Duration(milliseconds: 170);
+  static const rightTickDraw = Duration(milliseconds: 270);
+  static const Curve rightTickDrawCurve = Curves.easeOut;
+  static const rightSparkleDelay = Duration(milliseconds: 170);
+  static const rightSparkle = Duration(milliseconds: 620);
+
+  // Wrong: a short shake and a soft tint.
+  static const wrongTint = Duration(milliseconds: 220);
+  static const Curve wrongTintCurve = Curves.easeOut;
+  static const wrongShake = Duration(milliseconds: 400);
+
+  /// By now every right and wrong beat has settled.
+  static const answerTotal = Duration(milliseconds: 800);
+
+  // Feedback panel: rises a beat after the answer; its badge and title pop
+  // in as it lands.
+  static const panelDelay = Duration(milliseconds: 220);
+  static const panelRise = Duration(milliseconds: 460);
+  static const Curve panelRiseCurve = Curves.easeOutBack;
+  static const panelBadgeDelay = Duration(milliseconds: 140);
+  static const panelBadge = Duration(milliseconds: 360);
+
+  // Progress: the bar fills after the pop, then a shine runs along the fill.
+  static const progressDelay = Duration(milliseconds: 380);
+  static const progressFill = Duration(milliseconds: 620);
+  static const Curve progressFillCurve = Curves.easeOutCubic;
+  static const progressShineDelay = Duration(milliseconds: 240);
+  static const progressShine = Duration(milliseconds: 560);
+  static const Curve progressShineCurve = Curves.easeInOut;
+
+  // Streak: the flame flares on a spring and the count rolls up.
+  static const streakFlare = Duration(milliseconds: 140);
+  static const Curve streakFlareCurve = Curves.easeOut;
+  static const streakFlareSpring = SpringDescription(mass: 1, stiffness: 320, damping: 10);
+  static const streakRollDelay = Duration(milliseconds: 80);
+  static const streakRoll = Duration(milliseconds: 460);
+  static const Curve streakRollCurve = Curves.easeOutBack;
+  static const streakSparkle = Duration(milliseconds: 640);
+  static const streakTotal = Duration(milliseconds: 1100);
+
+  // Unlock: the shackle pops, the lock flies off, the node crouches, jumps
+  // into its new colour and size, and lands on a spring; the glow and the
+  // sparkles come with the landing.
+  static const unlockShackle = Duration(milliseconds: 200);
+  static const Curve unlockShackleCurve = Curves.easeOutBack;
+  static const unlockLockOutAt = Duration(milliseconds: 160);
+  static const unlockLockOut = Duration(milliseconds: 300);
+  static const Curve unlockLockOutCurve = Curves.easeIn;
+  static const unlockCrouchAt = Duration(milliseconds: 140);
+  static const unlockCrouch = Duration(milliseconds: 190);
+  static const Curve unlockCrouchCurve = Curves.easeOut;
+  static const unlockJump = Duration(milliseconds: 320);
+  static const Curve unlockGrowCurve = Curves.easeOutBack;
+  static const unlockTint = Duration(milliseconds: 200);
+  static const Curve unlockTintCurve = Curves.easeInOut;
+  static const unlockIconAt = Duration(milliseconds: 490);
+  static const unlockIcon = Duration(milliseconds: 380);
+  static const Curve unlockIconCurve = Curves.easeOutBack;
+  static const unlockLandingSpring = SpringDescription(mass: 1, stiffness: 520, damping: 13);
+  static const unlockGlow = Duration(milliseconds: 420);
+  static const Curve unlockGlowCurve = Curves.easeOutCubic;
+  static const unlockSparkle = Duration(milliseconds: 620);
+  static const unlockTotal = Duration(milliseconds: 1400);
 }
