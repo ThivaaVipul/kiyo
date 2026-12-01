@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -61,6 +62,21 @@ void main() {
     }
   });
 
+  test('everyone who speaks in a lesson is drawn', () async {
+    Future<Map<String, dynamic>> json(String asset) async =>
+        jsonDecode(await rootBundle.loadString(asset)) as Map<String, dynamic>;
+    final index = await json('assets/content/index.json');
+    final speakers = <String>{};
+    for (final entry in (index['lessons'] as List<dynamic>).cast<Map<String, dynamic>>()) {
+      final lesson = await json('assets/content/lessons/${entry['id']}.json');
+      speakers
+        ..add(lesson['narrator'] as String)
+        ..addAll((lesson['cast'] as Map<String, dynamic>).keys);
+    }
+    expect(speakers, isNotEmpty);
+    expect(castRigs.keys, containsAll(speakers));
+  });
+
   test('a character without a rig is refused', () async {
     await expectLater(CharacterArt.load('nobody'), throwsArgumentError);
   });
@@ -98,7 +114,7 @@ void main() {
             total += draws;
           }
         }
-        expect(total + eye + mouth, lessThanOrEqualTo(40), reason: id);
+        expect(total + eye + mouth, lessThanOrEqualTo(40), reason: '$id draws ${total + eye + mouth}');
       }
     });
   });

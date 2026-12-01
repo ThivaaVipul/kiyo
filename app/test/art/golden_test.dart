@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:kiyo/app/motion.dart';
+import 'package:kiyo/art/cast.dart';
 import 'package:kiyo/art/character.dart';
 import 'package:kiyo/art/character_art.dart';
 import 'package:kiyo/art/motions.dart';
@@ -18,18 +19,24 @@ import '../support/art_harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late CharacterArt art;
+  final arts = <String, CharacterArt>{};
   final clip = MouthTrack.fromDigits(sampleMouth);
 
-  setUpAll(() async => art = await loadArt());
+  setUpAll(() async {
+    for (final id in castRigs.keys) {
+      arts[id] = await loadArt(id);
+    }
+  });
 
-  /// Renders [action] [at] its start and compares it with goldens/[name].png.
+  /// Renders [who] doing [action] [at] its start and compares it with
+  /// goldens/[name].png.
   Future<void> keyFrame(
     WidgetTester tester,
     String name,
     CharacterAction action,
     Duration at, {
     bool still = false,
+    String who = 'kavya',
   }) async {
     usePhone(tester, const Size(390, 585));
     var position = Duration.zero;
@@ -41,7 +48,13 @@ void main() {
           color: backdrop,
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: KiyoCharacter(art: art, action: action, cue: cue, mouthTrack: clip, talkPosition: () => position),
+            child: KiyoCharacter(
+              art: arts[who]!,
+              action: action,
+              cue: cue,
+              mouthTrack: clip,
+              talkPosition: () => position,
+            ),
           ),
         ),
       ),
@@ -90,4 +103,21 @@ void main() {
     'reduced motion, sad',
     (t) => keyFrame(t, 'still_sad', CharacterAction.sad, const Duration(milliseconds: 1200), still: true),
   );
+
+  // The rest of the cast in the key poses; Kavya's are above.
+  const poses = <String, (CharacterAction, Duration)>{
+    'idle': (CharacterAction.idle, Duration.zero),
+    // An open mouth on the sample track, between small and wide.
+    'talk': (CharacterAction.talk, Duration(milliseconds: 1050)),
+    'cheer_apex': (CharacterAction.cheer, Duration(milliseconds: 440)),
+    'happy': (CharacterAction.happy, Duration(milliseconds: 1000)),
+    'sad': (CharacterAction.sad, Duration(milliseconds: 1200)),
+  };
+  for (final who in castRigs.keys.where((id) => id != 'kavya')) {
+    group(who, () {
+      for (final MapEntry(key: name, value: (action, at)) in poses.entries) {
+        testWidgets(name, (t) => keyFrame(t, 'cast/${who}_$name', action, at, who: who));
+      }
+    });
+  }
 }
