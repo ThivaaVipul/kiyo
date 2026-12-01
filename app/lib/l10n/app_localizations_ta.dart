@@ -30,6 +30,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
+  String get settingsSound => 'ஒலி விளைவுகள்';
+
+  @override
+  String get settingsVibration => 'அதிர்வு';
+
+  @override
   String settingsVersion(String version) {
     return 'பதிப்பு $version';
   }

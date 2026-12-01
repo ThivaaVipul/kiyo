@@ -7,6 +7,8 @@
   "settingsLanguage": "மொழி",
   "languageTamil": "தமிழ்",
   "languageEnglish": "English",
+  "settingsSound": "ஒலி விளைவுகள்",
+  "settingsVibration": "அதிர்வு",
   "settingsVersion": "பதிப்பு {version}",
   "settingsLocalBuild": "உள்ளூர்ப் பதிப்பு",
   "settingsCheckUpdates": "புதுப்பிப்பைச் சரிபார்",

@@ -9,6 +9,9 @@ class SettingsCubit extends Cubit<Locale> {
 
   final SettingsStore _store;
 
+  /// The store behind every setting, for the Settings page's other switches.
+  SettingsStore get store => _store;
+
   static const languages = ['ta', 'en'];
 
   static String _supported(String? code) => languages.contains(code) ? code! : languages.first;

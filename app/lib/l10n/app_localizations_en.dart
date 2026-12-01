@@ -30,6 +30,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
+  String get settingsSound => 'Sound effects';
+
+  @override
+  String get settingsVibration => 'Vibration';
+
+  @override
   String settingsVersion(String version) {
     return 'Version $version';
   }
