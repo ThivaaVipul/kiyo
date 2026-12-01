@@ -26,5 +26,8 @@
   "updateAction": "Update",
   "updateDismiss": "Not now",
   "updateLatest": "You have the latest version",
-  "updateFailed": "Couldn't check for updates"
+  "updateFailed": "Couldn't check for updates",
+  "m4CoreSlot": "",
+  "m4PlayerSlot": "",
+  "m4HomeSlot": ""
 }

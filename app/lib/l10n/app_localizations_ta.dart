@@ -62,4 +62,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get updateFailed => 'புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை';
+
+  @override
+  String get m4CoreSlot => '';
+
+  @override
+  String get m4PlayerSlot => '';
+
+  @override
+  String get m4HomeSlot => '';
 }

@@ -193,6 +193,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t check for updates'**
   String get updateFailed;
+
+  /// No description provided for @m4CoreSlot.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get m4CoreSlot;
+
+  /// No description provided for @m4PlayerSlot.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get m4PlayerSlot;
+
+  /// No description provided for @m4HomeSlot.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get m4HomeSlot;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

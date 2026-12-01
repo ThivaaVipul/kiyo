@@ -3,7 +3,15 @@ import 'package:kiyo/core/settings/settings_store.dart';
 import 'package:kiyo/core/update/updates.dart';
 
 class FakeSettingsStore implements SettingsStore {
-  FakeSettingsStore({this.language, this.lastUpdateCheck, this.sound = true, this.vibration = true});
+  FakeSettingsStore({
+    this.language,
+    this.lastUpdateCheck,
+    this.sound = true,
+    this.vibration = true,
+    this.reminder,
+    this.dailyGoal = 1,
+    this.welcomed = true,
+  });
 
   @override
   String? language;
@@ -28,6 +36,24 @@ class FakeSettingsStore implements SettingsStore {
 
   @override
   Future<void> setVibration(bool on) async => vibration = on;
+
+  @override
+  int? reminder;
+
+  @override
+  Future<void> setReminder(int? minutes) async => reminder = minutes;
+
+  @override
+  int dailyGoal;
+
+  @override
+  Future<void> setDailyGoal(int sessions) async => dailyGoal = sessions;
+
+  @override
+  bool welcomed;
+
+  @override
+  Future<void> setWelcomed(bool done) async => welcomed = done;
 }
 
 class FakeSound implements SoundPlayer {

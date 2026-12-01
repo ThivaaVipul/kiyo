@@ -16,5 +16,8 @@
   "updateAction": "புதுப்பி",
   "updateDismiss": "பிறகு",
   "updateLatest": "சமீபத்திய பதிப்பு உங்களிடம் உள்ளது",
-  "updateFailed": "புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை"
+  "updateFailed": "புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை",
+  "m4CoreSlot": "",
+  "m4PlayerSlot": "",
+  "m4HomeSlot": ""
 }
