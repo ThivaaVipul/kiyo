@@ -1,3 +1,4 @@
 # Lesson tools and release tooling checks, pinned so CI and local runs agree.
 pytest==9.1.1
+pyyaml==6.0.4
 ruff==0.17.1

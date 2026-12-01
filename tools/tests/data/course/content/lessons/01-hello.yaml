@@ -1,0 +1,42 @@
+# Sample lesson for the tool tests.
+id: hello
+unit: first-words
+title: {ta: "வணக்கம், நன்றி, மன்னிக்கவும்", en: "Hello, thanks and sorry"}
+scene: street
+dialogue:
+  - {speaker: nuwan, phrase: hello.ayubowan}
+  - {speaker: kavya, phrase: hello.ayubowan}
+  - {speaker: nuwan, phrase: hello.kohomada}
+  - {speaker: kavya, phrase: hello.hondin}
+phrases:
+  - id: hello.ayubowan
+    si: ආයුබෝවන්
+    ta: வணக்கம்
+    en: Hello
+    tip: {ta: "எந்த நேரத்திலும் சொல்லலாம்.", en: "Said at any time of day."}
+    checked: [wiktionary, glosbe]
+  - id: hello.sthuthi
+    si: ස්තූතියි
+    ta: நன்றி
+    en: Thank you
+    checked: [wiktionary, glosbe]
+  - id: hello.samawenna
+    si: සමාවෙන්න
+    ta: மன்னிக்கவும்
+    en: Sorry
+    checked: [wiktionary, madura]
+  - id: hello.kohomada
+    si: කොහොමද?
+    ta: எப்படி இருக்கிறீர்கள்?
+    en: How are you?
+    checked: [glosbe, madura]
+  - id: hello.hondin
+    si: හොඳින්
+    ta: நன்றாக
+    en: Fine
+    checked: [glosbe, madura]
+  - id: hello.ow
+    si: ඔව්
+    ta: ஆம்
+    en: "Yes"
+    checked: [wiktionary, glosbe]

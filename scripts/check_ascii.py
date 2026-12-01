@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 
 CODE = {".dart", ".py", ".kt", ".kts", ".gradle", ".yml", ".yaml", ".xml", ".sh", ".toml", ".ini"}
-# Generated translations carry the ARB text as is.
-SKIP = ("app/lib/l10n/app_localizations",)
+# Generated translations carry the ARB text as is; lessons, packed lessons and test data are data.
+SKIP = ("app/lib/l10n/app_localizations", "content/", "app/assets/content/", "tools/tests/data/")
 
 
 def tracked_files() -> list[Path]:

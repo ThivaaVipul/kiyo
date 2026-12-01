@@ -1,0 +1,4 @@
+# Voices for the tool tests: only the ids matter here.
+voices:
+  f2: {name: Sample voice F2}
+  m2: {name: Sample voice M2}

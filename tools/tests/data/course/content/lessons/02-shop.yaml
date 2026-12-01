@@ -1,0 +1,48 @@
+# Sample lesson for the tool tests: its dialogue reuses phrases from lesson 01.
+id: shop
+unit: first-words
+title: {ta: கடையில், en: At the shop}
+scene: shop
+dialogue:
+  - {speaker: nuwan, phrase: hello.ayubowan}
+  - {speaker: kavya, phrase: shop.wathura}
+  - {speaker: nuwan, phrase: hello.ow}
+  - {speaker: kavya, phrase: shop.meka-keeyada}
+  - {speaker: kavya, phrase: hello.sthuthi}
+phrases:
+  - id: shop.meka-keeyada
+    si: මේක කීයද?
+    ta: இது எவ்வளவு?
+    en: How much is this?
+    checked: [glosbe, madura]
+  - id: shop.mata-one
+    si: මට ඕනේ
+    ta: எனக்கு வேண்டும்
+    en: I want it
+    checked: [glosbe, madura]
+  - id: shop.kiyada
+    si: කීයද?
+    ta: எவ்வளவு?
+    en: How much?
+    checked: [wiktionary, glosbe]
+  - id: shop.wathura
+    si: වතුර
+    ta: தண்ணீர்
+    en: Water
+    checked: [wiktionary, glosbe]
+  - id: shop.thee
+    si: තේ
+    ta: தேநீர்
+    en: Tea
+    checked: [wiktionary, glosbe]
+  - id: shop.denna
+    si: දෙන්න
+    ta: கொடுங்கள்
+    en: Please give
+    checked: [glosbe, madura]
+  - id: shop.prashnayak-na
+    # The joiner makes the rakaransaya in ප්‍ර.
+    si: "ප්‍රශ්නයක් නෑ"
+    ta: பிரச்சனை இல்லை
+    en: No problem
+    checked: [glosbe, madura]

@@ -1,0 +1,5 @@
+# A small cast for the tool tests.
+narrator: kavya
+cast:
+  kavya: {name: {ta: காவ்யா, en: Kavya}, voice: f2, about: "the learner"}
+  nuwan: {name: {ta: நுவன், en: Nuwan}, voice: m2, about: "her classmate"}
