@@ -47,7 +47,7 @@ jobs:
           }
           {
             echo "app=$(has '^app/')"
-            echo "tools=$(has '^tools/|^scripts/|^ruff\.toml$|^pytest\.ini$|^requirements-dev\.txt$')"
+            echo "tools=$(has '^tools/|^content/|^app/assets/(content|audio)/|^scripts/|^ruff\.toml$|^pytest\.ini$|^requirements-dev\.txt$')"
           } >> "$GITHUB_OUTPUT"
 
       # Code stays plain ASCII; Sinhala and Tamil live in data files only.
@@ -82,7 +82,8 @@ jobs:
           flutter analyze
           flutter test
 
-      # The lesson tools and the release tooling.
+      # The lesson tools and the release tooling, then the lessons themselves: their
+      # checks, the clip lock against the text, and the packed copies the app reads.
       - if: steps.changed.outputs.tools == 'true'
         uses: actions/setup-python@v7
         with:
@@ -98,3 +99,5 @@ jobs:
           ruff format --check .
           ruff check .
           pytest
+          PYTHONPATH=tools python -m kiyo_tools.check
+          PYTHONPATH=tools python -m kiyo_tools.pack --check
