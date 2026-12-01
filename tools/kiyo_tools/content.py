@@ -1,0 +1,316 @@
+"""The course as data: content/ (lessons, cast, voices, sources) loaded into frozen dataclasses.
+
+The format is in docs/ARCHITECTURE.md (Lessons as data). Loading checks only the shape of each
+file; kiyo_tools.check checks the rest (ids, references, counts, the scripts).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Hashable, Sequence
+from dataclasses import dataclass
+from functools import cached_property
+from pathlib import Path
+from typing import Any, NoReturn
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+LESSONS = "content/lessons"
+CAST = "content/cast.yaml"
+VOICES = "content/voices.yaml"
+SOURCES = "content/sources.yaml"
+
+# NN sets the course order; kiyo_tools.check matches the rest of the name to the lesson id.
+LESSON_FILE = re.compile(r"(\d\d)-.+\.yaml")
+
+
+@dataclass(frozen=True)
+class Problem:
+    """One thing wrong with the content, printed as "path: field: message"."""
+
+    path: str
+    field: str
+    message: str
+
+    def __str__(self) -> str:
+        return f"{self.path}: {self.field}: {self.message}"
+
+
+class ContentError(Exception):
+    """A file that doesn't have the documented shape."""
+
+    def __init__(self, path: str, field: str, message: str) -> None:
+        self.problem = Problem(path, field, message)
+        super().__init__(str(self.problem))
+
+
+@dataclass(frozen=True)
+class Text:
+    ta: str
+    en: str
+
+
+@dataclass(frozen=True)
+class Phrase:
+    id: str
+    si: str
+    ta: str
+    en: str
+    tip: Text | None
+    checked: tuple[str, ...]
+    lesson: str  # the id of the lesson that teaches it
+
+
+@dataclass(frozen=True)
+class Line:
+    speaker: str  # a cast id
+    phrase: str  # a phrase id, taught in this lesson or an earlier one
+
+
+@dataclass(frozen=True)
+class Lesson:
+    id: str
+    unit: str
+    order: int  # NN from the file name
+    title: Text
+    scene: str
+    dialogue: tuple[Line, ...]
+    phrases: tuple[Phrase, ...]
+    path: str  # from the repo root, with forward slashes
+
+
+@dataclass(frozen=True)
+class Member:
+    id: str
+    name: Text
+    voice: str
+    about: str
+
+
+@dataclass(frozen=True)
+class Course:
+    lessons: tuple[Lesson, ...]
+    cast: dict[str, Member]
+    narrator: str  # the cast id who reads the phrase cards
+    voices: dict[str, Any]  # voice id -> its entry in voices.yaml
+    sources: dict[str, Any]  # source key -> its entry in sources.yaml
+
+    def phrases(self) -> list[Phrase]:
+        """Every taught phrase, in course order."""
+        return [phrase for lesson in self.lessons for phrase in lesson.phrases]
+
+    def phrase(self, phrase_id: str) -> Phrase:
+        """The phrase with this id; KeyError when no lesson teaches it."""
+        return self._by_id[phrase_id]
+
+    @cached_property
+    def _by_id(self) -> dict[str, Phrase]:
+        by_id: dict[str, Phrase] = {}
+        for phrase in self.phrases():
+            by_id.setdefault(phrase.id, phrase)
+        return by_id
+
+
+def load_course(root: Path) -> Course:
+    """Reads content/ under root; raises ContentError on the first file out of shape."""
+    reader = _Reader(CAST)
+    top = reader.fields(reader.load(root), "", ("narrator", "cast"))
+    narrator = reader.text(top["narrator"], "narrator")
+    members = [
+        _member(reader, key, value) for key, value in reader.mapping(top["cast"], "cast").items()
+    ]
+    return Course(
+        lessons=tuple(_lessons(root)),
+        cast={member.id: member for member in members},
+        narrator=narrator,
+        voices=_entries(root, VOICES, "voices"),
+        sources=_entries(root, SOURCES, "sources"),
+    )
+
+
+class _Loader(yaml.SafeLoader):
+    """safe_load, except that a repeated key is an error instead of replacing the first one."""
+
+    def construct_mapping(self, node: yaml.Node, deep: bool = False) -> dict[Any, Any]:
+        if isinstance(node, yaml.MappingNode):
+            self.flatten_mapping(node)
+            seen = set()
+            for key_node, _ in node.value:
+                key = self.construct_object(key_node, deep=deep)
+                if isinstance(key, Hashable):
+                    if key in seen:
+                        message = f"repeated key {key!r}"
+                        raise yaml.constructor.ConstructorError(
+                            None, None, message, key_node.start_mark
+                        )
+                    seen.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
+class _Reader:
+    """Reads one file, naming the file and the field in every error."""
+
+    def __init__(self, path: str) -> None:
+        self.path = path
+
+    def fail(self, field: str, message: str) -> NoReturn:
+        raise ContentError(self.path, field or "file", message)
+
+    def load(self, root: Path, optional: bool = False) -> Any:
+        file = root / self.path
+        if not file.is_file():
+            if optional:
+                return None
+            self.fail("file", "missing")
+        try:
+            return yaml.load(file.read_text(encoding="utf-8"), Loader=_Loader)
+        except UnicodeDecodeError:
+            self.fail("file", "not UTF-8")
+        except yaml.MarkedYAMLError as error:
+            mark = error.problem_mark or error.context_mark
+            problem = error.problem or error.context
+            self.fail(f"line {mark.line + 1}" if mark else "file", f"bad YAML: {problem}")
+        except yaml.YAMLError as error:
+            self.fail("file", "bad YAML: " + " ".join(str(error).split()))
+
+    def mapping(self, value: object, field: str) -> dict[Any, Any]:
+        if not isinstance(value, dict):
+            self.fail(field, f"must be a mapping, not {_kind(value)}")
+        return value
+
+    def fields(
+        self, value: object, field: str, required: Sequence[str], optional: Sequence[str] = ()
+    ) -> dict[str, Any]:
+        """A mapping with these keys and no others (a typo would hide a field otherwise)."""
+        data = self.mapping(value, field)
+        for key in data:
+            if key not in required and key not in optional:
+                self.fail(_join(field, key), "unknown field")
+        for key in required:
+            if key not in data:
+                self.fail(_join(field, key), "missing")
+        return data
+
+    def items(self, value: object, field: str) -> list[Any]:
+        if not isinstance(value, list):
+            self.fail(field, f"must be a list, not {_kind(value)}")
+        return value
+
+    def text(self, value: object, field: str) -> str:
+        if isinstance(value, str):
+            return value
+        if isinstance(value, bool | int | float):
+            # YAML reads unquoted yes, no, on, off and numbers as values, not text.
+            self.fail(field, f"must be text; YAML read it as {_kind(value)}, so put it in quotes")
+        self.fail(field, f"must be text, not {_kind(value)}")
+
+    def pair(self, value: object, field: str) -> Text:
+        data = self.fields(value, field, ("ta", "en"))
+        return Text(self.text(data["ta"], f"{field}.ta"), self.text(data["en"], f"{field}.en"))
+
+
+def _join(field: str, key: object) -> str:
+    return f"{field}.{key}" if field else str(key)
+
+
+def _kind(value: object) -> str:
+    """What YAML made of a value, for messages."""
+    if value is None:
+        return "empty"
+    kinds = (
+        (bool, "true or false"),
+        (int | float, "a number"),
+        (str, "text"),
+        (list, "a list"),
+        (dict, "a mapping"),
+    )
+    for kind, name in kinds:
+        if isinstance(value, kind):
+            return name
+    return type(value).__name__
+
+
+def _entries(root: Path, path: str, key: str) -> dict[str, Any]:
+    """The id -> entry mapping of voices.yaml or sources.yaml.
+
+    The entries sit under a top-level `key` when the file has one, else at the top level. A
+    missing file is empty, so lessons can be checked before the voices are set up.
+    """
+    reader = _Reader(path)
+    data = reader.load(root, optional=True)
+    if data is None:
+        return {}
+    data = reader.mapping(data, "")
+    inner = data.get(key)
+    return dict(inner) if isinstance(inner, dict) else dict(data)
+
+
+def _lessons(root: Path) -> list[Lesson]:
+    folder = root / LESSONS
+    if not folder.is_dir():
+        raise ContentError(LESSONS, "file", "missing")
+    named = []
+    for file in folder.iterdir():
+        if file.name.startswith(".") or not file.is_file():
+            continue
+        path = f"{LESSONS}/{file.name}"
+        match = LESSON_FILE.fullmatch(file.name)
+        if not match:
+            raise ContentError(path, "file", "name must be NN-<lesson id>.yaml")
+        named.append((int(match[1]), path))
+    return [_lesson(_Reader(path), root, order) for order, path in sorted(named)]
+
+
+def _lesson(reader: _Reader, root: Path, order: int) -> Lesson:
+    keys = ("id", "unit", "title", "scene", "dialogue", "phrases")
+    top = reader.fields(reader.load(root), "", keys)
+    lesson_id = reader.text(top["id"], "id")
+    lines = reader.items(top["dialogue"], "dialogue")
+    phrases = reader.items(top["phrases"], "phrases")
+    return Lesson(
+        id=lesson_id,
+        unit=reader.text(top["unit"], "unit"),
+        order=order,
+        title=reader.pair(top["title"], "title"),
+        scene=reader.text(top["scene"], "scene"),
+        dialogue=tuple(_line(reader, line, f"dialogue[{i}]") for i, line in enumerate(lines)),
+        phrases=tuple(
+            _phrase(reader, phrase, f"phrases[{i}]", lesson_id) for i, phrase in enumerate(phrases)
+        ),
+        path=reader.path,
+    )
+
+
+def _line(reader: _Reader, value: object, field: str) -> Line:
+    data = reader.fields(value, field, ("speaker", "phrase"))
+    return Line(
+        speaker=reader.text(data["speaker"], f"{field}.speaker"),
+        phrase=reader.text(data["phrase"], f"{field}.phrase"),
+    )
+
+
+def _phrase(reader: _Reader, value: object, field: str, lesson: str) -> Phrase:
+    data = reader.fields(value, field, ("id", "si", "ta", "en", "checked"), optional=("tip",))
+    checked = reader.items(data["checked"], f"{field}.checked")
+    return Phrase(
+        id=reader.text(data["id"], f"{field}.id"),
+        si=reader.text(data["si"], f"{field}.si"),
+        ta=reader.text(data["ta"], f"{field}.ta"),
+        en=reader.text(data["en"], f"{field}.en"),
+        tip=reader.pair(data["tip"], f"{field}.tip") if "tip" in data else None,
+        checked=tuple(reader.text(key, f"{field}.checked[{i}]") for i, key in enumerate(checked)),
+        lesson=lesson,
+    )
+
+
+def _member(reader: _Reader, key: object, value: object) -> Member:
+    member_id = reader.text(key, "cast")
+    field = f"cast.{member_id}"
+    data = reader.fields(value, field, ("name", "voice", "about"))
+    return Member(
+        id=member_id,
+        name=reader.pair(data["name"], f"{field}.name"),
+        voice=reader.text(data["voice"], f"{field}.voice"),
+        about=reader.text(data["about"], f"{field}.about"),
+    )

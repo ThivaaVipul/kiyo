@@ -1,0 +1,5 @@
+# Sources for the tool tests: only the keys matter here.
+sources:
+  wiktionary: {name: Wiktionary, url: "https://en.wiktionary.org/"}
+  glosbe: {name: Glosbe, url: "https://glosbe.com/"}
+  madura: {name: Madura English-Sinhala Dictionary, url: "https://www.maduraonline.com/"}
