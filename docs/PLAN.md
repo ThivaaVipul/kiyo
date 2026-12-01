@@ -161,7 +161,7 @@ Parked ideas: letter tracing, more units, a phrasebook search, offline speech ch
 
 - Whether Gemini's voices beat the picked SinhalaVITS pair (needs a free AI Studio key); the clip format (Opus or AAC, M2).
 - The art direction and the cast (M3).
-- The licence (M1), and the address that Report a mistake writes to (proposed: the ShipKnot developer address).
+- The address that Report a mistake writes to: your pick, saved as the `KIYO_REPORT_TO` repository secret (M4).
 - The family test phones (make, model, Android version), kept out of the repo.
 
 ## Log

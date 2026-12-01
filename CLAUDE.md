@@ -14,7 +14,7 @@ flutter gen-l10n              # after editing lib/l10n/*.arb; the generated file
 flutter build apk --debug     # before pushing a change to android/ or the pubspec
 
 # A release APK by hand (the release workflow does this on main): one per processor family
-flutter build apk --release --target-platform android-arm64 --build-name <x.y.z> --build-number <x*1e6+y*1e3+z> --dart-define=KIYO_BUILD=<build number>
+flutter build apk --release --target-platform android-arm64 --build-name <x.y.z> --build-number <x*1e6+y*1e3+z> --dart-define=KIYO_BUILD=<build number> --dart-define=KIYO_REPORT_TO=<address>
 
 # Lesson tools and release tooling, from the repo root (Python 3.12+, root .venv)
 python -m venv .venv && .venv/Scripts/python -m pip install -r requirements-dev.txt
@@ -44,6 +44,7 @@ Dart tests mirror `lib/` under `app/test/`; Python tests live in `tools/tests/` 
 - Voice clips are made on the PC with the voices in `content/voices.yaml` and checked by a round trip through a Sinhala recognizer. Voice models and their checkpoints never enter the repo; checkpoints are scanned for unsafe pickle content and loaded weights-only.
 - User-facing text lives in the ARB files (`app/lib/l10n/`, Tamil and English), never in code.
 - Updates: the release workflow sets `KIYO_BUILD`; builds with 0 never look for updates. `KIYO_CHANNEL=play` builds leave updates to Google Play.
+- Report a mistake writes to the address in the `KIYO_REPORT_TO` secret, which the release workflow passes as a dart-define; builds without it hide the action. The address never goes in a file.
 - Art and motion (from M3): flat vector SVG parts and Flutter's own animation, a closed set of named motions in `lib/app/motion.dart`, every piece verified from rendered frames before merge.
 
 ## Git workflow
