@@ -153,7 +153,7 @@ Playful and game-like, done properly: everything moves with purpose, and every p
 - **Speak and check:** Android's speech recognizer (Google) with the Sinhala locale. Matching ignores spacing, joiners and small slips, and accepts close attempts. Offered only when online; the microphone is asked for on first use, after a one-line notice that the voice goes to Google.
 - **Reminder:** one local notification a day at the learner's time (inexact, so no exact-alarm permission).
 - **Updates (family build):** once a day the app checks the latest GitHub release with a light request and offers the new APK, which downloads in the browser. The Play build turns this off (a build flag).
-- **Report a mistake:** opens the email app with the phrase id, lesson and app version.
+- **Report a mistake:** opens the email app with the learner's note over the phrase id, its Sinhala and the app version. Release builds get the address from the `KIYO_REPORT_TO` secret; builds without it hide the action, so no address sits in the repo.
 - **Permissions:** `INTERNET` (speech check, update check), `RECORD_AUDIO` (speech check), `POST_NOTIFICATIONS` (reminder). Nothing else.
 
 ## Lessons in the app (M4)
@@ -173,7 +173,7 @@ The contract the M4 parts build to; interfaces in `lib/core/` (content, progress
 - **Audio:** `ClipPlayer` plays one clip at a time (just_audio), normal or 0.75 speed; its position drives the speaker's mouth. `FeedbackPlayer` plays the right, wrong and done sounds with a light buzz.
 - **Reminder:** `Reminder` schedules one inexact daily notification at the learner's time, asking for the notification permission first (Android 13 and later).
 - **First open:** a short welcome from the cast, the teaching language, and the reminder time; then Home.
-- **Report a mistake:** opens the email app with the phrase id, the lesson and the app version.
+- **Report a mistake:** `MistakeReporter` (`lib/core/report/`), provided like the other dependencies; the action shows only when it is `enabled`.
 
 ## Showing Sinhala and Tamil (M0b)
 
