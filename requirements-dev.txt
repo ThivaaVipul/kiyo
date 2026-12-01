@@ -1,4 +1,6 @@
 # Lesson tools and release tooling checks, pinned so CI and local runs agree.
+# numpy: the clip audio helpers (tools/kiyo_tools/audio.py) and their tests.
+numpy==2.5.5
 pytest==9.1.1
 pyyaml==6.0.4
 ruff==0.17.1
