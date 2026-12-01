@@ -32,6 +32,13 @@ flutter:
   uses-material-design: true
   generate: true
 
+  # Lessons and their clips, packed by tools/ (python -m kiyo_tools.pack); a new voice needs its folder here.
+  assets:
+    - assets/content/
+    - assets/content/lessons/
+    - assets/audio/f2/
+    - assets/audio/m2/
+
   # Bundled so Sinhala and Tamil look and shape the same on every phone (SIL Open Font
   # License, assets/fonts/OFL.txt). The Latin face is picked in the look pass.
   fonts:
