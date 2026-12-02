@@ -46,10 +46,40 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String updateSize(int megabytes) {
+    return '$megabytes MB';
+  }
+
+  @override
   String get updateAction => 'புதுப்பி';
 
   @override
   String get updateDismiss => 'பிறகு';
+
+  @override
+  String updateDownloading(String version) {
+    return 'Kiyo $version பதிவிறக்கப்படுகிறது';
+  }
+
+  @override
+  String get updateCancel => 'நிறுத்து';
+
+  @override
+  String updateInstallReady(String version) {
+    return 'Kiyo $version நிறுவத் தயார்';
+  }
+
+  @override
+  String get updateInstall => 'நிறுவு';
+
+  @override
+  String get updateDownloadFailed => 'புதுப்பிப்பைப் பதிவிறக்க முடியவில்லை';
+
+  @override
+  String get updateRetry => 'மீண்டும் முயற்சி';
+
+  @override
+  String get updateReleasePage => 'பதிவிறக்கப் பக்கத்தைத் திற';
 
   @override
   String get updateLatest => 'சமீபத்திய பதிப்பு உங்களிடம் உள்ளது';

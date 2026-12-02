@@ -1,5 +1,10 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:kiyo/core/feedback/feedback.dart';
 import 'package:kiyo/core/settings/settings_store.dart';
+import 'package:kiyo/core/update/apk_downloads.dart';
+import 'package:kiyo/core/update/apk_installer.dart';
 import 'package:kiyo/core/update/updates.dart';
 
 class FakeSettingsStore implements SettingsStore {
@@ -78,6 +83,9 @@ class FakeSound implements SoundPlayer {
   Future<void> dispose() async => disposed = true;
 }
 
+/// The checksum both fakes agree on, so a download checks out unless a test says otherwise.
+const fakeSum = 'f00d';
+
 class FakeUpdateSource implements UpdateSource {
   FakeUpdateSource({this.release, this.error});
 
@@ -85,13 +93,82 @@ class FakeUpdateSource implements UpdateSource {
   Exception? error;
   int calls = 0;
 
+  /// What the release's checksums give its APK; [sumError] makes reading them fail.
+  String sum = fakeSum;
+  Exception? sumError;
+
   @override
   Future<Release?> latest() async {
     calls++;
     if (error case final error?) throw error;
     return release;
   }
+
+  @override
+  Future<String> sha256Of(Release release) async {
+    if (sumError case final error?) throw error;
+    return sum;
+  }
 }
 
-Release releaseOf(String version) =>
-    Release(build: buildOf(version)!, apk: Uri.parse('https://example.com/kiyo-$version-arm64.apk'));
+/// Downloads that report [steps] of [total] bytes, then wait on [hold] if a test holds them, then fail with [error]
+/// or hand back a file that is never written.
+class FakeApkDownloads implements ApkDownloads {
+  List<int> steps = const [50, 100];
+  int total = 100;
+  Completer<void>? hold;
+  Exception? error;
+  String sum = fakeSum;
+
+  /// Holds the checksum until completed, to stop a download while its APK is checked.
+  Completer<void>? hashing;
+
+  final downloads = <Release>[];
+  final deleted = <String>[];
+  final cleanedUpTo = <int>[];
+
+  @override
+  Future<File> download(Release release, {required DownloadProgress onProgress, required Future<void> cancel}) async {
+    downloads.add(release);
+    for (final received in steps) {
+      onProgress(received, total);
+    }
+    if (hold case final hold?) {
+      // Like the real download, stopping it ends it with an error.
+      await Future.any([hold.future, cancel.then<void>((_) => throw const HttpException('stopped'))]);
+    }
+    if (error case final error?) throw error;
+    return File('updates/${release.apkName}');
+  }
+
+  @override
+  Future<String> sha256Of(File apk) async {
+    await hashing?.future;
+    return sum;
+  }
+
+  @override
+  Future<void> delete(File apk) async => deleted.add(apk.path);
+
+  @override
+  Future<void> cleanUp(int installed) async => cleanedUpTo.add(installed);
+}
+
+class FakeApkInstaller implements ApkInstaller {
+  Exception? error;
+  final opened = <String>[];
+
+  @override
+  Future<void> install(File apk) async {
+    opened.add(apk.path);
+    if (error case final error?) throw error;
+  }
+}
+
+Release releaseOf(String version) => Release(
+  build: buildOf(version)!,
+  apkName: 'kiyo-$version-arm64.apk',
+  apk: Uri.parse('https://example.com/kiyo-$version-arm64.apk'),
+  sums: Uri.parse('https://example.com/$version/SHA256SUMS.txt'),
+  size: 23928620,
+);

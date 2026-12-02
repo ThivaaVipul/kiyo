@@ -139,7 +139,10 @@ class _SettingsView extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: OutlinedButton(
-                  onPressed: updates.state is UpdateChecking ? null : updates.checkNow,
+                  onPressed: switch (updates.state) {
+                    UpdateChecking() || UpdateDownloading() => null,
+                    _ => updates.checkNow,
+                  },
                   child: Text(l10n.settingsCheckUpdates),
                 ),
               ),

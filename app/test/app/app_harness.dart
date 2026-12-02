@@ -28,16 +28,20 @@ class Screens {
     FakeProgressStore? progress,
     FakeReminder? reminder,
     FakeUpdateSource? updates,
+    FakeApkDownloads? downloads,
     this.updatesOn = false,
   }) : store = store ?? FakeSettingsStore(),
        progress = progress ?? FakeProgressStore(),
        reminder = reminder ?? FakeReminder(),
-       updates = updates ?? FakeUpdateSource();
+       updates = updates ?? FakeUpdateSource(),
+       downloads = downloads ?? FakeApkDownloads();
 
   final FakeSettingsStore store;
   final FakeProgressStore progress;
   final FakeReminder reminder;
   final FakeUpdateSource updates;
+  final FakeApkDownloads downloads;
+  final installer = FakeApkInstaller();
   final bool updatesOn;
   final content = AssetContentRepository(bundle: FreshAssets());
   final key = GlobalKey();
@@ -79,8 +83,14 @@ class Screens {
           providers: [
             BlocProvider(create: (_) => SettingsCubit(store)),
             BlocProvider(
-              create: (_) =>
-                  UpdateCubit(source: updates, store: store, installed: 1000, enabled: updatesOn)..checkDaily(),
+              create: (_) => UpdateCubit(
+                source: updates,
+                downloads: downloads,
+                installer: installer,
+                store: store,
+                installed: 1000,
+                enabled: updatesOn,
+              )..start(),
             ),
           ],
           child: BlocBuilder<SettingsCubit, Locale>(

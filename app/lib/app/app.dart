@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,8 @@ import 'package:kiyo/core/progress/progress_store.dart';
 import 'package:kiyo/core/reminder/reminder.dart';
 import 'package:kiyo/core/report/report_mistake.dart';
 import 'package:kiyo/core/settings/settings_store.dart';
+import 'package:kiyo/core/update/apk_downloads.dart';
+import 'package:kiyo/core/update/apk_installer.dart';
 import 'package:kiyo/core/update/updates.dart';
 import 'package:kiyo/features/home/home_page.dart';
 import 'package:kiyo/features/lesson/lesson_page.dart';
@@ -26,6 +30,8 @@ class KiyoApp extends StatefulWidget {
     super.key,
     required this.store,
     required this.updates,
+    required this.downloads,
+    required this.installer,
     required this.content,
     required this.progress,
     required this.clips,
@@ -38,6 +44,8 @@ class KiyoApp extends StatefulWidget {
 
   final SettingsStore store;
   final UpdateSource updates;
+  final ApkDownloads downloads;
+  final ApkInstaller installer;
   final ContentRepository content;
   final ProgressStore progress;
   final ClipPlayer clips;
@@ -52,6 +60,9 @@ class KiyoApp extends StatefulWidget {
   @override
   State<KiyoApp> createState() => _KiyoAppState();
 }
+
+/// A lesson or a review, which an update's installer must not interrupt: it restarts Kiyo.
+bool inSession(Uri location) => const {'lesson', 'review'}.contains(location.pathSegments.firstOrNull);
 
 class _KiyoAppState extends State<KiyoApp> {
   late final GoRouter _router = GoRouter(
@@ -78,8 +89,30 @@ class _KiyoAppState extends State<KiyoApp> {
     ],
   );
 
+  late final UpdateCubit _updates = UpdateCubit(
+    source: widget.updates,
+    downloads: widget.downloads,
+    installer: widget.installer,
+    store: widget.store,
+    installed: widget.installed,
+    enabled: widget.updatesOn,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_updates.start());
+    // The delegate tells of every move, pops included.
+    _router.routerDelegate.addListener(_routeChanged);
+  }
+
+  void _routeChanged() =>
+      _updates.sessionChanged(inSession: inSession(_router.routerDelegate.currentConfiguration.uri));
+
   @override
   void dispose() {
+    _router.routerDelegate.removeListener(_routeChanged);
+    unawaited(_updates.close());
     _router.dispose();
     super.dispose();
   }
@@ -100,14 +133,7 @@ class _KiyoAppState extends State<KiyoApp> {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => SettingsCubit(widget.store)),
-          BlocProvider(
-            create: (_) => UpdateCubit(
-              source: widget.updates,
-              store: widget.store,
-              installed: widget.installed,
-              enabled: widget.updatesOn,
-            )..checkDaily(),
-          ),
+          BlocProvider.value(value: _updates),
         ],
         child: BlocBuilder<SettingsCubit, Locale>(
           builder: (context, locale) => MaterialApp.router(

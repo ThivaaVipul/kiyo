@@ -46,10 +46,40 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String updateSize(int megabytes) {
+    return '$megabytes MB';
+  }
+
+  @override
   String get updateAction => 'Update';
 
   @override
   String get updateDismiss => 'Not now';
+
+  @override
+  String updateDownloading(String version) {
+    return 'Downloading Kiyo $version';
+  }
+
+  @override
+  String get updateCancel => 'Cancel';
+
+  @override
+  String updateInstallReady(String version) {
+    return 'Kiyo $version is ready to install';
+  }
+
+  @override
+  String get updateInstall => 'Install';
+
+  @override
+  String get updateDownloadFailed => 'Couldn\'t download the update';
+
+  @override
+  String get updateRetry => 'Try again';
+
+  @override
+  String get updateReleasePage => 'Open the download page';
 
   @override
   String get updateLatest => 'You have the latest version';

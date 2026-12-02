@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +33,8 @@ class _App {
 
   final FakeSettingsStore store;
   final FakeUpdateSource updates;
+  final downloads = FakeApkDownloads();
+  final installer = FakeApkInstaller();
   final progress = FakeProgressStore();
   final clips = FakeClipPlayer();
   final reminder = FakeReminder();
@@ -41,6 +45,8 @@ class _App {
   Widget build({bool updatesOn = false}) => KiyoApp(
     store: store,
     updates: updates,
+    downloads: downloads,
+    installer: installer,
     content: content,
     progress: progress,
     clips: clips,
@@ -155,6 +161,73 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(tamil.updateReady('0.2.0')), findsNothing);
   });
+
+  testWidgets('Update on Home downloads the release and opens the installer', (tester) async {
+    final app = await open(
+      tester,
+      app: _App(updates: FakeUpdateSource(release: releaseOf('0.2.0'))),
+      updatesOn: true,
+    );
+    expect(app.downloads.cleanedUpTo, [1000]);
+    await tester.tap(find.text(tamil.updateAction));
+    await tester.pumpAndSettle();
+    expect(app.installer.opened, ['updates/kiyo-0.2.0-arm64.apk']);
+    expect(find.text(tamil.updateInstallReady('0.2.0')), findsOneWidget);
+  });
+
+  test('lessons and reviews are sessions; Home and Settings are not', () {
+    expect(inSession(Uri.parse('/lesson/hello')), isTrue);
+    expect(inSession(Uri.parse('/review')), isTrue);
+    for (final location in ['/', '/settings', '/welcome']) {
+      expect(inSession(Uri.parse(location)), isFalse, reason: location);
+    }
+  });
+
+  for (final session in [LessonPage, ReviewPage]) {
+    testWidgets('an update checked during a $session opens the installer back on Home, once', (tester) async {
+      final app = _App(updates: FakeUpdateSource(release: releaseOf('0.2.0')));
+      await finishLesson(app.progress, 'hello', at: DateTime.now().subtract(const Duration(days: 2)));
+      await open(tester, app: app, updatesOn: true);
+      app.downloads.hold = Completer<void>();
+      await tester.tap(find.text(tamil.updateAction));
+      await tester.pump();
+
+      Future<void> enter() async {
+        final entry = session == LessonPage ? find.text(tamil.homeStart) : find.byType(ReviewCard);
+        await tester.ensureVisible(entry);
+        await tester.pumpAndSettle();
+        await tester.tap(entry);
+        await pumpFor(tester, const Duration(milliseconds: 600));
+        expect(find.byType(session), findsOneWidget);
+      }
+
+      Future<void> leave() async {
+        router(tester, session).pop();
+        await pumpFor(tester, const Duration(seconds: 2));
+        expect(find.byType(HomePage), findsOneWidget);
+      }
+
+      await enter();
+      app.downloads.hold!.complete();
+      await pumpFor(tester, const Duration(milliseconds: 600));
+      expect(app.installer.opened, isEmpty);
+
+      await leave();
+      expect(app.installer.opened, ['updates/kiyo-0.2.0-arm64.apk']);
+
+      // Back from the installer without installing: the banner offers Install, and no session opens it again.
+      final installReady = find.text(tamil.updateInstallReady('0.2.0'));
+      await tester.scrollUntilVisible(
+        installReady,
+        -200,
+        scrollable: find.descendant(of: find.byType(HomePage), matching: find.byType(Scrollable)).first,
+      );
+      expect(installReady, findsOneWidget);
+      await enter();
+      await leave();
+      expect(app.installer.opened, hasLength(1));
+    });
+  }
 
   for (final scale in [1.0, 2.0]) {
     testWidgets('Home and Settings fit at text scale $scale', (tester) async {

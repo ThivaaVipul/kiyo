@@ -9,6 +9,8 @@ import 'package:kiyo/core/feedback/feedback.dart';
 import 'package:kiyo/core/progress/drift_progress_store.dart';
 import 'package:kiyo/core/reminder/local_reminder.dart';
 import 'package:kiyo/core/settings/settings_store.dart';
+import 'package:kiyo/core/update/apk_downloads.dart';
+import 'package:kiyo/core/update/apk_installer.dart';
 import 'package:kiyo/core/update/updates.dart';
 
 Future<void> main() async {
@@ -21,6 +23,8 @@ Future<void> main() async {
     KiyoApp(
       store: store,
       updates: GitHubReleases(),
+      downloads: CacheApkDownloads(),
+      installer: const AndroidApkInstaller(),
       content: AssetContentRepository(),
       progress: DriftProgressStore.open(),
       clips: JustAudioClipPlayer(),

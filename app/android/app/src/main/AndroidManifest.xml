@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The update check (GitHub Releases). Speak and check adds the microphone in M6. -->
+    <!-- Updates from GitHub Releases. Speak and check adds the microphone in M6. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The in-app update hands a downloaded release to Android's installer (GitHub build; Play updates itself). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- The daily reminder: asked for on Android 13 and later, and set again after a restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -39,6 +41,12 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- Serves a downloaded update (cache/updates/) to Android's installer; see MainActivity. -->
+        <provider
+            android:name=".UpdateFileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <!-- Used by the Flutter tool to generate GeneratedPluginRegistrant.java. -->
         <meta-data
             android:name="flutterEmbedding"
@@ -55,7 +63,7 @@
             <action android:name="android.intent.action.SENDTO"/>
             <data android:scheme="mailto"/>
         </intent>
-        <!-- Opening a new release's APK in the browser. -->
+        <!-- The release page in the browser, when an update can't be downloaded in the app. -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
