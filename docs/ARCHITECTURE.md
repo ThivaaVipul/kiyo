@@ -15,12 +15,12 @@ How Kiyo is built. The product decisions are in [PLAN.md](PLAN.md). Sections mar
  +----------------------------------+         +--------------+--------------+
                                                              | online only
                                         Google speech recognition (Speak and check)
-                                        GitHub Releases (update check, family build)
+                                        GitHub Releases (updates, family build)
 ```
 
 - **Lessons** (`content/`): every phrase, dialogue, tip, letter set and sign as text files: the single source of truth.
 - **Tools** (`tools/`, Python): check the lessons, generate the helper lines, voice the clips, check each clip, work out the mouth tracks, and pack everything for the app.
-- **The app** (`app/`): one Flutter app for Android. All it teaches is inside it; only Speak and check and the update check go online.
+- **The app** (`app/`): one Flutter app for Android. All it teaches is inside it; only Speak and check and updates go online.
 - No server, no accounts, nothing stored off the phone.
 
 ## Repository layout
@@ -152,9 +152,9 @@ Playful and game-like, done properly: everything moves with purpose, and every p
 - **Signs** are drawn in Flutter from `signs.yaml` (board shapes, colours, the bundled fonts), so no photos are needed.
 - **Speak and check:** Android's speech recognizer (Google) with the Sinhala locale. Matching ignores spacing, joiners and small slips, and accepts close attempts. Offered only when online; the microphone is asked for on first use, after a one-line notice that the voice goes to Google.
 - **Reminder:** one local notification a day at the learner's time (inexact, so no exact-alarm permission).
-- **Updates (family build):** once a day the app checks the latest GitHub release with a light request and offers the new APK, which downloads in the browser. The Play build turns this off (a build flag).
+- **Updates (family build):** once a day, or from Settings, the app checks the latest GitHub release with a light request and offers the new version with its size, without release notes. Nothing downloads until the learner taps Update; then the APK for this phone's processor downloads into the app's cache (`updates/`), the banner showing its progress and Cancel while the learner carries on. The APK must match its line in the release's `SHA256SUMS.txt`, then Android's package installer opens it through a FileProvider: at once, or after the lesson or review on screen, since installing restarts Kiyo. The first time, Android itself asks to allow installs from Kiyo. A learner who comes back without installing gets Install again on the same file. A download that breaks off or doesn't match is deleted and offers Try again and a link to the release page. The file is removed on the first start of the new version. The Play build turns all this off (a build flag).
 - **Report a mistake:** opens the email app with the learner's note over the phrase id, its Sinhala and the app version. Release builds get the address from the `KIYO_REPORT_TO` secret; builds without it hide the action, so no address sits in the repo.
-- **Permissions:** `INTERNET` (speech check, update check), `RECORD_AUDIO` (speech check), `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (the reminder, set again after a restart), and `VIBRATE`, which the notifications plugin adds. Nothing else.
+- **Permissions:** `INTERNET` (speech check, updates), `RECORD_AUDIO` (speech check), `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (the reminder, set again after a restart), `REQUEST_INSTALL_PACKAGES` (the in-app update, GitHub build only; the Play build will leave it out), and `VIBRATE`, which the notifications plugin adds. Nothing else.
 
 ## Lessons in the app (M4)
 

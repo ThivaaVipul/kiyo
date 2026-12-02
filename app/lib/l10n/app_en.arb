@@ -21,8 +21,31 @@
       "version": {"type": "String"}
     }
   },
+  "updateSize": "{megabytes} MB",
+  "@updateSize": {
+    "placeholders": {
+      "megabytes": {"type": "int"}
+    }
+  },
   "updateAction": "Update",
   "updateDismiss": "Not now",
+  "updateDownloading": "Downloading Kiyo {version}",
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "updateCancel": "Cancel",
+  "updateInstallReady": "Kiyo {version} is ready to install",
+  "@updateInstallReady": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "updateInstall": "Install",
+  "updateDownloadFailed": "Couldn't download the update",
+  "updateRetry": "Try again",
+  "updateReleasePage": "Open the download page",
   "updateLatest": "You have the latest version",
   "updateFailed": "Couldn't check for updates",
   "lessonPlay": "Play",

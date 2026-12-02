@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'Kiyo {version} is ready'**
   String updateReady(String version);
 
+  /// No description provided for @updateSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{megabytes} MB'**
+  String updateSize(int megabytes);
+
   /// No description provided for @updateAction.
   ///
   /// In en, this message translates to:
@@ -169,6 +175,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get updateDismiss;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading Kiyo {version}'**
+  String updateDownloading(String version);
+
+  /// No description provided for @updateCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get updateCancel;
+
+  /// No description provided for @updateInstallReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiyo {version} is ready to install'**
+  String updateInstallReady(String version);
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updateInstall;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the update'**
+  String get updateDownloadFailed;
+
+  /// No description provided for @updateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get updateRetry;
+
+  /// No description provided for @updateReleasePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the download page'**
+  String get updateReleasePage;
 
   /// No description provided for @updateLatest.
   ///

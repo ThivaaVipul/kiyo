@@ -22,7 +22,14 @@ void main() {
       providers: [
         BlocProvider(create: (_) => SettingsCubit(store)),
         BlocProvider(
-          create: (_) => UpdateCubit(source: FakeUpdateSource(), store: store, installed: 1000, enabled: false),
+          create: (_) => UpdateCubit(
+            source: FakeUpdateSource(),
+            downloads: FakeApkDownloads(),
+            installer: FakeApkInstaller(),
+            store: store,
+            installed: 1000,
+            enabled: false,
+          ),
         ),
       ],
       child: BlocBuilder<SettingsCubit, Locale>(

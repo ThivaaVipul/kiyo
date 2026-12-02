@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What UpdateFileProvider may hand out: the downloaded updates (lib/core/update/apk_downloads.dart), nothing else. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>
