@@ -29,5 +29,54 @@
   "updateFailed": "Couldn't check for updates",
   "m4CoreSlot": "",
   "m4PlayerSlot": "",
+  "homeUnit": "Unit {number}",
+  "@homeUnit": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "unitFirstWords": "First words",
+  "homeLesson": "Lesson {number}",
+  "@homeLesson": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "homePhrases": "{count, plural, =1{1 phrase} other{{count} phrases}}",
+  "@homePhrases": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "homeStart": "Start",
+  "homeReview": "Review time",
+  "homeStreak": "{count, plural, =1{1 day in a row} other{{count} days in a row}}",
+  "@homeStreak": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "homeGoal": "Today's goal: {done}/{goal}",
+  "@homeGoal": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "goal": {"type": "int"}
+    }
+  },
+  "homeFailed": "Couldn't open the lessons",
+  "homeRetry": "Try again",
+  "welcomeTitle": "Hello! Let's learn Sinhala.",
+  "welcomeLanguage": "Your language",
+  "welcomeReminderTitle": "When should I remind you?",
+  "welcomeRemind": "Remind me",
+  "welcomeSkip": "Not now",
+  "welcomeReminderOff": "No reminder for now. Turn it on in Settings.",
+  "reminderNotificationTitle": "Time for Sinhala",
+  "reminderNotificationBody": "Five minutes of Sinhala today?",
+  "settingsGoal": "Daily goal",
+  "settingsGoalHint": "Lessons or reviews a day",
+  "settingsReminder": "Daily reminder",
+  "settingsReminderTime": "Reminder time",
+  "settingsReminderBlocked": "Notifications are off for Kiyo",
   "m4HomeSlot": ""
 }

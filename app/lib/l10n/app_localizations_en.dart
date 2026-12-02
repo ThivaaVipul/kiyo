@@ -70,5 +70,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m4PlayerSlot => '';
 
   @override
+  String homeUnit(int number) {
+    return 'Unit $number';
+  }
+
+  @override
+  String get unitFirstWords => 'First words';
+
+  @override
+  String homeLesson(int number) {
+    return 'Lesson $number';
+  }
+
+  @override
+  String homePhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases', one: '1 phrase');
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStart => 'Start';
+
+  @override
+  String get homeReview => 'Review time';
+
+  @override
+  String homeStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeGoal(int done, int goal) {
+    return 'Today\'s goal: $done/$goal';
+  }
+
+  @override
+  String get homeFailed => 'Couldn\'t open the lessons';
+
+  @override
+  String get homeRetry => 'Try again';
+
+  @override
+  String get welcomeTitle => 'Hello! Let\'s learn Sinhala.';
+
+  @override
+  String get welcomeLanguage => 'Your language';
+
+  @override
+  String get welcomeReminderTitle => 'When should I remind you?';
+
+  @override
+  String get welcomeRemind => 'Remind me';
+
+  @override
+  String get welcomeSkip => 'Not now';
+
+  @override
+  String get welcomeReminderOff => 'No reminder for now. Turn it on in Settings.';
+
+  @override
+  String get reminderNotificationTitle => 'Time for Sinhala';
+
+  @override
+  String get reminderNotificationBody => 'Five minutes of Sinhala today?';
+
+  @override
+  String get settingsGoal => 'Daily goal';
+
+  @override
+  String get settingsGoalHint => 'Lessons or reviews a day';
+
+  @override
+  String get settingsReminder => 'Daily reminder';
+
+  @override
+  String get settingsReminderTime => 'Reminder time';
+
+  @override
+  String get settingsReminderBlocked => 'Notifications are off for Kiyo';
+
+  @override
   String get m4HomeSlot => '';
 }
