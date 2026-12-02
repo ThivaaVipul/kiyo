@@ -194,7 +194,8 @@ class SessionState extends Equatable {
 /// done and records the session.
 ///
 /// It plays every clip and every feedback cue itself (tap for a card turned or a tile placed, right or
-/// wrong at a check, done at the end), so views only call it and draw its state.
+/// wrong at a check, done at the end, and a sentence built right said back once), so views only call
+/// it and draw its state.
 class SessionCubit extends Cubit<SessionState> {
   SessionCubit.lesson({
     required String this._lessonId,
@@ -226,6 +227,9 @@ class SessionCubit extends Cubit<SessionState> {
   /// The most phrases one review takes on.
   static const reviewLimit = 20;
 
+  /// How long after a sentence built right it is said back: the right cue has finished by then.
+  static const sayBackAfter = Duration(milliseconds: 450);
+
   final String? _lessonId;
   final ContentRepository _content;
   final ProgressStore _progress;
@@ -235,6 +239,7 @@ class SessionCubit extends Cubit<SessionState> {
   final Random _random;
   int _take = 0;
   bool _finishing = false;
+  Timer? _sayBack;
 
   Future<void> start() async {
     try {
@@ -335,6 +340,7 @@ class SessionCubit extends Cubit<SessionState> {
         }
         return _toPractice(passed);
       case SessionStage.practice when s.right != null:
+        _sayBack?.cancel();
         if (s.exercise + 1 < s.exercises.length) {
           return _show(s.copyWith(exercise: s.exercise + 1, choice: null, placed: const [], right: null));
         }
@@ -404,7 +410,20 @@ class SessionCubit extends Cubit<SessionState> {
       ),
     );
     _cue(right ? Cue.right : Cue.wrong);
+    if (right && question is BuildSentence) _sayBackLater(s.exercise);
     await _progress.review(question.phrase.id, rating, _now());
+  }
+
+  /// Says the sentence just built right once more, [sayBackAfter] the check, unless the learner has
+  /// moved on or played something meanwhile.
+  void _sayBackLater(int exercise) {
+    final take = _take;
+    _sayBack?.cancel();
+    _sayBack = Timer(sayBackAfter, () {
+      final s = state;
+      if (isClosed || s.stage != SessionStage.practice || s.exercise != exercise || _take != take) return;
+      _show(s);
+    });
   }
 
   Future<void> _toCards(SessionState s) async {
@@ -458,6 +477,7 @@ class SessionCubit extends Cubit<SessionState> {
 
   @override
   Future<void> close() async {
+    _sayBack?.cancel();
     unawaited(_player.stop().onError<Object>((_, _) {}));
     return super.close();
   }

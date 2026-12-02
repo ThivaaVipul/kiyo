@@ -162,6 +162,12 @@ void main() {
         expect(placed.tone, KiyoColors.light.teal);
         expect(placed.onTap, isNull);
       }
+
+      // Once the right cue has had its moment, the sentence built right is said back.
+      final said = practice.clips.played.length;
+      await tester.pump(SessionCubit.sayBackAfter);
+      expect(practice.clips.played.length, said + 1);
+      expect(practice.clips.played.last, (build.clip, 1.0));
     });
 
     testWidgets('a wrong order, in English, shows the sentence with its English letters', (tester) async {
