@@ -15,7 +15,6 @@
   "updateDismiss": "பிறகு",
   "updateLatest": "சமீபத்திய பதிப்பு உங்களிடம் உள்ளது",
   "updateFailed": "புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை",
-  "m4CoreSlot": "",
   "lessonPlay": "கேள்",
   "lessonSlow": "மெதுவாக",
   "lessonContinue": "தொடரவும்",
@@ -29,7 +28,6 @@
   "reviewDone": "மீட்டல் முடிந்தது!",
   "reviewReviewed": "{count, plural, =1{1 சொற்றொடரை மீட்டீர்கள்} other{{count} சொற்றொடர்களை மீட்டீர்கள்}}",
   "reviewNothingDue": "இப்போது மீட்டுவதற்கு எதுவும் இல்லை",
-  "m4PlayerSlot": "",
   "practicePickMeaning": "கேட்டு, பொருளைத் தெரிவு செய்யுங்கள்",
   "practiceBuild": "வசனத்தை அமையுங்கள்",
   "practicePickReply": "பதிலைத் தெரிவு செய்யுங்கள்",
@@ -58,6 +56,5 @@
   "settingsGoalHint": "ஒரு நாளுக்குப் பாடங்கள் அல்லது மீட்டல்கள்",
   "settingsReminder": "தினசரி நினைவூட்டல்",
   "settingsReminderTime": "நினைவூட்டல் நேரம்",
-  "settingsReminderBlocked": "Kiyo-வுக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன",
-  "m4HomeSlot": ""
+  "settingsReminderBlocked": "Kiyo-வுக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன"
 }

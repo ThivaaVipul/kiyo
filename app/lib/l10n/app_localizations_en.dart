@@ -58,9 +58,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateFailed => 'Couldn\'t check for updates';
 
   @override
-  String get m4CoreSlot => '';
-
-  @override
   String get lessonPlay => 'Play';
 
   @override
@@ -117,9 +114,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewNothingDue => 'Nothing to review right now';
-
-  @override
-  String get m4PlayerSlot => '';
 
   @override
   String get practicePickMeaning => 'Listen and pick the meaning';
@@ -224,7 +218,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReminderBlocked => 'Notifications are off for Kiyo';
-
-  @override
-  String get m4HomeSlot => '';
 }

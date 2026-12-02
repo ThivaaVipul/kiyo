@@ -25,7 +25,6 @@
   "updateDismiss": "Not now",
   "updateLatest": "You have the latest version",
   "updateFailed": "Couldn't check for updates",
-  "m4CoreSlot": "",
   "lessonPlay": "Play",
   "lessonSlow": "Slow",
   "lessonContinue": "Continue",
@@ -54,7 +53,6 @@
     }
   },
   "reviewNothingDue": "Nothing to review right now",
-  "m4PlayerSlot": "",
   "practicePickMeaning": "Listen and pick the meaning",
   "practiceBuild": "Build the sentence",
   "practicePickReply": "Pick the reply",
@@ -109,6 +107,5 @@
   "settingsGoalHint": "Lessons or reviews a day",
   "settingsReminder": "Daily reminder",
   "settingsReminderTime": "Reminder time",
-  "settingsReminderBlocked": "Notifications are off for Kiyo",
-  "m4HomeSlot": ""
+  "settingsReminderBlocked": "Notifications are off for Kiyo"
 }
