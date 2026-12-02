@@ -188,6 +188,84 @@ abstract class AppLocalizations {
   /// **''**
   String get m4CoreSlot;
 
+  /// No description provided for @lessonPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get lessonPlay;
+
+  /// No description provided for @lessonSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get lessonSlow;
+
+  /// No description provided for @lessonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get lessonContinue;
+
+  /// No description provided for @lessonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson done!'**
+  String get lessonDone;
+
+  /// No description provided for @lessonLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase learned} other{{count} phrases learned}}'**
+  String lessonLearned(int count);
+
+  /// No description provided for @lessonStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String lessonStreak(int count);
+
+  /// No description provided for @lessonReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a mistake'**
+  String get lessonReport;
+
+  /// No description provided for @lessonReportPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s wrong?'**
+  String get lessonReportPrompt;
+
+  /// No description provided for @lessonReportNoEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app opened'**
+  String get lessonReportNoEmail;
+
+  /// No description provided for @lessonFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this lesson'**
+  String get lessonFailed;
+
+  /// No description provided for @reviewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Review done!'**
+  String get reviewDone;
+
+  /// No description provided for @reviewReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase reviewed} other{{count} phrases reviewed}}'**
+  String reviewReviewed(int count);
+
+  /// No description provided for @reviewNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review right now'**
+  String get reviewNothingDue;
+
   /// No description provided for @m4PlayerSlot.
   ///
   /// In en, this message translates to:

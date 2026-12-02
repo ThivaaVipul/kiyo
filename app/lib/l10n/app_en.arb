@@ -26,6 +26,34 @@
   "updateLatest": "You have the latest version",
   "updateFailed": "Couldn't check for updates",
   "m4CoreSlot": "",
+  "lessonPlay": "Play",
+  "lessonSlow": "Slow",
+  "lessonContinue": "Continue",
+  "lessonDone": "Lesson done!",
+  "lessonLearned": "{count, plural, =1{1 phrase learned} other{{count} phrases learned}}",
+  "@lessonLearned": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "lessonStreak": "{count, plural, =1{1 day} other{{count} days}}",
+  "@lessonStreak": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "lessonReport": "Report a mistake",
+  "lessonReportPrompt": "What's wrong?",
+  "lessonReportNoEmail": "No email app opened",
+  "lessonFailed": "Couldn't open this lesson",
+  "reviewDone": "Review done!",
+  "reviewReviewed": "{count, plural, =1{1 phrase reviewed} other{{count} phrases reviewed}}",
+  "@reviewReviewed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reviewNothingDue": "Nothing to review right now",
   "m4PlayerSlot": "",
   "homeUnit": "Unit {number}",
   "@homeUnit": {

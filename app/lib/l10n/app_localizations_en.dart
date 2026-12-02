@@ -61,6 +61,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m4CoreSlot => '';
 
   @override
+  String get lessonPlay => 'Play';
+
+  @override
+  String get lessonSlow => 'Slow';
+
+  @override
+  String get lessonContinue => 'Continue';
+
+  @override
+  String get lessonDone => 'Lesson done!';
+
+  @override
+  String lessonLearned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phrases learned',
+      one: '1 phrase learned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lessonStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonReport => 'Report a mistake';
+
+  @override
+  String get lessonReportPrompt => 'What\'s wrong?';
+
+  @override
+  String get lessonReportNoEmail => 'No email app opened';
+
+  @override
+  String get lessonFailed => 'Couldn\'t open this lesson';
+
+  @override
+  String get reviewDone => 'Review done!';
+
+  @override
+  String reviewReviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phrases reviewed',
+      one: '1 phrase reviewed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewNothingDue => 'Nothing to review right now';
+
+  @override
   String get m4PlayerSlot => '';
 
   @override
