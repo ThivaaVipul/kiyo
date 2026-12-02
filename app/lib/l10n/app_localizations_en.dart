@@ -99,6 +99,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonFailed => 'Couldn\'t open this lesson';
 
   @override
+  String get lessonBack => 'Back';
+
+  @override
   String get reviewDone => 'Review done!';
 
   @override

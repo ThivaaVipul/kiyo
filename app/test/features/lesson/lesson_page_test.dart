@@ -9,6 +9,7 @@ import 'package:kiyo/features/lesson/exercises.dart';
 import 'package:kiyo/features/lesson/lesson_page.dart';
 import 'package:kiyo/features/lesson/review_page.dart';
 import 'package:kiyo/l10n/app_localizations.dart';
+import 'package:kiyo/ui/kiyo_button.dart';
 
 import '../../ui/ui_harness.dart';
 import 'lesson_harness.dart';
@@ -95,6 +96,33 @@ void main() {
         }
         await tapContinue(tester, l);
         expect(sessionOf(tester).state.stage, SessionStage.practice);
+      });
+
+      testWidgets('back returns to the line or card before and plays it again', (tester) async {
+        final deps = await showLesson(tester, locale: Locale(language));
+        final cubit = sessionOf(tester);
+        final lines = cubit.state.lines;
+        final back = find.byKey(const ValueKey('back'));
+        expect(back, findsNothing, reason: 'nothing before the first line');
+        await tapContinue(tester, l);
+        expect(find.byTooltip(l.lessonBack), findsOneWidget);
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(cubit.state.line, 0);
+        expect(find.text(lines.first.phrase.si), findsOneWidget);
+        expect(deps.player.played.last, (lines.first.clip, 1.0));
+        expect(back, findsNothing);
+
+        while (cubit.state.stage == SessionStage.dialogue) {
+          await tapContinue(tester, l);
+        }
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect((cubit.state.stage, cubit.state.line), (SessionStage.dialogue, lines.length - 1));
+        expect(find.text(lines.last.phrase.si), findsOneWidget);
+        expect(deps.player.played.last, (lines.last.clip, 1.0));
+        expect(deps.progress.answers, isEmpty);
+        expect(deps.progress.done, isEmpty);
       });
 
       testWidgets('a whole lesson, tapped through, ends with the streak and what was learned', (tester) async {
@@ -201,6 +229,27 @@ void main() {
 
   group('at double text size, in Tamil', () {
     final l = lookupAppLocalizations(const Locale('ta'));
+
+    testWidgets('back is as tall as continue on the lines and the cards', (tester) async {
+      await showLesson(tester, textScale: 2);
+      final cubit = sessionOf(tester);
+      Future<void> sameHeight(String where) async {
+        final back = tester.getSize(find.byKey(const ValueKey('back')));
+        final go = tester.getSize(find.widgetWithText(KiyoButton, l.lessonContinue));
+        expect(back.height, moreOrLessEquals(go.height, epsilon: 0.5), reason: where);
+        expect(back.height, greaterThan(KiyoButton.minHeight + KiyoButton.depth), reason: 'grows with the text');
+        expect(tester.takeException(), isNull, reason: where);
+      }
+
+      await cubit.next();
+      await tester.pumpAndSettle();
+      await sameHeight('a line');
+      while (cubit.state.stage == SessionStage.dialogue) {
+        await cubit.next();
+      }
+      await tester.pumpAndSettle();
+      await sameHeight('a card');
+    });
 
     testWidgets('the dialogue, the cards and the end fit, with no word split', (tester) async {
       final deps = await showLesson(tester, id: 'about-me', textScale: 2);

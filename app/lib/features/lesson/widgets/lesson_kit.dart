@@ -4,8 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:kiyo/app/motion.dart';
 import 'package:kiyo/app/theme.dart';
 import 'package:kiyo/core/content/content.dart' show Phrase;
+import 'package:kiyo/l10n/app_localizations.dart';
 import 'package:kiyo/ui/kiyo_button.dart';
 import 'package:kiyo/ui/ledge.dart';
 import 'package:kiyo/ui/lesson_progress_bar.dart';
@@ -360,18 +362,111 @@ class _TailPainter extends CustomPainter {
   bool shouldRepaint(_TailPainter oldDelegate) => oldDelegate.fill != fill || oldDelegate.stroke != stroke;
 }
 
-/// The main button at the foot of a stage, clear of the system bar.
+/// The main button at the foot of a stage, clear of the system bar. With [onBack], a round Back button
+/// sits to its left, as tall as it.
 class FootButton extends StatelessWidget {
-  const FootButton({super.key, required this.label, required this.onPressed});
+  const FootButton({super.key, required this.label, required this.onPressed, this.onBack});
 
   final String label;
   final VoidCallback? onPressed;
+  final VoidCallback? onBack;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(KiyoShape.gutter, 10, KiyoShape.gutter, 20 + MediaQuery.paddingOf(context).bottom),
-    child: KiyoButton(label: label, onPressed: onPressed),
-  );
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    final onBack = this.onBack;
+    Widget back = const SizedBox.shrink();
+    if (onBack != null) {
+      back = Padding(
+        padding: const EdgeInsetsDirectional.only(end: 12),
+        child: _BackButton(size: _faceHeight(context), onPressed: onBack),
+      );
+      if (!still) {
+        back = TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: Motion.blend,
+          curve: Motion.blendCurve,
+          builder: (context, shown, child) => Opacity(opacity: shown, child: child),
+          child: back,
+        );
+      }
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(KiyoShape.gutter, 10, KiyoShape.gutter, 20 + MediaQuery.paddingOf(context).bottom),
+      child: Row(
+        children: [
+          // Continue makes room as Back comes in, instead of jumping aside. A still screen just
+          // shows it: a size animation of no length re-lays itself out mid-layout.
+          if (still)
+            back
+          else
+            AnimatedSize(
+              duration: Motion.blend,
+              curve: Motion.blendCurve,
+              alignment: AlignmentDirectional.centerStart,
+              clipBehavior: Clip.none,
+              child: back,
+            ),
+          Expanded(
+            child: KiyoButton(label: label, onPressed: onPressed),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The height of Continue's face, its label's line and padding as KiyoButton sets them, so Back
+  /// matches it at any text size.
+  double _faceHeight(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return math.max(KiyoButton.minHeight, height + 24);
+  }
+}
+
+/// The round Back button: a plain face on its ledge, like the kit's quiet buttons.
+class _BackButton extends StatelessWidget {
+  const _BackButton({required this.size, required this.onPressed});
+
+  final double size;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KiyoColors.of(context);
+    final label = AppLocalizations.of(context).lessonBack;
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: SizedBox(
+          key: const ValueKey('back'),
+          width: size,
+          child: Ledge(
+            face: c.surface,
+            edge: c.ledge,
+            border: c.line,
+            depth: KiyoButton.depth,
+            circle: true,
+            onTap: onPressed,
+            child: SizedBox.square(
+              dimension: size,
+              child: Icon(Icons.arrow_back_rounded, size: size * 0.46, color: c.teal.ink),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The bar over a session's stages: close, and the session's progress.

@@ -222,6 +222,70 @@ void main() {
       await cubit.close();
     });
 
+    test('back steps to the line or card before and says it again, recording nothing', () async {
+      final cubit = lesson('hello');
+      await cubit.start();
+      final lines = cubit.state.lines;
+      final hello = cubit.state.lesson!;
+      final narrator = hello.cast[hello.narrator]!.voice;
+      expect(cubit.state.canGoBack, isFalse, reason: 'nothing before the first line');
+      final first = cubit.state;
+      cubit.back();
+      expect(cubit.state, first);
+      expect(player.played, hasLength(1));
+
+      await cubit.next();
+      await cubit.next();
+      final steps = cubit.state.stepsDone;
+      cubit.back();
+      expect((cubit.state.line, cubit.state.stepsDone), (1, steps - 1));
+      expect(player.played.last, (lines[1].clip, 1.0));
+      expect(cubit.state.talk!.speaker, lines[1].speaker.id);
+
+      while (cubit.state.stage == SessionStage.dialogue) {
+        await cubit.next();
+      }
+      expect(cubit.state.card, 0);
+      expect(cubit.state.canGoBack, isTrue);
+      cubit.back();
+      expect((cubit.state.stage, cubit.state.line), (SessionStage.dialogue, lines.length - 1));
+      expect(player.played.last, (lines.last.clip, 1.0));
+      await cubit.next();
+      await cubit.next();
+      cubit.back();
+      expect((cubit.state.stage, cubit.state.card), (SessionStage.cards, 0));
+      expect(player.played.last, (hello.phrases.first.clips[narrator], 1.0));
+
+      expect(progress.answers, isEmpty);
+      expect(progress.done, isEmpty);
+      expect(progress.due, isEmpty);
+      expect(progress.sessions, isEmpty);
+      // Going back and on again still ends with the bar full.
+      await finishAll(cubit);
+      expect(cubit.state.progress, 1);
+      await cubit.close();
+    });
+
+    test('back has no way into practice or out of it, and none after done', () async {
+      final cubit = lesson('numbers');
+      await cubit.start();
+      await skipToPractice(cubit);
+      expect(cubit.state.canGoBack, isFalse);
+      final asked = cubit.state;
+      cubit.back();
+      expect(cubit.state, asked);
+      await answer(cubit, right: true);
+      final answered = cubit.state;
+      cubit.back();
+      expect(cubit.state, answered);
+      await finishAll(cubit);
+      final done = cubit.state;
+      cubit.back();
+      expect(done.canGoBack, isFalse);
+      expect(cubit.state, done);
+      await cubit.close();
+    });
+
     test('fails quietly for a lesson that isn\'t there', () async {
       final cubit = lesson('nowhere');
       await cubit.start();

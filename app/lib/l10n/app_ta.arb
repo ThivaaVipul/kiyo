@@ -25,6 +25,7 @@
   "lessonReportPrompt": "என்ன பிழை?",
   "lessonReportNoEmail": "மின்னஞ்சல் செயலி எதுவும் திறக்கவில்லை",
   "lessonFailed": "இந்தப் பாடத்தைத் திறக்க முடியவில்லை",
+  "lessonBack": "பின்செல்",
   "reviewDone": "மீட்டல் முடிந்தது!",
   "reviewReviewed": "{count, plural, =1{1 சொற்றொடரை மீட்டீர்கள்} other{{count} சொற்றொடர்களை மீட்டீர்கள்}}",
   "reviewNothingDue": "இப்போது மீட்டுவதற்கு எதுவும் இல்லை",

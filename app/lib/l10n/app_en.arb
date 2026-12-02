@@ -45,6 +45,7 @@
   "lessonReportPrompt": "What's wrong?",
   "lessonReportNoEmail": "No email app opened",
   "lessonFailed": "Couldn't open this lesson",
+  "lessonBack": "Back",
   "reviewDone": "Review done!",
   "reviewReviewed": "{count, plural, =1{1 phrase reviewed} other{{count} phrases reviewed}}",
   "@reviewReviewed": {

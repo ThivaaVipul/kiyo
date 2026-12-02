@@ -99,6 +99,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get lessonFailed => 'இந்தப் பாடத்தைத் திறக்க முடியவில்லை';
 
   @override
+  String get lessonBack => 'பின்செல்';
+
+  @override
   String get reviewDone => 'மீட்டல் முடிந்தது!';
 
   @override
