@@ -58,9 +58,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get updateFailed => 'புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை';
 
   @override
-  String get m4CoreSlot => '';
-
-  @override
   String get lessonPlay => 'கேள்';
 
   @override
@@ -117,9 +114,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reviewNothingDue => 'இப்போது மீட்டுவதற்கு எதுவும் இல்லை';
-
-  @override
-  String get m4PlayerSlot => '';
 
   @override
   String get practicePickMeaning => 'கேட்டு, பொருளைத் தெரிவு செய்யுங்கள்';
@@ -224,7 +218,4 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get settingsReminderBlocked => 'Kiyo-வுக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன';
-
-  @override
-  String get m4HomeSlot => '';
 }
