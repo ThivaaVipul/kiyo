@@ -15,7 +15,8 @@ class FakeProgressStore implements ProgressStore {
   final sessions = <DateTime>[];
   final _changes = StreamController<void>.broadcast();
 
-  static const _wait = {
+  /// How long each rating waits before the phrase is due again.
+  static const waits = {
     Rating.again: Duration(minutes: 10),
     Rating.hard: Duration(hours: 12),
     Rating.good: Duration(days: 1),
@@ -26,18 +27,24 @@ class FakeProgressStore implements ProgressStore {
   Future<Set<String>> completedLessons() async => {...done};
 
   @override
-  Future<void> completeLesson(String lessonId, List<String> phraseIds, DateTime at) async {
+  Future<void> completeLesson(
+    String lessonId,
+    List<String> phraseIds,
+    DateTime at, {
+    Map<String, Rating> ratings = const {},
+  }) async {
     done.add(lessonId);
     for (final id in phraseIds) {
-      due.putIfAbsent(id, () => at.add(_wait[Rating.good]!));
+      due.putIfAbsent(id, () => at.add(waits[ratings[id] ?? Rating.good]!));
     }
     _changes.add(null);
   }
 
+  /// Like the real store, an answer for a phrase with no card yet (its lesson not finished) is only logged.
   @override
   Future<void> review(String phraseId, Rating rating, DateTime at) async {
     answers.add((phraseId, rating));
-    due[phraseId] = at.add(_wait[rating]!);
+    if (due.containsKey(phraseId)) due[phraseId] = at.add(waits[rating]!);
     _changes.add(null);
   }
 

@@ -33,7 +33,12 @@ class DriftProgressStore implements ProgressStore {
   }
 
   @override
-  Future<void> completeLesson(String lessonId, List<String> phraseIds, DateTime at) async {
+  Future<void> completeLesson(
+    String lessonId,
+    List<String> phraseIds,
+    DateTime at, {
+    Map<String, Rating> ratings = const {},
+  }) async {
     await _db.transaction(() async {
       await _db
           .into(_db.finishedLessons)
@@ -42,10 +47,9 @@ class DriftProgressStore implements ProgressStore {
             mode: InsertMode.insertOrIgnore,
           );
       for (final phrase in phraseIds) {
+        final grade = _grade(ratings[phrase] ?? Rating.good);
         // A phrase that has a card already (a lesson done again) keeps its schedule.
-        await _db
-            .into(_db.phraseCards)
-            .insert(_row(phrase, _rate(null, fsrs.Rating.good, at)), mode: InsertMode.insertOrIgnore);
+        await _db.into(_db.phraseCards).insert(_row(phrase, _rate(null, grade, at)), mode: InsertMode.insertOrIgnore);
       }
     });
     _changes.add(null);
