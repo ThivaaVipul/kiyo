@@ -33,6 +33,67 @@ void main() {
     expect(phrase.lessonId, 'hello');
   });
 
+  group('letters and signs', () {
+    Map<String, Object?> lesson(String id, int order) => {
+      'id': id,
+      'unit': 'u',
+      'order': order,
+      'title': {'ta': id, 'en': id},
+      'phrases': 6,
+    };
+
+    test('a course without a path walks its lessons in order', () {
+      final course = Course.fromJson({
+        'lessons': [lesson('one', 1), lesson('two', 2)],
+      });
+      expect(course.path, const [PathItem(PathKind.lesson, 'one'), PathItem(PathKind.lesson, 'two')]);
+      expect(course.letterSets, isEmpty);
+    });
+
+    test('a course path mixes lessons and letter sets', () {
+      final course = Course.fromJson({
+        'lessons': [lesson('one', 1)],
+        'letters': [
+          {
+            'id': 'letters-1',
+            'title': {'ta': 'ta', 'en': 'en'},
+            'letters': 5,
+            'words': 2,
+          },
+        ],
+        'path': [
+          {'kind': 'lesson', 'id': 'one'},
+          {'kind': 'letters', 'id': 'letters-1'},
+        ],
+      });
+      expect(course.path.last, const PathItem(PathKind.letters, 'letters-1'));
+      expect(course.letterSets.single.letterCount, 5);
+    });
+
+    test('a letter set carries its letters and words, a sign its board', () {
+      final set = LetterSet.fromJson({
+        'id': 'letters-1',
+        'title': {'ta': 'ta', 'en': 'en'},
+        'letters': [
+          {'si': 'si-a', 'ta': 'ta-a', 'en': 'a'},
+        ],
+        'words': [
+          {
+            'id': 'letters-1.word',
+            'si': 'si-word',
+            'ta': 'ta-word',
+            'en': 'Word',
+            'letters': {'ta': 'ta', 'en': 'en'},
+          },
+        ],
+      });
+      expect(set.letters.single.en, 'a');
+      expect(set.words.single.lessonId, 'letters-1');
+      final sign = Sign.fromJson({'id': 'bus-1', 'kind': 'bus', 'word': 'letters-1.word', 'extra': '138'});
+      expect((sign.kind, sign.extra), (SignKind.bus, '138'));
+    });
+  });
+
   test('tamil first, english on request', () {
     const text = LocalText(ta: 'ta-text', en: 'en-text');
     expect(text.of('ta'), 'ta-text');

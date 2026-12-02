@@ -121,7 +121,7 @@ class SessionState extends Equatable {
   /// Whether the current question has an answer to check.
   bool get answered => switch (exercises.elementAtOrNull(exercise)) {
     final BuildSentence build => placed.length == build.tiles.length,
-    PickMeaning() || PickReply() => choice != null,
+    PickMeaning() || PickReply() || PickLetter() || ReadSign() => choice != null,
     null => false,
   };
 
@@ -402,6 +402,8 @@ class SessionCubit extends Cubit<SessionState> {
       final BuildSentence build => build.isRight(s.placed),
       final PickMeaning pick => s.choice == pick.answer,
       final PickReply reply => s.choice == reply.answer,
+      final PickLetter pick => s.choice == pick.answer,
+      final ReadSign read => s.choice == read.answer,
     };
     final rating = !right
         ? Rating.again

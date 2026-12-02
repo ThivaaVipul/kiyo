@@ -251,4 +251,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReminderBlocked => 'Notifications are off for Kiyo';
+
+  @override
+  String get m5LettersSlot => '';
+
+  @override
+  String get m5SignsSlot => '';
 }

@@ -487,6 +487,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are off for Kiyo'**
   String get settingsReminderBlocked;
+
+  /// No description provided for @m5LettersSlot.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get m5LettersSlot;
+
+  /// No description provided for @m5SignsSlot.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get m5SignsSlot;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

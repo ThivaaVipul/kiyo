@@ -57,6 +57,8 @@ class _Question extends StatelessWidget {
                   final PickMeaning pick => PickMeaningView(question: pick, state: state),
                   final BuildSentence build => BuildSentenceView(question: build, state: state),
                   final PickReply reply => PickReplyView(question: reply, state: state),
+                  // Drawn by the M5 views (docs/ARCHITECTURE.md, Letters and signs).
+                  PickLetter() || ReadSign() => const SizedBox.shrink(),
                 },
               ),
             ),

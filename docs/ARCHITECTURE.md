@@ -178,6 +178,40 @@ The contract the M4 parts build to; interfaces in `lib/core/` (content, progress
 - **First open:** a short welcome from the cast, the teaching language, and the reminder time; then Home.
 - **Report a mistake:** `MistakeReporter` (`lib/core/report/`), provided like the other dependencies; the action shows only when it is `enabled`.
 
+## Letters and signs (M5)
+
+The contract the M5 parts build to: the data in `content/`, what the tools pack, and the app's models in `lib/core/content/content.dart` and exercise kinds in `lib/features/lesson/exercises.dart`.
+
+- **`content/letters.yaml`**: the Letters course, a list of sets in course order:
+
+  ```yaml
+  sets:
+    - id: letters-1                  # unique among lessons and sets
+      title: {ta: "...", en: "..."}
+      after: hello                   # the lesson or set it follows on the course path
+      letters: [අ, ආ, ක, ම, කා]      # what it teaches, in order; a vowel sign is written on ක
+      words:                         # real sign words, made only of letters taught by now
+        - id: letters-1.amma         # <set id>.<slug>
+          si: ...
+          ta: ...                    # its meaning in Tamil (a place name in its Tamil form)
+          en: ...
+          checked: [wiktionary, google-translate]
+  ```
+
+  Sets teach reading only. About ten of them: the vowels, the common consonants in groups of 4 to 6, the vowel signs, the vowel killer (al-lakuna) and the common joined letters, ordered so that sign words come early. Sign words are what boards say (written Sinhala, unlike the spoken phrases): town names, bus stop, entrance, exit, hospital, pharmacy, police, post office, bank, toilet and the like.
+- **`content/signs.yaml`**: the boards Read the sign draws: `{id, kind, word, extra?}`, where `kind` is `bus`, `street`, `shop`, `office` or `notice`, `word` is a sign word's id, and `extra` is a second line some boards carry (a bus's route number). The shapes and colours of each kind are the app's (no photos).
+- **Checks** add: ids unique across lessons and sets; `after` names an earlier lesson or set; every code point of a word's Sinhala (the joiner, spaces and punctuation aside) is among the letters taught by its set or an earlier one on the path; a sign's `word` exists; words are checked against sources like phrases.
+- **Clips:** every sign word is voiced in the narrator's voice (`f2/<word id>`), heard back like phrases. Letters get no clips: the voices can't say a lone letter reliably, so a letter is taught by its Tamil letter, its English letters and the words it appears in.
+- **Packed:**
+  - `index.json` gains `"letters": [{id, title, letters: <count>, words: <count>}]` and `"path": [{"kind": "lesson" | "letters", "id": ...}]`, the course path in order: the lessons in order, each set placed right after its `after` item (sets after the same item in file order). Without `path`, the path is the lessons in order.
+  - `letters/<id>.json`: `{id, title, letters: [{si, ta, en}], words: [phrase objects as in lessons]}`. A letter's `ta` and `en` are its helper lines from `letters.py`.
+  - `signs.json`: `{"version": 1, "signs": [{id, kind, word, extra?}]}`.
+- **App models:** `LetterItem`, `LetterSet`, `Sign`, `PathItem`; `Course.path` and `Course.letterSets`; `ContentRepository.letterSet(id)` and `signs()`, and `phrase(id)` also finds a set's words.
+- **The course path:** Home draws the path's items in order, lessons and letter sets alike; each opens when the item before it is done (lesson 1 always open). A set's node shows its first letter instead of the play icon.
+- **A letter set session** (route `/letters/:id`): one card per letter (the Sinhala letter large, its Tamil letter, its English letters, a word of the set that uses it when there is one), then practice: a `PickLetter` for every letter (pick the Tamil letter, or the English letters in English), a `ReadSign` for every word (its board, or a notice board for a word without one; pick what it says), a miss coming back once; then done. Finishing it marks the set done (`completeLesson` with the set's id) and gives its words review cards, rated like a lesson's phrases.
+- **Read the sign elsewhere:** reviews ask a due sign word as a `ReadSign`; a lesson's practice adds up to two `ReadSign`s for words of finished sets.
+- **Exercise kinds:** `PickLetter` (its `phrase` is the letter as a phrase: `si` the letter, meaning its Tamil and English letters, no clip) and `ReadSign` (`phrase` the sign word, `sign` its board or null, the word's clip said back after a right answer). Both pick one of four options.
+
 ## Showing Sinhala and Tamil (M0b)
 
 Noto Sans Sinhala and Noto Sans Tamil are bundled (SIL Open Font License), with a Latin face picked in the look pass. Flutter shapes text with HarfBuzz, which handles Sinhala's joined letters. Golden tests render the hard cases (yansaya, rakaransaya, repaya, touching letters), so a Flutter upgrade can't break them unnoticed.

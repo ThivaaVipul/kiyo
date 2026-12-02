@@ -62,7 +62,10 @@ Future<void> _check(WidgetTester tester) => _tap(tester, find.byKey(const ValueK
 
 /// The first wrong option of a pick or reply question.
 int _wrong(Exercise question) => switch (question) {
-  PickMeaning(:final answer) || PickReply(:final answer) => answer == 0 ? 1 : 0,
+  PickMeaning(:final answer) ||
+  PickReply(:final answer) ||
+  PickLetter(:final answer) ||
+  ReadSign(:final answer) => answer == 0 ? 1 : 0,
   BuildSentence() => throw ArgumentError('a build has no options'),
 };
 
