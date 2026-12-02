@@ -130,10 +130,13 @@ jobs:
           } > app/android/key.properties
 
       # KIYO_BUILD tells the app its own number, so it can spot a newer release.
+      # KIYO_REPORT_TO is where Report a mistake writes; without the secret the action stays hidden.
       # One APK per processor family: about half the size of a universal APK each.
       # Not --split-per-abi, which adds to the version code.
       - name: Check and build
         working-directory: app
+        env:
+          KIYO_REPORT_TO: ${{ secrets.KIYO_REPORT_TO }}
         run: |
           flutter pub get
           flutter analyze
@@ -142,7 +145,8 @@ jobs:
           for abi in arm64 arm; do
             flutter build apk --release --target-platform "android-$abi" \
               --build-name "$VERSION" --build-number "$BUILD_NUMBER" \
-              --dart-define=KIYO_BUILD="$BUILD_NUMBER" --dart-define=KIYO_CHANNEL=github
+              --dart-define=KIYO_BUILD="$BUILD_NUMBER" --dart-define=KIYO_CHANNEL=github \
+              --dart-define=KIYO_REPORT_TO="$KIYO_REPORT_TO"
             cp build/app/outputs/flutter-apk/app-release.apk "../dist/kiyo-$VERSION-$abi.apk"
           done
 
