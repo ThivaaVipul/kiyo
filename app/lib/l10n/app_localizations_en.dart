@@ -122,6 +122,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m4PlayerSlot => '';
 
   @override
+  String get practicePickMeaning => 'Listen and pick the meaning';
+
+  @override
+  String get practiceBuild => 'Build the sentence';
+
+  @override
+  String get practicePickReply => 'Pick the reply';
+
+  @override
+  String get practiceCheck => 'Check';
+
+  @override
+  String get practiceRight => 'Correct!';
+
+  @override
+  String get practiceAnswer => 'Correct answer';
+
+  @override
   String homeUnit(int number) {
     return 'Unit $number';
   }
