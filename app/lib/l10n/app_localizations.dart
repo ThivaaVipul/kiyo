@@ -206,6 +206,144 @@ abstract class AppLocalizations {
   /// **''**
   String get m4PlayerSlot;
 
+  /// No description provided for @homeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit {number}'**
+  String homeUnit(int number);
+
+  /// No description provided for @unitFirstWords.
+  ///
+  /// In en, this message translates to:
+  /// **'First words'**
+  String get unitFirstWords;
+
+  /// No description provided for @homeLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number}'**
+  String homeLesson(int number);
+
+  /// No description provided for @homePhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase} other{{count} phrases}}'**
+  String homePhrases(int count);
+
+  /// No description provided for @homeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get homeStart;
+
+  /// No description provided for @homeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review time'**
+  String get homeReview;
+
+  /// No description provided for @homeStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day in a row} other{{count} days in a row}}'**
+  String homeStreak(int count);
+
+  /// No description provided for @homeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goal: {done}/{goal}'**
+  String homeGoal(int done, int goal);
+
+  /// No description provided for @homeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the lessons'**
+  String get homeFailed;
+
+  /// No description provided for @homeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get homeRetry;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello! Let\'s learn Sinhala.'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your language'**
+  String get welcomeLanguage;
+
+  /// No description provided for @welcomeReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When should I remind you?'**
+  String get welcomeReminderTitle;
+
+  /// No description provided for @welcomeRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get welcomeRemind;
+
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get welcomeSkip;
+
+  /// No description provided for @welcomeReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder for now. Turn it on in Settings.'**
+  String get welcomeReminderOff;
+
+  /// No description provided for @reminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for Sinhala'**
+  String get reminderNotificationTitle;
+
+  /// No description provided for @reminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes of Sinhala today?'**
+  String get reminderNotificationBody;
+
+  /// No description provided for @settingsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal'**
+  String get settingsGoal;
+
+  /// No description provided for @settingsGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons or reviews a day'**
+  String get settingsGoalHint;
+
+  /// No description provided for @settingsReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get settingsReminder;
+
+  /// No description provided for @settingsReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get settingsReminderTime;
+
+  /// No description provided for @settingsReminderBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Kiyo'**
+  String get settingsReminderBlocked;
+
   /// No description provided for @m4HomeSlot.
   ///
   /// In en, this message translates to:
