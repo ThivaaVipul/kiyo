@@ -242,6 +242,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open this lesson'**
   String get lessonFailed;
 
+  /// No description provided for @lessonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get lessonBack;
+
   /// No description provided for @reviewDone.
   ///
   /// In en, this message translates to:

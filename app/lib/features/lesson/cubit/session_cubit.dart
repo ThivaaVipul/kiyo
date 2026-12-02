@@ -110,6 +110,14 @@ class SessionState extends Equatable {
 
   Exercise get current => exercises[exercise];
 
+  /// Whether Back has somewhere to go: an earlier line, or from the cards an earlier card or the
+  /// dialogue's last line. Practice and done have no way back, so answers stay as given.
+  bool get canGoBack => switch (stage) {
+    SessionStage.dialogue => line > 0,
+    SessionStage.cards => card > 0 || lines.isNotEmpty,
+    _ => false,
+  };
+
   /// Whether the current question has an answer to check.
   bool get answered => switch (exercises.elementAtOrNull(exercise)) {
     final BuildSentence build => placed.length == build.tiles.length,
@@ -333,6 +341,23 @@ class SessionCubit extends Cubit<SessionState> {
         return _finish();
       default:
         return;
+    }
+  }
+
+  /// Back: the line or card before, said again; from the first card, the dialogue's last line. It
+  /// only moves through what was shown, so nothing is recorded.
+  void back() {
+    final s = state;
+    if (!s.canGoBack) return;
+    final undone = s.copyWith(stepsDone: s.stepsDone - 1);
+    switch (s.stage) {
+      case SessionStage.dialogue:
+        _show(undone.copyWith(line: s.line - 1));
+      case SessionStage.cards when s.card > 0:
+        _cue(Cue.tap);
+        _show(undone.copyWith(card: s.card - 1));
+      default:
+        _show(undone.copyWith(stage: SessionStage.dialogue, line: s.lines.length - 1));
     }
   }
 

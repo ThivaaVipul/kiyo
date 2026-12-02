@@ -55,7 +55,7 @@ class CardView extends StatelessWidget {
             ),
           ),
         ),
-        FootButton(label: l.lessonContinue, onPressed: cubit.next),
+        FootButton(label: l.lessonContinue, onPressed: cubit.next, onBack: state.canGoBack ? cubit.back : null),
       ],
     );
   }
