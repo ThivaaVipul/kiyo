@@ -272,6 +272,42 @@ abstract class AppLocalizations {
   /// **''**
   String get m4PlayerSlot;
 
+  /// No description provided for @practicePickMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and pick the meaning'**
+  String get practicePickMeaning;
+
+  /// No description provided for @practiceBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build the sentence'**
+  String get practiceBuild;
+
+  /// No description provided for @practicePickReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the reply'**
+  String get practicePickReply;
+
+  /// No description provided for @practiceCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get practiceCheck;
+
+  /// No description provided for @practiceRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct!'**
+  String get practiceRight;
+
+  /// No description provided for @practiceAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get practiceAnswer;
+
   /// No description provided for @homeUnit.
   ///
   /// In en, this message translates to:

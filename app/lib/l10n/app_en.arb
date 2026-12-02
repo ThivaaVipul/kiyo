@@ -55,6 +55,12 @@
   },
   "reviewNothingDue": "Nothing to review right now",
   "m4PlayerSlot": "",
+  "practicePickMeaning": "Listen and pick the meaning",
+  "practiceBuild": "Build the sentence",
+  "practicePickReply": "Pick the reply",
+  "practiceCheck": "Check",
+  "practiceRight": "Correct!",
+  "practiceAnswer": "Correct answer",
   "homeUnit": "Unit {number}",
   "@homeUnit": {
     "placeholders": {

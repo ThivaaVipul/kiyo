@@ -122,6 +122,24 @@ class AppLocalizationsTa extends AppLocalizations {
   String get m4PlayerSlot => '';
 
   @override
+  String get practicePickMeaning => 'கேட்டு, பொருளைத் தெரிவு செய்யுங்கள்';
+
+  @override
+  String get practiceBuild => 'வசனத்தை அமையுங்கள்';
+
+  @override
+  String get practicePickReply => 'பதிலைத் தெரிவு செய்யுங்கள்';
+
+  @override
+  String get practiceCheck => 'சரிபார்';
+
+  @override
+  String get practiceRight => 'சரி!';
+
+  @override
+  String get practiceAnswer => 'சரியான பதில்';
+
+  @override
   String homeUnit(int number) {
     return 'பிரிவு $number';
   }
