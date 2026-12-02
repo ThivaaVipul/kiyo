@@ -19,6 +19,14 @@ void main() {
   late List<FakeSound> sounds;
   late FeedbackPlayer feedback;
 
+  // Read ahead, so a session started on fake time below never waits on the asset bundle.
+  setUpAll(() async {
+    final course = await content.course();
+    for (final entry in course.lessons) {
+      await content.lesson(entry.id);
+    }
+  });
+
   setUp(() {
     progress = FakeProgressStore();
     player = FakeClipPlayer();
@@ -300,6 +308,96 @@ void main() {
       await cubit.start();
       await cubit.close();
       expect(await stopped, isFalse);
+    });
+  });
+
+  group('a sentence built right', () {
+    // These run on fake time, so the say-back timer fires as the tests pump.
+    Future<BuildSentence> toBuild(SessionCubit cubit) async {
+      await cubit.start();
+      await skipToPractice(cubit);
+      while (cubit.state.current is! BuildSentence) {
+        await answer(cubit, right: true);
+        await cubit.next();
+      }
+      return cubit.state.current as BuildSentence;
+    }
+
+    testWidgets('is said back once, after the right cue', (tester) async {
+      final cubit = lesson('about-me');
+      final build = await toBuild(cubit);
+      final heard = player.played.length;
+      await answer(cubit, right: true);
+      await tester.pump(SessionCubit.sayBackAfter - const Duration(milliseconds: 1));
+      expect(player.played, hasLength(heard), reason: 'not over the right cue');
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(player.played, hasLength(heard + 1));
+      expect(player.played.last, (build.clip, 1.0));
+      expect(cubit.state.talk!.speaker, build.speaker);
+      await tester.pump(const Duration(seconds: 3));
+      expect(player.played, hasLength(heard + 1), reason: 'once');
+      await cubit.close();
+    });
+
+    testWidgets('is not said back after a wrong one', (tester) async {
+      final cubit = lesson('about-me');
+      await toBuild(cubit);
+      final heard = player.played.length;
+      await answer(cubit, right: false);
+      await tester.pump(SessionCubit.sayBackAfter * 2);
+      expect(player.played, hasLength(heard));
+      await cubit.close();
+    });
+
+    testWidgets('is not said back once the learner moves on', (tester) async {
+      final cubit = lesson('about-me');
+      await toBuild(cubit);
+      await answer(cubit, right: true);
+      await tester.pump(SessionCubit.sayBackAfter ~/ 2);
+      await cubit.next();
+      final heard = player.played.length;
+      await tester.pump(SessionCubit.sayBackAfter * 2);
+      expect(player.played, hasLength(heard));
+      await cubit.close();
+    });
+
+    testWidgets('is not said back again after the learner played it', (tester) async {
+      final cubit = lesson('about-me');
+      await toBuild(cubit);
+      await answer(cubit, right: true);
+      cubit.play();
+      final heard = player.played.length;
+      await tester.pump(SessionCubit.sayBackAfter * 2);
+      expect(player.played, hasLength(heard));
+      await cubit.close();
+    });
+
+    testWidgets('is not said back after the session closes', (tester) async {
+      final cubit = lesson('about-me');
+      await toBuild(cubit);
+      await answer(cubit, right: true);
+      final heard = player.played.length;
+      await cubit.close();
+      await tester.pump(SessionCubit.sayBackAfter * 2);
+      expect(player.played, hasLength(heard));
+    });
+
+    testWidgets('is the only right answer said back: picks and replies are not', (tester) async {
+      final cubit = lesson('about-me');
+      await cubit.start();
+      await skipToPractice(cubit);
+      final kinds = <Type>{};
+      while (cubit.state.stage == SessionStage.practice) {
+        final question = cubit.state.current;
+        kinds.add(question.runtimeType);
+        final heard = player.played.length;
+        await answer(cubit, right: true);
+        await tester.pump(SessionCubit.sayBackAfter * 2);
+        expect(player.played.length - heard, question is BuildSentence ? 1 : 0, reason: '${question.runtimeType}');
+        await cubit.next();
+      }
+      expect(kinds, {PickMeaning, BuildSentence, PickReply});
+      await cubit.close();
     });
   });
 
