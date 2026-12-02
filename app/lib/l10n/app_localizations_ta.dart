@@ -61,6 +61,64 @@ class AppLocalizationsTa extends AppLocalizations {
   String get m4CoreSlot => '';
 
   @override
+  String get lessonPlay => 'கேள்';
+
+  @override
+  String get lessonSlow => 'மெதுவாக';
+
+  @override
+  String get lessonContinue => 'தொடரவும்';
+
+  @override
+  String get lessonDone => 'பாடம் முடிந்தது!';
+
+  @override
+  String lessonLearned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count சொற்றொடர்கள் கற்றீர்கள்',
+      one: '1 சொற்றொடர் கற்றீர்கள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lessonStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count நாட்கள்', one: '1 நாள்');
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonReport => 'பிழையை அறிவிக்கவும்';
+
+  @override
+  String get lessonReportPrompt => 'என்ன பிழை?';
+
+  @override
+  String get lessonReportNoEmail => 'மின்னஞ்சல் செயலி எதுவும் திறக்கவில்லை';
+
+  @override
+  String get lessonFailed => 'இந்தப் பாடத்தைத் திறக்க முடியவில்லை';
+
+  @override
+  String get reviewDone => 'மீட்டல் முடிந்தது!';
+
+  @override
+  String reviewReviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count சொற்றொடர்களை மீட்டீர்கள்',
+      one: '1 சொற்றொடரை மீட்டீர்கள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewNothingDue => 'இப்போது மீட்டுவதற்கு எதுவும் இல்லை';
+
+  @override
   String get m4PlayerSlot => '';
 
   @override
