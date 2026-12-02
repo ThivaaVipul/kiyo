@@ -16,6 +16,13 @@ voices:
     licence: MPL-2.0
     # The models' own Sinhala-to-Roman front end: tools/kiyo_tools/data/dialog_roman.psv
     front_end: dialog-roman
+    # Lower than the models' defaults (0.667 and 1.0), which gave each clip its own rhythm and
+    # mood. A change to any setting makes the voice's clips stale.
+    noise_scale: 0.3
+    duration_noise_scale: 0.2
+    # The voice's usual pitch in semitones over 100 Hz: the median of its clips' median pitch
+    # (kiyo_tools.models.median_pitch). Of the takes heard right, the nearest to it is kept.
+    pitch_centre_st: 15.2
   m2:
     name: Roshan
     about: SinhalaVITS M2, a man's voice (Dialog Axiata and the Dialog-UoM Research Lab)
@@ -26,6 +33,9 @@ voices:
     config: Roshan_config.json
     licence: MPL-2.0
     front_end: dialog-roman
+    noise_scale: 0.3
+    duration_noise_scale: 0.2
+    pitch_centre_st: 4.8
 
 # Each clip is transcribed back by this Sinhala recognizer and compared with its phrase.
 recognizer:

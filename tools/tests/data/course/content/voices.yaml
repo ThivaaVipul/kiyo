@@ -1,4 +1,5 @@
-# Voices for the tool tests: only the ids matter here.
+# Voices for the tool tests: the ids and the settings a clip's sha covers. One centre for both,
+# so a fake pitch tracker can stand in for either voice.
 voices:
-  f2: {name: Sample voice F2}
-  m2: {name: Sample voice M2}
+  f2: {name: Sample voice F2, noise_scale: 0.3, duration_noise_scale: 0.2, pitch_centre_st: 15.0}
+  m2: {name: Sample voice M2, noise_scale: 0.3, duration_noise_scale: 0.2, pitch_centre_st: 15.0}

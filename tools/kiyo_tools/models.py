@@ -4,7 +4,8 @@
 checks the checkpoint's sha256, scans it for unsafe pickle content, loads it weights-only and keeps
 only the generator weights (<voice>.safetensors next to <voice>.config.json), deleting the 1 GB
 checkpoint; then it fetches the recognizer. Run it in the voice venv (tools/requirements-voice.txt).
-Heavy imports (torch, TTS, transformers) stay inside functions, so this module imports without them.
+Heavy imports (torch, TTS, transformers, librosa) stay inside functions, so this module imports
+without them.
 """
 
 from __future__ import annotations
@@ -25,12 +26,14 @@ from typing import Any
 import numpy as np
 import yaml
 
-from kiyo_tools.content import REPO_ROOT
+from kiyo_tools.content import REPO_ROOT, Voicing
 from kiyo_tools.romanize import romanize
 
 HUB = "https://huggingface.co"
 FRONT_END = "dialog-roman"
 RECOGNIZER_RATE = 16000
+# The pitch tracker's search range, wide enough for both voices.
+PITCH_HZ = (70.0, 450.0)
 # A download never leaves less than this free on the disk.
 DISK_FLOOR = int(1.5 * 1024**3)
 
@@ -271,7 +274,8 @@ class Synthesizer:
         return np.asarray(wav, dtype=np.float32).reshape(-1)
 
 
-def load_synthesizer(key: str, folder: Path | None = None) -> Synthesizer:
+def load_synthesizer(key: str, voicing: Voicing, folder: Path | None = None) -> Synthesizer:
+    """The voice, run with its settings from content/voices.yaml."""
     from safetensors.torch import load_file
 
     folder = folder or models_dir()
@@ -281,6 +285,15 @@ def load_synthesizer(key: str, folder: Path | None = None) -> Synthesizer:
     model, config = _vits(config_path)
     model.load_state_dict(load_file(str(folder / f"{key}.safetensors")), strict=True)
     model.eval()
+    scales = {
+        "inference_noise_scale": voicing.noise_scale,
+        "inference_noise_scale_dp": voicing.duration_noise_scale,
+    }
+    for name, scale in scales.items():
+        # Setting an attribute a newer TTS renamed would drop the setting without a word.
+        if not hasattr(model, name):
+            raise SystemExit(f"this TTS version's VITS has no {name}")
+        setattr(model, name, scale)
     chars = json.loads(config_path.read_text(encoding="utf-8"))["characters"]
     vocab = frozenset(chars["characters"] + chars["punctuations"])
     return Synthesizer(key, int(config.audio.sample_rate), model, vocab)
@@ -308,6 +321,21 @@ def load_recognizer(
         return processor.batch_decode(ids, skip_special_tokens=True)[0].strip()
 
     return hear
+
+
+def median_pitch(samples: np.ndarray) -> float:
+    """The median pitch of 16 kHz mono samples over their voiced frames (pyin), in semitones over
+    100 Hz; nan when fewer than 5 frames are voiced."""
+    import librosa
+
+    low, high = PITCH_HZ
+    f0, voiced, _ = librosa.pyin(
+        samples, fmin=low, fmax=high, sr=RECOGNIZER_RATE, frame_length=1024
+    )
+    f0 = f0[voiced & ~np.isnan(f0)]
+    if len(f0) < 5:
+        return float("nan")
+    return float(np.median(12 * np.log2(f0 / 100.0)))
 
 
 def _vits(config_path: Path) -> tuple[Any, Any]:

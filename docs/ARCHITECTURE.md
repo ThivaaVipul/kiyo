@@ -85,9 +85,9 @@ cast:
   nuwan: {name: {ta: ..., en: Nuwan}, voice: m2, about: "her Sinhala classmate"}
 ```
 
-**`content/voices.yaml`**: the voice models (where to fetch them, file names, checksums, licence). **`content/sources.yaml`**: the sources a phrase can be checked against (name, URL, licence).
+**`content/voices.yaml`**: the voice models (where to fetch them, file names, checksums, licence), how each is run (its noise scales) and its usual pitch. **`content/sources.yaml`**: the sources a phrase can be checked against (name, URL, licence).
 
-**Checks** (`python -m kiyo_tools.check`, run in CI) refuse: a missing or malformed field; a duplicated or badly formed id; a speaker or phrase that doesn't exist; a lesson outside 6 to 10 phrases or 4 to 8 dialogue lines; fewer than two known sources; Sinhala text with Latin letters, stray joiners or characters the helper letters can't convert; Tamil text outside the Tamil block; English outside plain ASCII; and, unless `--no-audio`, a needed clip that is missing from the clip lock or was voiced from different text.
+**Checks** (`python -m kiyo_tools.check`, run in CI) refuse: a missing or malformed field; a duplicated or badly formed id; a speaker or phrase that doesn't exist; a lesson outside 6 to 10 phrases or 4 to 8 dialogue lines; fewer than two known sources; Sinhala text with Latin letters, stray joiners or characters the helper letters can't convert; Tamil text outside the Tamil block; English outside plain ASCII; and, unless `--no-audio`, a needed clip that is missing from the clip lock or was voiced from different text or settings.
 
 **Packing** (`python -m kiyo_tools.pack`; `--check` in CI fails when the packed files are stale) writes compact JSON into `app/assets/content/`, with the helper lines, clip files, lengths and mouth tracks filled in, so the app never converts scripts or analyses audio itself:
 
@@ -113,13 +113,16 @@ The letter tables are data (`tools/letters/table.psv`, UTF-8) and the converter 
 - Two voices (picked in M0a): SinhalaVITS F2 "Sanuki" (`f2`, a woman) and M2 "Roshan" (`m2`, a man), VITS models from Dialog Axiata and the University of Moratuwa (MPL-2.0), run on the PC with Coqui TTS through the models' own Sinhala-to-Roman front end. `content/cast.yaml` gives each character one of them.
 - **Needed clips:** one per dialogue line in its speaker's voice and one per taught phrase in the narrator's voice, de-duplicated by phrase and voice. Each is `app/assets/audio/<voice>/<phrase id>.ogg`: Opus, mono, silence trimmed, loudness evened, a few KB a phrase. Slow playback is the app's job (75%, pitch kept).
 - **Voicing** (`python -m kiyo_tools.voice`, on the PC only) voices what is missing or stale. Its heavy dependencies are in `tools/requirements-voice.txt` and its models in `~/.kiyo/models` (never in the repo): each checkpoint is downloaded once, checked against its checksum in `content/voices.yaml`, scanned for unsafe pickle content, loaded weights-only, and kept as generator weights only.
-- **Each clip is checked:** transcribed back by a Sinhala recognizer and compared with its phrase (character error rate), and its loudness and peak measured. A clip over the error limit is voiced again with a new seed, then flagged for review.
+- **How a voice says a phrase:** the voices were trained on punctuated sentences and often clip the last syllable of a phrase without a stop, while a full stop can lift a short word's pitch. So a statement is tried with a full stop, a comma and nothing at its end, and a question keeps its "?"; the lessons and the app keep the phrase as written. Each voice runs with the noise scales in `content/voices.yaml`, 0.3 and 0.2, lower than the models' defaults (0.667 and 1.0), which gave each clip its own rhythm and mood.
+- **Each clip is picked from takes and checked:** each text above is voiced with seeds 1 to 8, and with seeds 9 to 16 when none of those takes is heard right. A take is heard by a Sinhala recognizer alone and, unless that was right, again after the carrier "මම කියන්නේ" said in the same voice (a short word is heard far better after a few words), its letters stripped from what was heard. Alone, a take is heard right when it gives exactly the phrase's Sinhala letters; after the carrier, when what was heard ends with them, since letters can stray from the carrier's last word. Its ending counts as heard when either hearing ends with the phrase's last two letters. Its median pitch (pyin) is compared with the voice's centre in `content/voices.yaml`, the median over its clips. The take kept is heard right, then has its ending heard, then the lowest character error rate (capped at 1, past which every letter was wrong), then the pitch nearest the centre; the search stops at a take heard right within 1.5 semitones of the centre. A clip not heard right is flagged for review. Loudness and peak are measured on every take.
 - **Mouth track:** 30 frames a second, one digit per frame (0 closed, 1 small, 2 open, 3 wide), from the trimmed clip's loudness with a syllable pulse, so long vowels don't freeze the mouth open.
-- **`content/audio.lock.json`** records every clip; CI never voices, it only checks the lock against the current text:
+- **`content/audio.lock.json`** records every clip; CI never voices, it only checks the lock against the current text and settings:
 
   ```json
-  {"version": 1, "clips": {"m2/hello.ayubowan": {"sha": "<first 16 hex of the sha256 of the NFC Sinhala>", "ms": 1240, "mouth": "0012332100", "heard": "...", "cer": 0.0, "lufs": -16.0}}}
+  {"version": 1, "clips": {"m2/hello.ayubowan": {"sha": "<first 16 hex of the sha256 of the clip's voicing>", "ms": 1240, "mouth": "0012332100", "heard": "...", "cer": 0.0, "lufs": -16.0}}}
   ```
+
+  The voicing is `{"text": <the NFC Sinhala>, "voice": <the voice's settings, pitch centre included>, "voicing": <VOICING>}` as compact JSON with sorted keys, where `VOICING` in `tools/kiyo_tools/clips.py` goes up whenever the choice among takes heard right changes (a change that reaches only clips not heard right is voiced again for those with `--only`). So a clip goes stale when its text, its voice's settings or the way clips are voiced changes.
 
 - A voice service key, if a later voice needs one, lives only on the PC or in GitHub secrets, never in the app or the repo.
 

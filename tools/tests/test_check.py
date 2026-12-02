@@ -243,7 +243,14 @@ def test_a_clip_missing_from_the_lock(voiced: Path) -> None:
 
 def test_a_clip_voiced_from_other_text(voiced: Path, edit: Edit) -> None:
     edit(SHOP, lambda d: d["phrases"][4].update(si=d["phrases"][2]["si"]))
-    assert found(voiced, audio=True) == [f"{LOCK}: f2/shop.thee: voiced from different text"]
+    message = "voiced from different text or settings"
+    assert found(voiced, audio=True) == [f"{LOCK}: f2/shop.thee: {message}"]
+
+
+def test_clips_cant_be_checked_while_voices_yaml_is_missing(voiced: Path) -> None:
+    (voiced / "content/voices.yaml").unlink()
+    message = "missing; clips are voiced with its settings"
+    assert found(voiced, audio=True) == [f"content/voices.yaml: voices.m2: {message}"]
 
 
 def test_a_clip_file_that_is_missing(voiced: Path) -> None:

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Hashable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from functools import cached_property
 from pathlib import Path
 from typing import Any, NoReturn
@@ -89,11 +89,28 @@ class Member:
 
 
 @dataclass(frozen=True)
+class Voicing:
+    """How a voice is run and its takes judged (content/voices.yaml)."""
+
+    noise_scale: float  # how much the sound varies
+    duration_noise_scale: float  # how much the rhythm varies
+    pitch_centre_st: float  # its usual pitch, in semitones over 100 Hz
+
+
+# A centre outside 50 to 800 Hz is a slip, such as a value in Hz.
+VOICING_RANGES = {
+    "noise_scale": (0, 1),
+    "duration_noise_scale": (0, 1),
+    "pitch_centre_st": (-12, 36),
+}
+
+
+@dataclass(frozen=True)
 class Course:
     lessons: tuple[Lesson, ...]
     cast: dict[str, Member]
     narrator: str  # the cast id who reads the phrase cards
-    voices: dict[str, Any]  # voice id -> its entry in voices.yaml
+    voices: dict[str, Voicing]  # voice id -> how it is run, from voices.yaml
     sources: dict[str, Any]  # source key -> its entry in sources.yaml
 
     def phrases(self) -> list[Phrase]:
@@ -124,8 +141,8 @@ def load_course(root: Path) -> Course:
         lessons=tuple(_lessons(root)),
         cast={member.id: member for member in members},
         narrator=narrator,
-        voices=_entries(root, VOICES, "voices"),
-        sources=_entries(root, SOURCES, "sources"),
+        voices=_voices(root),
+        sources=_entries(_Reader(SOURCES), root, "sources")[0],
     )
 
 
@@ -231,19 +248,40 @@ def _kind(value: object) -> str:
     return type(value).__name__
 
 
-def _entries(root: Path, path: str, key: str) -> dict[str, Any]:
-    """The id -> entry mapping of voices.yaml or sources.yaml.
+def _entries(reader: _Reader, root: Path, key: str) -> tuple[dict[Any, Any], str]:
+    """The id -> entry mapping of voices.yaml or sources.yaml, and the field it sits under.
 
     The entries sit under a top-level `key` when the file has one, else at the top level. A
     missing file is empty, so lessons can be checked before the voices are set up.
     """
-    reader = _Reader(path)
     data = reader.load(root, optional=True)
     if data is None:
-        return {}
+        return {}, ""
     data = reader.mapping(data, "")
     inner = data.get(key)
-    return dict(inner) if isinstance(inner, dict) else dict(data)
+    return (dict(inner), key) if isinstance(inner, dict) else (dict(data), "")
+
+
+def _voices(root: Path) -> dict[str, Voicing]:
+    reader = _Reader(VOICES)
+    entries, field = _entries(reader, root, "voices")
+    return {key: _voicing(reader, value, _join(field, key)) for key, value in entries.items()}
+
+
+def _voicing(reader: _Reader, value: object, field: str) -> Voicing:
+    """A voice's settings; its other fields (where to fetch it) are kiyo_tools.models' business."""
+    data = reader.mapping(value, field)
+    settings = []
+    for setting in fields(Voicing):
+        at = f"{field}.{setting.name}"
+        if setting.name not in data:
+            reader.fail(at, "missing")
+        number, (low, high) = data[setting.name], VOICING_RANGES[setting.name]
+        is_number = isinstance(number, int | float) and not isinstance(number, bool)
+        if not (is_number and low <= number <= high):
+            reader.fail(at, f"must be a number from {low} to {high}, not {number!r}")
+        settings.append(float(number))
+    return Voicing(*settings)
 
 
 def _lessons(root: Path) -> list[Lesson]:

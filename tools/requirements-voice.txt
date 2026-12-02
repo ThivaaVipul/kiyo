@@ -15,5 +15,7 @@ coqui-tts==0.28.0
 transformers==5.24.1
 safetensors==0.8.0
 soundfile==0.14.0
+# pyin for each take's pitch; coqui-tts pulls it in, pinned here since the tools call it directly.
+librosa==1.0.1
 numpy==2.5.5
 PyYAML==6.0.4

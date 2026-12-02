@@ -5,11 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from kiyo_tools.content import ContentError, Line, load_course
+from kiyo_tools.content import ContentError, Line, Voicing, load_course
 
 HELLO = "content/lessons/01-hello.yaml"
 SHOP = "content/lessons/02-shop.yaml"
 CAST = "content/cast.yaml"
+VOICES = "content/voices.yaml"
 
 Edit = Callable[..., None]  # the edit fixture in conftest.py
 
@@ -39,7 +40,7 @@ def test_loads_the_sample_course(root: Path) -> None:
     assert hello.phrases[1].tip is None
     assert course.narrator == "kavya"
     assert (course.cast["nuwan"].voice, course.cast["nuwan"].name.en) == ("m2", "Nuwan")
-    assert set(course.voices) == {"f2", "m2"}
+    assert course.voices == {"f2": Voicing(0.3, 0.2, 15.0), "m2": Voicing(0.3, 0.2, 15.0)}
     assert set(course.sources) == {"wiktionary", "glosbe", "madura"}
 
 
@@ -61,15 +62,46 @@ def test_lessons_follow_their_file_numbers(root: Path) -> None:
 
 
 def test_missing_voices_and_sources_load_empty(root: Path) -> None:
-    (root / "content/voices.yaml").unlink()
+    (root / VOICES).unlink()
     (root / "content/sources.yaml").unlink()
     course = load_course(root)
     assert (course.voices, course.sources) == ({}, {})
 
 
 def test_voices_and_sources_may_list_their_ids_at_the_top(root: Path) -> None:
-    (root / "content/voices.yaml").write_text("f2: {name: a}\nm2: {name: b}\n", encoding="utf-8")
-    assert set(load_course(root).voices) == {"f2", "m2"}
+    settings = "{noise_scale: 0.5, duration_noise_scale: 1, pitch_centre_st: -2}"
+    (root / VOICES).write_text(f"f2: {settings}\nm2: {settings}\n", encoding="utf-8")
+    voicing = Voicing(0.5, 1.0, -2.0)
+    assert load_course(root).voices == {"f2": voicing, "m2": voicing}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda v: v.pop("noise_scale"), "voices.m2.noise_scale: missing"),
+        (
+            lambda v: v.update(noise_scale="0.3"),
+            "voices.m2.noise_scale: must be a number from 0 to 1, not '0.3'",
+        ),
+        (
+            lambda v: v.update(duration_noise_scale=True),
+            "voices.m2.duration_noise_scale: must be a number from 0 to 1, not True",
+        ),
+        (
+            lambda v: v.update(duration_noise_scale=2),
+            "voices.m2.duration_noise_scale: must be a number from 0 to 1, not 2",
+        ),
+        (
+            lambda v: v.update(pitch_centre_st=241),
+            "voices.m2.pitch_centre_st: must be a number from -12 to 36, not 241",
+        ),
+    ],
+)
+def test_voice_settings_out_of_shape_are_refused(
+    root: Path, edit: Edit, change: Callable, message: str
+) -> None:
+    edit(VOICES, lambda d: change(d["voices"]["m2"]))
+    assert refusal(root) == f"{VOICES}: {message}"
 
 
 def test_a_missing_cast_is_refused(root: Path) -> None:
