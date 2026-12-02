@@ -276,6 +276,9 @@ void main() {
         case BuildSentence(:final phrase):
           unsplit(l.practiceBuild);
           unsplit(phrase.meaning.ta);
+        // Checked by the M5 views' own tests.
+        case PickLetter() || ReadSign():
+          break;
         case PickReply(:final options):
           unsplit(l.practicePickReply);
           for (final line in options) {

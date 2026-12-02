@@ -144,7 +144,10 @@ void main() {
               for (final tile in rightTiles(build)) {
                 await tapKey('tile-$at-$tile');
               }
-            case PickMeaning(:final answer) || PickReply(:final answer):
+            case PickMeaning(:final answer) ||
+                PickReply(:final answer) ||
+                PickLetter(:final answer) ||
+                ReadSign(:final answer):
               await tapKey('option-$at-$answer');
           }
           await tapKey('check');

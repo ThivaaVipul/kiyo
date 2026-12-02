@@ -251,4 +251,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get settingsReminderBlocked => 'Kiyo-வுக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன';
+
+  @override
+  String get m5LettersSlot => '';
+
+  @override
+  String get m5SignsSlot => '';
 }

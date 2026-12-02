@@ -175,6 +175,73 @@ final class PickReply extends Exercise {
   List<Object?> get props => [...super.props, prompt, replier, options, answer];
 }
 
+/// Letters: a Sinhala letter shown large; the learner picks the same sound in Tamil letters (English letters in
+/// English). [phrase] is the letter as a phrase: its Sinhala the letter, its meaning the Tamil and English letters,
+/// with no clip.
+final class PickLetter extends Exercise {
+  const PickLetter({
+    required super.phrase,
+    required super.speaker,
+    required this.options,
+    required this.answer,
+    super.retry = false,
+  }) : super(clip: null);
+
+  final List<LocalText> options;
+  final int answer;
+
+  @override
+  PickLetter again(Random random) {
+    final order = _order(options.length, random);
+    return PickLetter(
+      phrase: phrase,
+      speaker: speaker,
+      options: [for (final i in order) options[i]],
+      answer: order.indexOf(answer),
+      retry: true,
+    );
+  }
+
+  @override
+  List<Object?> get props => [...super.props, options, answer];
+}
+
+/// Read the sign: a board drawn in the app shows a sign word ([phrase]); the learner picks what it says. Its clip is
+/// said back after a right answer, never before: the point is reading.
+final class ReadSign extends Exercise {
+  const ReadSign({
+    required super.phrase,
+    required super.speaker,
+    required super.clip,
+    required this.sign,
+    required this.options,
+    required this.answer,
+    super.retry = false,
+  });
+
+  /// The board, or null for a word drawn on a plain notice.
+  final Sign? sign;
+  final List<LocalText> options;
+  final int answer;
+
+  @override
+  ReadSign again(Random random) {
+    final order = _order(options.length, random);
+    return ReadSign(
+      phrase: phrase,
+      speaker: speaker,
+      clip: clip,
+      sign: sign,
+      options: [for (final i in order) options[i]],
+      answer: order.indexOf(answer),
+      retry: true,
+    );
+  }
+
+  @override
+  List<Object?> get props => [...super.props, sign, options, answer];
+}
+
 /// Who says [phrase] in [lesson]'s practice, and the clip in their voice: whoever says it in the
 /// dialogue, so the learner hears the voice they met it in, otherwise the narrator.
 (String, Clip?) voiceOf(Lesson lesson, Phrase phrase) {

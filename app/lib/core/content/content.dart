@@ -204,19 +204,145 @@ class LessonEntry extends Equatable {
   List<Object?> get props => [id, unit, order, title, phraseCount];
 }
 
-/// The course index: every lesson in order.
+/// A stop on the course path: a lesson or a letter set of the Letters course.
+enum PathKind { lesson, letters }
+
+class PathItem extends Equatable {
+  const PathItem(this.kind, this.id);
+
+  factory PathItem.fromJson(Object? json) {
+    final map = json! as Json;
+    return PathItem(PathKind.values.byName(map['kind']! as String), map['id']! as String);
+  }
+
+  final PathKind kind;
+  final String id;
+
+  @override
+  List<Object?> get props => [kind, id];
+}
+
+class LetterSetEntry extends Equatable {
+  const LetterSetEntry({required this.id, required this.title, required this.letterCount, required this.wordCount});
+
+  factory LetterSetEntry.fromJson(Object? json) {
+    final map = json! as Json;
+    return LetterSetEntry(
+      id: map['id']! as String,
+      title: LocalText.fromJson(map['title']),
+      letterCount: map['letters']! as int,
+      wordCount: map['words']! as int,
+    );
+  }
+
+  final String id;
+  final LocalText title;
+  final int letterCount;
+  final int wordCount;
+
+  @override
+  List<Object?> get props => [id, title, letterCount, wordCount];
+}
+
+/// The course index: every lesson and letter set, and the path that orders them.
 class Course extends Equatable {
-  const Course(this.lessons);
+  /// Without a [path], the path is the lessons in order.
+  Course(this.lessons, {this.letterSets = const [], List<PathItem>? path})
+    : path = path ?? [for (final lesson in lessons) PathItem(PathKind.lesson, lesson.id)];
 
   factory Course.fromJson(Object? json) {
     final map = json! as Json;
-    return Course([for (final entry in map['lessons']! as List<Object?>) LessonEntry.fromJson(entry)]);
+    final path = map['path'] as List<Object?>?;
+    return Course(
+      [for (final entry in map['lessons']! as List<Object?>) LessonEntry.fromJson(entry)],
+      letterSets: [for (final entry in map['letters'] as List<Object?>? ?? const []) LetterSetEntry.fromJson(entry)],
+      path: path == null ? null : [for (final item in path) PathItem.fromJson(item)],
+    );
   }
 
   final List<LessonEntry> lessons;
+  final List<LetterSetEntry> letterSets;
+
+  /// Lessons and letter sets in the order the course path draws them; each opens when the one before is done.
+  final List<PathItem> path;
 
   @override
-  List<Object?> get props => [lessons];
+  List<Object?> get props => [lessons, letterSets, path];
+}
+
+/// A letter or vowel sign the Letters course teaches.
+class LetterItem extends Equatable {
+  const LetterItem({required this.si, required this.ta, required this.en});
+
+  factory LetterItem.fromJson(Object? json) {
+    final map = json! as Json;
+    return LetterItem(si: map['si']! as String, ta: map['ta']! as String, en: map['en']! as String);
+  }
+
+  /// The letter as shown: a vowel, a consonant, or a vowel sign on the consonant that carries it.
+  final String si;
+
+  /// The same sound in Tamil letters (with the small marks) and in English letters.
+  final String ta;
+  final String en;
+
+  @override
+  List<Object?> get props => [si, ta, en];
+}
+
+/// A set of the Letters course: its letters, then the real sign words they unlock.
+class LetterSet extends Equatable {
+  const LetterSet({required this.id, required this.title, required this.letters, required this.words});
+
+  factory LetterSet.fromJson(Object? json) {
+    final map = json! as Json;
+    return LetterSet(
+      id: map['id']! as String,
+      title: LocalText.fromJson(map['title']),
+      letters: [for (final letter in map['letters']! as List<Object?>) LetterItem.fromJson(letter)],
+      words: [for (final word in map['words']! as List<Object?>) Phrase.fromJson(word)],
+    );
+  }
+
+  final String id;
+  final LocalText title;
+  final List<LetterItem> letters;
+
+  /// What boards say, in written Sinhala, each voiced by the narrator like a lesson's phrases.
+  final List<Phrase> words;
+
+  @override
+  List<Object?> get props => [id, title, letters, words];
+}
+
+/// The kind of board a sign is drawn on; each kind has its own shape and colours in the app.
+enum SignKind { bus, street, shop, office, notice }
+
+/// A board Read the sign draws, showing one sign word.
+class Sign extends Equatable {
+  const Sign({required this.id, required this.kind, required this.word, this.extra});
+
+  factory Sign.fromJson(Object? json) {
+    final map = json! as Json;
+    return Sign(
+      id: map['id']! as String,
+      kind: SignKind.values.byName(map['kind']! as String),
+      word: map['word']! as String,
+      extra: map['extra'] as String?,
+    );
+  }
+
+  final String id;
+  final SignKind kind;
+
+  /// The id of the sign word it shows.
+  final String word;
+
+  /// A second line some boards carry, such as a bus's route number.
+  final String? extra;
+
+  @override
+  List<Object?> get props => [id, kind, word, extra];
 }
 
 /// Where lessons come from. The app reads the packed JSON in its assets.
@@ -225,7 +351,12 @@ abstract interface class ContentRepository {
 
   Future<Lesson> lesson(String id);
 
-  /// A phrase by id, from the lesson that teaches it.
+  Future<LetterSet> letterSet(String id);
+
+  /// Every board Read the sign draws.
+  Future<List<Sign>> signs();
+
+  /// A phrase by id, from the lesson that teaches it, or a sign word from its letter set.
   Future<Phrase> phrase(String id);
 }
 
@@ -235,6 +366,8 @@ class AssetContentRepository implements ContentRepository {
   final AssetBundle _bundle;
   Course? _course;
   final _lessons = <String, Lesson>{};
+  final _sets = <String, LetterSet>{};
+  List<Sign>? _signs;
 
   @override
   Future<Course> course() async =>
@@ -245,8 +378,20 @@ class AssetContentRepository implements ContentRepository {
       _lessons[id] ??= Lesson.fromJson(jsonDecode(await _bundle.loadString('assets/content/lessons/$id.json')));
 
   @override
+  Future<LetterSet> letterSet(String id) async =>
+      _sets[id] ??= LetterSet.fromJson(jsonDecode(await _bundle.loadString('assets/content/letters/$id.json')));
+
+  @override
+  Future<List<Sign>> signs() async {
+    final json = jsonDecode(await _bundle.loadString('assets/content/signs.json'))! as Json;
+    return _signs ??= [for (final sign in json['signs']! as List<Object?>) Sign.fromJson(sign)];
+  }
+
+  @override
   Future<Phrase> phrase(String id) async {
-    final owner = await lesson(id.substring(0, id.indexOf('.')));
-    return owner.phrases.firstWhere((phrase) => phrase.id == id);
+    final owner = id.substring(0, id.indexOf('.'));
+    final sets = (await course()).letterSets;
+    final phrases = sets.any((set) => set.id == owner) ? (await letterSet(owner)).words : (await lesson(owner)).phrases;
+    return phrases.firstWhere((phrase) => phrase.id == id);
   }
 }

@@ -65,5 +65,7 @@
   "settingsGoalHint": "ஒரு நாளுக்குப் பாடங்கள் அல்லது மீட்டல்கள்",
   "settingsReminder": "தினசரி நினைவூட்டல்",
   "settingsReminderTime": "நினைவூட்டல் நேரம்",
-  "settingsReminderBlocked": "Kiyo-வுக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன"
+  "settingsReminderBlocked": "Kiyo-வுக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன",
+  "m5LettersSlot": "",
+  "m5SignsSlot": ""
 }

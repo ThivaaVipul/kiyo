@@ -131,5 +131,7 @@
   "settingsGoalHint": "Lessons or reviews a day",
   "settingsReminder": "Daily reminder",
   "settingsReminderTime": "Reminder time",
-  "settingsReminderBlocked": "Notifications are off for Kiyo"
+  "settingsReminderBlocked": "Notifications are off for Kiyo",
+  "m5LettersSlot": "",
+  "m5SignsSlot": ""
 }

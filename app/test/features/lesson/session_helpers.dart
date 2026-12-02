@@ -16,8 +16,13 @@ List<int> rightTiles(BuildSentence build) {
 
 /// The option or tile order a question takes as right, or a wrong one.
 ({int? choice, List<int> tiles}) answerOf(Exercise question, {required bool right}) => switch (question) {
-  PickMeaning(:final answer, options: List(:final length)) || PickReply(:final answer, options: List(:final length)) =>
-    (choice: right ? answer : (answer + 1) % length, tiles: const []),
+  PickMeaning(:final answer, options: List(:final length)) ||
+  PickReply(:final answer, options: List(:final length)) ||
+  PickLetter(:final answer, options: List(:final length)) ||
+  ReadSign(
+    :final answer,
+    options: List(:final length),
+  ) => (choice: right ? answer : (answer + 1) % length, tiles: const []),
   // The tiles as dealt are never in the sentence's order.
   final BuildSentence build => (
     choice: null,
