@@ -241,6 +241,12 @@ class SessionCubit extends Cubit<SessionState> {
   bool _finishing = false;
   Timer? _sayBack;
 
+  /// Each question's last rating, by where it was first asked: a retry's answer replaces the miss.
+  final _finals = <int, Rating>{};
+
+  /// Where each retry was first asked.
+  final _firstAsked = <int, int>{};
+
   Future<void> start() async {
     try {
       await (state.review ? _startReview() : _startLesson(_lessonId!));
@@ -409,9 +415,25 @@ class SessionCubit extends Cubit<SessionState> {
         stepsDone: right || question.retry ? s.stepsDone + 1 : null,
       ),
     );
+    final first = _firstAsked[s.exercise] ?? s.exercise;
+    _finals[first] = rating;
+    if (!right && !question.retry) _firstAsked[s.exercises.length] = first;
     _cue(right ? Cue.right : Cue.wrong);
     if (right && question is BuildSentence) _sayBackLater(s.exercise);
     await _progress.review(question.phrase.id, rating, _now());
+  }
+
+  /// The rating each [taught] phrase's first card gets: the worst final answer among its questions, so a
+  /// phrase still missed at the end comes back soonest, one right only after a miss sooner than the rest.
+  Map<String, Rating> _firstRatings(Set<String> taught) {
+    final worst = <String, Rating>{};
+    for (final MapEntry(key: at, value: rating) in _finals.entries) {
+      final phrase = state.exercises[at].phrase.id;
+      if (!taught.contains(phrase)) continue;
+      if (worst[phrase] case final before? when before.index <= rating.index) continue;
+      worst[phrase] = rating;
+    }
+    return worst;
   }
 
   /// Says the sentence just built right once more, [sayBackAfter] the check, unless the learner has
@@ -444,7 +466,10 @@ class SessionCubit extends Cubit<SessionState> {
     _finishing = true;
     final at = _now();
     final lesson = state.lesson;
-    if (lesson != null) await _progress.completeLesson(lesson.id, [for (final phrase in lesson.phrases) phrase.id], at);
+    if (lesson != null) {
+      final taught = [for (final phrase in lesson.phrases) phrase.id];
+      await _progress.completeLesson(lesson.id, taught, at, ratings: _firstRatings(taught.toSet()));
+    }
     final before = await _progress.streak(at);
     await _progress.recordSession(at);
     final after = await _progress.streak(at);

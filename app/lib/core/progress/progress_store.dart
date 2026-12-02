@@ -21,9 +21,15 @@ class DayStats extends Equatable {
 abstract interface class ProgressStore {
   Future<Set<String>> completedLessons();
 
-  /// Marks a lesson done and gives each phrase it taught a review card, rated good at [at], so its first
-  /// review comes when FSRS says.
-  Future<void> completeLesson(String lessonId, List<String> phraseIds, DateTime at);
+  /// Marks a lesson done and gives each phrase it taught a review card, rated at [at] by how the lesson's
+  /// practice went ([ratings]; good for a phrase not in it), so its first review comes when FSRS says:
+  /// sooner for a phrase still missed. A phrase that has a card already keeps its schedule.
+  Future<void> completeLesson(
+    String lessonId,
+    List<String> phraseIds,
+    DateTime at, {
+    Map<String, Rating> ratings = const {},
+  });
 
   /// Records one practice answer for a phrase and reschedules its card.
   Future<void> review(String phraseId, Rating rating, DateTime at);

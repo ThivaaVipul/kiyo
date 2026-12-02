@@ -31,6 +31,30 @@ void main() {
       expect(await store.duePhrases(month), ['hello.a']);
     });
 
+    test('a phrase missed in the lesson gets a card due sooner than one it got right', () async {
+      await store.completeLesson(
+        'm',
+        ['m.missed', 'm.shaky', 'm.right', 'm.unrated'],
+        start,
+        ratings: {'m.missed': Rating.again, 'm.shaky': Rating.hard, 'm.right': Rating.good},
+      );
+
+      // Again and hard on a new card wait a day; good, and a phrase given no rating, two to five.
+      expect(await store.duePhrases(later(const Duration(hours: 23))), isEmpty);
+      expect(await store.duePhrases(later(const Duration(days: 1))), ['m.missed', 'm.shaky']);
+      final week = await store.duePhrases(later(const Duration(days: 6)));
+      expect(week.take(2), ['m.missed', 'm.shaky']);
+      expect(week.skip(2), unorderedEquals(['m.right', 'm.unrated']));
+    });
+
+    test('finishing a lesson again keeps a card where it was, whatever the new rating', () async {
+      await store.completeLesson('hello', ['hello.a'], start);
+      final month = later(const Duration(days: 30));
+      await store.completeLesson('hello', ['hello.a'], month, ratings: {'hello.a': Rating.again});
+
+      expect(await store.duePhrases(later(const Duration(days: 6))), ['hello.a']);
+    });
+
     test('answers reschedule: again soon, hard later, good latest', () async {
       await store.completeLesson('l', ['l.again', 'l.hard', 'l.good'], start);
       final t = later(const Duration(days: 10));

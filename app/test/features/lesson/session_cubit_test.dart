@@ -122,7 +122,10 @@ void main() {
       expect(done.stage, SessionStage.done);
       expect(progress.answers, [for (final question in questions) (question.phrase.id, Rating.good)]);
       expect(progress.done, {'hello'});
-      expect(progress.due.keys, containsAll(done.lesson!.phrases.map((phrase) => phrase.id)));
+      // Every phrase right first time: each first card is rated good.
+      for (final phrase in done.lesson!.phrases) {
+        expect(progress.due[phrase.id], today.add(FakeProgressStore.waits[Rating.good]!), reason: phrase.id);
+      }
       expect(progress.sessions, [today]);
       expect((done.streakBefore, done.streak), (0, 1));
       expect(done.learned, done.lesson!.phrases.length);
@@ -162,6 +165,33 @@ void main() {
       expect(cubit.state.progress, 1);
       await settle();
       expect(plays(Cue.wrong), 1);
+      await cubit.close();
+    });
+
+    test('gives each phrase its first card by how its practice ended', () async {
+      final cubit = lesson('hello');
+      await cubit.start();
+      await skipToPractice(cubit);
+      final questions = cubit.state.exercises;
+      // Missed every time, and missed once then right, each phrase across all its questions.
+      final twice = questions.first.phrase.id;
+      final once = questions.firstWhere((question) => question.phrase.id != twice).phrase.id;
+      while (cubit.state.stage == SessionStage.practice) {
+        final question = cubit.state.current;
+        final id = question.phrase.id;
+        await answer(cubit, right: id != twice && (id != once || question.retry));
+        await cubit.next();
+      }
+      expect(cubit.state.stage, SessionStage.done);
+      DateTime dueAfter(Rating rating) => today.add(FakeProgressStore.waits[rating]!);
+      for (final phrase in cubit.state.lesson!.phrases) {
+        final rating = phrase.id == twice
+            ? Rating.again
+            : phrase.id == once
+            ? Rating.hard
+            : Rating.good;
+        expect(progress.due[phrase.id], dueAfter(rating), reason: phrase.id);
+      }
       await cubit.close();
     });
 
