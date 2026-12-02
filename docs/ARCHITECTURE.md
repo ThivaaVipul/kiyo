@@ -154,7 +154,7 @@ Playful and game-like, done properly: everything moves with purpose, and every p
 - **Reminder:** one local notification a day at the learner's time (inexact, so no exact-alarm permission).
 - **Updates (family build):** once a day the app checks the latest GitHub release with a light request and offers the new APK, which downloads in the browser. The Play build turns this off (a build flag).
 - **Report a mistake:** opens the email app with the learner's note over the phrase id, its Sinhala and the app version. Release builds get the address from the `KIYO_REPORT_TO` secret; builds without it hide the action, so no address sits in the repo.
-- **Permissions:** `INTERNET` (speech check, update check), `RECORD_AUDIO` (speech check), `POST_NOTIFICATIONS` (reminder). Nothing else.
+- **Permissions:** `INTERNET` (speech check, update check), `RECORD_AUDIO` (speech check), `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (the reminder, set again after a restart), and `VIBRATE`, which the notifications plugin adds. Nothing else.
 
 ## Lessons in the app (M4)
 
