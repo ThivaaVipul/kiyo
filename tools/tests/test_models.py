@@ -46,4 +46,4 @@ def test_a_download_never_fills_the_disk(monkeypatch: pytest.MonkeyPatch, tmp_pa
 
 
 def test_module_loads_without_the_heavy_stack() -> None:
-    assert not {"torch", "TTS", "transformers"} & set(sys.modules)
+    assert not {"torch", "TTS", "transformers", "librosa"} & set(sys.modules)

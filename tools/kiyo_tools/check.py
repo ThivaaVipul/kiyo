@@ -59,7 +59,8 @@ def course_problems(course: Course) -> list[Problem]:
 
 
 def clip_problems(root: Path, course: Course) -> list[Problem]:
-    """Each needed clip that is missing from the lock, voiced from other text, or missing."""
+    """Each needed clip that is missing from the lock, voiced from other text or settings, or
+    missing."""
     lock = load_lock(root)
     return [
         Problem(LOCK, need.key, reason)
