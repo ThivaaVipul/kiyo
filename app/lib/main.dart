@@ -1,11 +1,32 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:kiyo/app/app.dart';
+import 'package:kiyo/core/audio/just_audio_clip_player.dart';
+import 'package:kiyo/core/content/content.dart';
+import 'package:kiyo/core/feedback/feedback.dart';
+import 'package:kiyo/core/progress/drift_progress_store.dart';
+import 'package:kiyo/core/reminder/local_reminder.dart';
 import 'package:kiyo/core/settings/settings_store.dart';
 import 'package:kiyo/core/update/updates.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = await PrefsSettingsStore.open();
-  runApp(KiyoApp(store: store, updates: GitHubReleases(), updatesOn: updatesEnabled));
+  final feedback = FeedbackPlayer(settings: store);
+  // Loaded while Home draws, so the first right answer sounds without a delay.
+  unawaited(feedback.preload());
+  runApp(
+    KiyoApp(
+      store: store,
+      updates: GitHubReleases(),
+      content: AssetContentRepository(),
+      progress: DriftProgressStore.open(),
+      clips: JustAudioClipPlayer(),
+      feedback: feedback,
+      reminder: LocalReminder(),
+      updatesOn: updatesEnabled,
+    ),
+  );
 }

@@ -12,12 +12,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get appTitle => 'Kiyo';
 
   @override
-  String get homeHeadline => 'அன்றாடச் சிங்களம் கற்போம்';
-
-  @override
-  String get homeSoon => 'பாடங்கள் விரைவில் வருகின்றன.';
-
-  @override
   String get settingsTitle => 'அமைப்புகள்';
 
   @override

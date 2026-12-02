@@ -12,12 +12,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Kiyo';
 
   @override
-  String get homeHeadline => 'Learn everyday Sinhala';
-
-  @override
-  String get homeSoon => 'Lessons are on their way.';
-
-  @override
   String get settingsTitle => 'Settings';
 
   @override

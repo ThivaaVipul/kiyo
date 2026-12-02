@@ -98,18 +98,6 @@ abstract class AppLocalizations {
   /// **'Kiyo'**
   String get appTitle;
 
-  /// No description provided for @homeHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Learn everyday Sinhala'**
-  String get homeHeadline;
-
-  /// No description provided for @homeSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Lessons are on their way.'**
-  String get homeSoon;
-
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
