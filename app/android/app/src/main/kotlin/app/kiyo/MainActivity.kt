@@ -33,5 +33,6 @@ class MainActivity : FlutterActivity() {
     }
 }
 
-/** Hands the installer the files in res/xml/update_paths.xml. A subclass, as the androidx docs advise. */
-class UpdateFileProvider : FileProvider(R.xml.update_paths)
+/** Hands the installer the files the manifest's meta-data names (res/xml/update_paths.xml). A subclass of its own,
+ *  as the androidx docs advise. */
+class UpdateFileProvider : FileProvider()
