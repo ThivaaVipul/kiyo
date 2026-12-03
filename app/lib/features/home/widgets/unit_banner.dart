@@ -10,6 +10,7 @@ import 'package:kiyo/ui/whole_word_text.dart';
 /// Unit titles by the unit ids lessons give (content/lessons). A unit missing here shows its number as its title.
 String? unitTitle(AppLocalizations l10n, String unit) => switch (unit) {
   'first-words' => l10n.unitFirstWords,
+  'getting-around' => l10n.unitGettingAround,
   _ => null,
 };
 

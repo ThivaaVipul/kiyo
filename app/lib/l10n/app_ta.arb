@@ -45,6 +45,7 @@
   "practiceAnswer": "சரியான பதில்",
   "homeUnit": "பிரிவு {number}",
   "unitFirstWords": "முதல் சொற்கள்",
+  "unitGettingAround": "பயணம்",
   "homeLesson": "பாடம் {number}",
   "homePhrases": "{count, plural, =1{1 சொற்றொடர்} other{{count} சொற்றொடர்கள்}}",
   "homeStart": "தொடங்கு",

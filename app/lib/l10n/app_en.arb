@@ -90,6 +90,7 @@
     }
   },
   "unitFirstWords": "First words",
+  "unitGettingAround": "Getting around",
   "homeLesson": "Lesson {number}",
   "@homeLesson": {
     "placeholders": {
