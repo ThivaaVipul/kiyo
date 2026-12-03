@@ -17,6 +17,7 @@ import 'package:kiyo/features/home/home_page.dart';
 import 'package:kiyo/features/home/widgets/review_card.dart';
 import 'package:kiyo/features/lesson/lesson_page.dart';
 import 'package:kiyo/features/lesson/review_page.dart';
+import 'package:kiyo/features/letters/letter_set_page.dart';
 import 'package:kiyo/features/welcome/welcome_page.dart';
 import 'package:kiyo/l10n/app_localizations.dart';
 
@@ -59,7 +60,12 @@ class _App {
 }
 
 void main() {
-  setUpAll(loadFonts);
+  late List<PathItem> path;
+
+  setUpAll(() async {
+    await loadFonts();
+    path = (await AssetContentRepository(bundle: FreshAssets()).course()).path;
+  });
   final tamil = lookupAppLocalizations(const Locale('ta'));
   final english = lookupAppLocalizations(const Locale('en'));
 
@@ -175,25 +181,43 @@ void main() {
     expect(find.text(tamil.updateInstallReady('0.2.0')), findsOneWidget);
   });
 
-  test('lessons and reviews are sessions; Home and Settings are not', () {
+  testWidgets("a letter set's link opens its session, and Home is under it", (tester) async {
+    await open(tester);
+    router(tester, HomePage).go('/letters/letters-1');
+    await pumpFor(tester, const Duration(milliseconds: 600));
+    expect(tester.widget<LetterSetPage>(find.byType(LetterSetPage)).setId, 'letters-1');
+    router(tester, LetterSetPage).pop();
+    await pumpFor(tester, const Duration(seconds: 2));
+    expect(find.byType(LetterSetPage), findsNothing);
+    expect(find.byType(HomePage), findsOneWidget);
+  });
+
+  test('lessons, letter sets and reviews are sessions; Home and Settings are not', () {
     expect(inSession(Uri.parse('/lesson/hello')), isTrue);
+    expect(inSession(Uri.parse('/letters/letters-1')), isTrue);
     expect(inSession(Uri.parse('/review')), isTrue);
     for (final location in ['/', '/settings', '/welcome']) {
       expect(inSession(Uri.parse(location)), isFalse, reason: location);
     }
   });
 
-  for (final session in [LessonPage, ReviewPage]) {
+  for (final session in [LessonPage, LetterSetPage, ReviewPage]) {
     testWidgets('an update checked during a $session opens the installer back on Home, once', (tester) async {
       final app = _App(updates: FakeUpdateSource(release: releaseOf('0.2.0')));
       await finishLesson(app.progress, 'hello', at: DateTime.now().subtract(const Duration(days: 2)));
+      if (session != ReviewPage) {
+        // Start opens the first stop of the session's kind after lesson 1, once the stops before it are done.
+        final kind = session == LessonPage ? PathKind.lesson : PathKind.letters;
+        final next = path.indexWhere((item) => item.kind == kind, 1);
+        app.progress.done.addAll([for (final item in path.sublist(1, next)) item.id]);
+      }
       await open(tester, app: app, updatesOn: true);
       app.downloads.hold = Completer<void>();
       await tester.tap(find.text(tamil.updateAction));
       await tester.pump();
 
       Future<void> enter() async {
-        final entry = session == LessonPage ? find.text(tamil.homeStart) : find.byType(ReviewCard);
+        final entry = session == ReviewPage ? find.byType(ReviewCard) : find.text(tamil.homeStart);
         await tester.ensureVisible(entry);
         await tester.pumpAndSettle();
         await tester.tap(entry);

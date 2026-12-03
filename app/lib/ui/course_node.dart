@@ -13,16 +13,19 @@ import 'package:kiyo/ui/motion_clock.dart';
 enum CourseNodeState { done, current, locked }
 
 /// A lesson on the course path: a round button on a ledge. Done is teal with
-/// a tick, current is larger, coral, with a play sign and a glow, locked is
-/// sand with a padlock. Going from locked to open plays the unlock motion:
-/// the shackle pops, the lock flies off, the node crouches, jumps into its
-/// new colour and lands on a spring.
+/// a tick, current is larger, coral, with a play sign (or a letter set's
+/// [letter]) and a glow, locked is sand with a padlock. Going from locked to
+/// open plays the unlock motion: the shackle pops, the lock flies off, the
+/// node crouches, jumps into its new colour and lands on a spring.
 class CourseNode extends StatefulWidget {
-  const CourseNode({super.key, required this.state, this.onTap, this.semanticLabel, this.size = 72});
+  const CourseNode({super.key, required this.state, this.onTap, this.semanticLabel, this.letter, this.size = 72});
 
   final CourseNodeState state;
   final VoidCallback? onTap;
   final String? semanticLabel;
+
+  /// A letter set's first letter, drawn in place of the play sign.
+  final String? letter;
 
   /// The face of a done or locked node; the current one is [grow] times larger.
   final double size;
@@ -161,6 +164,32 @@ class _CourseNodeState extends State<CourseNode> with SingleTickerProviderStateM
   }
 
   Widget _glyph(KiyoColors c, CourseNodeState state, double k, {double scale = 1}) {
+    final letter = widget.letter;
+    if (state == CourseNodeState.current && letter != null) {
+      return FractionallySizedBox(
+        widthFactor: 0.62,
+        heightFactor: 0.62,
+        child: Transform.scale(
+          scale: scale,
+          // Fitted to the face, so the letter keeps its size at any text scale.
+          child: FittedBox(
+            child: Text(
+              letter,
+              key: const ValueKey('node-letter'),
+              style: TextStyle(
+                fontFamily: 'NotoSansSinhala',
+                fontFamilyFallback: const ['Nunito'],
+                fontSize: widget.size * 0.5,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+                leadingDistribution: TextLeadingDistribution.even,
+                color: Colors.white.withValues(alpha: k.clamp(0.0, 1.0)),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final painter = switch (state) {
       CourseNodeState.done => CheckPainter(color: Colors.white, drawn: k),
       CourseNodeState.current => PlayPainter(color: Colors.white.withValues(alpha: k.clamp(0.0, 1.0))),

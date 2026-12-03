@@ -19,9 +19,9 @@ import 'package:kiyo/l10n/app_localizations.dart';
 import '../support/core_fakes.dart';
 import '../support/fakes.dart';
 
-/// Home, the welcome and Settings in a shell like KiyoApp's, over in-memory fakes and the real packed lessons. The
-/// lesson and review pages are stand-ins that show where Home sent the learner, so these screens are tested apart
-/// from the player.
+/// Home, the welcome and Settings in a shell like KiyoApp's, over in-memory fakes and the real packed lessons (or
+/// [content] when given). The lesson, letter set and review pages are stand-ins that show where Home sent the
+/// learner, so these screens are tested apart from the player.
 class Screens {
   Screens({
     FakeSettingsStore? store,
@@ -29,12 +29,14 @@ class Screens {
     FakeReminder? reminder,
     FakeUpdateSource? updates,
     FakeApkDownloads? downloads,
+    ContentRepository? content,
     this.updatesOn = false,
   }) : store = store ?? FakeSettingsStore(),
        progress = progress ?? FakeProgressStore(),
        reminder = reminder ?? FakeReminder(),
        updates = updates ?? FakeUpdateSource(),
-       downloads = downloads ?? FakeApkDownloads();
+       downloads = downloads ?? FakeApkDownloads(),
+       content = content ?? AssetContentRepository(bundle: FreshAssets());
 
   final FakeSettingsStore store;
   final FakeProgressStore progress;
@@ -43,11 +45,11 @@ class Screens {
   final FakeApkDownloads downloads;
   final installer = FakeApkInstaller();
   final bool updatesOn;
-  final content = AssetContentRepository(bundle: FreshAssets());
+  final ContentRepository content;
   final key = GlobalKey();
   late GoRouter router;
 
-  /// The stand-in pages say this, then the lesson id or nothing.
+  /// The stand-in pages say this, then the lesson or set id, or nothing.
   static const opened = 'opened';
 
   Widget build({String at = '/', bool dark = false}) {
@@ -62,6 +64,10 @@ class Screens {
             GoRoute(
               path: 'lesson/:id',
               builder: (context, state) => _StandIn('$opened lesson ${state.pathParameters['id']}'),
+            ),
+            GoRoute(
+              path: 'letters/:id',
+              builder: (context, state) => _StandIn('$opened letters ${state.pathParameters['id']}'),
             ),
             GoRoute(path: 'review', builder: (context, state) => const _StandIn('$opened review')),
           ],

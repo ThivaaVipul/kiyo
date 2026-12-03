@@ -33,6 +33,35 @@ void main() {
     expect(painters<LockPainter>(tester), hasLength(1));
   });
 
+  testWidgets("a letter set's node shows its letter in place of play, and keeps the tick and the lock", (tester) async {
+    const letter = 'a';
+    final drawn = find.descendant(of: find.byType(CourseNode), matching: find.text(letter));
+    await showKit(tester, const CourseNode(state: CourseNodeState.current, letter: letter));
+    await tester.pumpAndSettle();
+    expect(drawn, findsOneWidget);
+    expect(painters<PlayPainter>(tester), isEmpty);
+    await showKit(tester, const CourseNode(state: CourseNodeState.done, letter: letter));
+    await tester.pumpAndSettle();
+    expect(drawn, findsNothing);
+    expect(painters<CheckPainter>(tester), hasLength(1));
+    await showKit(tester, const CourseNode(state: CourseNodeState.locked, letter: letter));
+    await tester.pumpAndSettle();
+    expect(drawn, findsNothing);
+    expect(painters<LockPainter>(tester), hasLength(1));
+
+    // Unlocking, it lands open with the letter, which stays inside the node at any text size.
+    await showKit(tester, const CourseNode(state: CourseNodeState.current, letter: letter), textScale: 3);
+    await tester.pumpAndSettle();
+    expect(drawn, findsOneWidget);
+    expect(tester.getSize(find.byType(CourseNode)), CourseNode.boxFor(72));
+    final node = tester.getRect(find.byType(CourseNode));
+    final glyph = tester.getRect(drawn);
+    expect(node.contains(glyph.center), isTrue);
+    expect(glyph.width, lessThan(node.width));
+    expect(glyph.height, lessThan(node.height));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('reports taps and names itself to TalkBack', (tester) async {
     final semantics = tester.ensureSemantics();
     var taps = 0;
