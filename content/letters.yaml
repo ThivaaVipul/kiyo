@@ -102,7 +102,7 @@ sets:
 
   - id: letters-5
     title: {ta: "கொழும்புக்கான எழுத்துகள்", en: "Letters for Colombo"}
-    after: letters-4
+    after: which-bus
     letters: [ළ, ණ, ඹ, ඳ]
     words:
       - id: letters-5.kolamba
@@ -128,7 +128,7 @@ sets:
 
   - id: letters-6
     title: {ta: "மேலும் உயிர்க் குறிகள்", en: "More vowel signs"}
-    after: letters-5
+    after: on-the-bus
     letters: [කැ, කෑ, කූ, කං, බ]
     words:
       - id: letters-6.bankuwa
@@ -154,7 +154,7 @@ sets:
 
   - id: letters-7
     title: {ta: "மேலும் மெய்யெழுத்துகள்", en: "More consonants"}
-    after: letters-6
+    after: the-way
     letters: [ට, ඩ, ච, රු]
     words:
       - id: letters-7.kurunegala
@@ -180,7 +180,7 @@ sets:
 
   - id: letters-8
     title: {ta: "உயிர் எழுத்துகள்", en: "Vowels"}
-    after: letters-7
+    after: three-wheeler
     letters: [අ, ආ, ඇ, ඉ, උ, එ]
     words:
       - id: letters-8.athulwima

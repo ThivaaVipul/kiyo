@@ -1,0 +1,59 @@
+# Lesson 6: on the bus: the conductor, a ticket, a seat, and getting off. Sunil is the conductor.
+id: on-the-bus
+unit: getting-around
+title: {ta: "பஸ்ஸில்", en: "On the bus"}
+scene: bus-stop
+dialogue:
+  - {speaker: sunil, phrase: on-the-bus.issarahata-yanna}
+  - {speaker: kavya, phrase: on-the-bus.ticket-ekak-denna}
+  - {speaker: sunil, phrase: money.siyayi}
+  - {speaker: kavya, phrase: on-the-bus.awama-kiyanna}
+  - {speaker: sunil, phrase: on-the-bus.hari-kiyannam}
+  - {speaker: kavya, phrase: on-the-bus.bahinna-one}
+phrases:
+  - id: on-the-bus.issarahata-yanna
+    si: ඉස්සරහට යන්න
+    ta: முன்னுக்குப் போங்கள்
+    en: "Move to the front"
+    tip:
+      ta: "பஸ் நிரம்பும்போது நடத்துநர் இப்படிச் சொல்வார்."
+      en: "Conductors say this when the bus fills up."
+    checked: [opensubtitles, google-translate]
+  - id: on-the-bus.ticket-ekak-denna
+    si: මහනුවරට ටිකට් එකක් දෙන්න
+    ta: கண்டிக்கு ஒரு டிக்கெட் தாருங்கள்
+    en: "A ticket to Kandy, please"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: on-the-bus.ticket-kiyada
+    si: මහනුවරට ටිකට් එකක් කීයද?
+    ta: கண்டிக்கு ஒரு டிக்கெட் என்ன விலை?
+    en: "How much is a ticket to Kandy?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: on-the-bus.kauruhari-innawada
+    si: මෙතන කවුරුහරි ඉන්නවද?
+    ta: இங்கே யாராவது இருக்கிறார்களா?
+    en: "Is anyone sitting here?"
+    checked: [opensubtitles, google-translate]
+  - id: on-the-bus.awama-kiyanna
+    si: මහනුවර ආවම කියන්න
+    ta: கண்டி வந்ததும் சொல்லுங்கள்
+    en: "Tell me when we reach Kandy"
+    checked: [opensubtitles, google-translate]
+  - id: on-the-bus.hari-kiyannam
+    si: හරි, කියන්නම්
+    ta: சரி, சொல்கிறேன்
+    en: "Okay, I'll tell you"
+    checked: [opensubtitles, google-translate]
+  - id: on-the-bus.bahinna-one
+    si: මට මෙතන බහින්න ඕනේ
+    ta: நான் இங்கே இறங்க வேண்டும்
+    en: "I want to get off here"
+    tip:
+      ta: "எனக்கு வேண்டும் என்பது போல, மட என்று தொடங்கி ஓனே என்று முடிகிறது."
+      en: "Like Tamil enakku vendum, it opens with mata, to me, and closes with onee, want."
+    checked: [opensubtitles, google-translate]
+  - id: on-the-bus.nawathwanna
+    si: මෙතන නවත්වන්න
+    ta: இங்கே நிறுத்துங்கள்
+    en: "Please stop here"
+    checked: [opensubtitles, google-translate]

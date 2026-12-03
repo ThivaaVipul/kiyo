@@ -1,0 +1,66 @@
+# Lesson 5: which bus goes where, and when it leaves. Kavya asks Sunil at the bus stop.
+id: which-bus
+unit: getting-around
+title: {ta: "எந்த பஸ்?", en: "Which bus?"}
+scene: bus-stop
+dialogue:
+  - {speaker: kavya, phrase: hello.samawenna}
+  - {speaker: kavya, phrase: which-bus.mahanuwarata-yanawada}
+  - {speaker: sunil, phrase: which-bus.kolaba-bus-eka}
+  - {speaker: kavya, phrase: which-bus.kiyatada}
+  - {speaker: sunil, phrase: which-bus.dahayata}
+  - {speaker: kavya, phrase: which-bus.kochchara-wela}
+  - {speaker: sunil, phrase: which-bus.payak-witara}
+  - {speaker: kavya, phrase: hello.sthuthiyi}
+phrases:
+  - id: which-bus.koheta-yanne
+    si: මේ බස් එක කොහෙටද යන්නේ?
+    ta: இந்த பஸ் எங்கே போகிறது?
+    en: "Where does this bus go?"
+    tip:
+      ta: "எங்கே போன்ற கேள்விச் சொல்லுக்குப் பின் வினை ன்னே என்று முடியும்."
+      en: "After a question word like koheta, the verb ends in -nne."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: which-bus.mahanuwarata-yanawada
+    si: මේ බස් එක මහනුවරට යනවද?
+    ta: இந்த பஸ் கண்டிக்குப் போகுமா?
+    en: "Does this bus go to Kandy?"
+    tip:
+      ta: "ஊரின் பெயருக்குப் பின் ட சேர்த்தால் அந்த ஊருக்கு என்று பொருள்."
+      en: "Adding -ta to a town's name means to that town: Mahanuwarata, to Kandy."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: which-bus.kolaba-bus-eka
+    si: නැහැ, මේක කොළඹ බස් එක
+    ta: இல்லை, இது கொழும்பு பஸ்
+    en: "No, this is the Colombo bus"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: which-bus.kiyatada
+    si: මහනුවර බස් එක කීයටද?
+    ta: கண்டி பஸ் எத்தனை மணிக்கு?
+    en: "What time is the Kandy bus?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: which-bus.dahayata
+    si: දහයට
+    ta: பத்து மணிக்கு
+    en: "At ten"
+    checked: [opensubtitles, google-translate]
+  - id: which-bus.ilaga-bus-eka
+    si: ඊළඟ බස් එක කීයටද?
+    ta: அடுத்த பஸ் எத்தனை மணிக்கு?
+    en: "What time is the next bus?"
+    checked: [opensubtitles, google-translate]
+  - id: which-bus.methanin-yanne
+    si: මෙතනින්ද යන්නේ?
+    ta: இங்கிருந்தா போகும்?
+    en: "Does it leave from here?"
+    checked: [opensubtitles, google-translate]
+  - id: which-bus.kochchara-wela
+    si: කොච්චර වෙලා යනවද?
+    ta: எவ்வளவு நேரம் எடுக்கும்?
+    en: "How long does it take?"
+    checked: [opensubtitles, google-translate]
+  - id: which-bus.payak-witara
+    si: පැයක් විතර
+    ta: ஏறக்குறைய ஒரு மணி நேரம்
+    en: "About an hour"
+    checked: [opensubtitles, google-translate]

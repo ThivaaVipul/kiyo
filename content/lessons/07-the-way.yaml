@@ -1,0 +1,57 @@
+# Lesson 7: asking the way: where a place is, straight on, left, right, near and far. Kavya asks Sunil.
+id: the-way
+unit: getting-around
+title: {ta: "வழி கேட்பது", en: "Asking the way"}
+scene: street
+dialogue:
+  - {speaker: kavya, phrase: hello.samawenna}
+  - {speaker: kavya, phrase: the-way.yanne-kohomada}
+  - {speaker: sunil, phrase: the-way.kelinma-yanna}
+  - {speaker: sunil, phrase: the-way.wamata-harenna}
+  - {speaker: kavya, phrase: the-way.durada}
+  - {speaker: sunil, phrase: the-way.langai}
+  - {speaker: kavya, phrase: hello.sthuthiyi}
+phrases:
+  - id: the-way.bankuwa-koheda
+    si: බැංකුව කොහෙද?
+    ta: வங்கி எங்கே?
+    en: "Where is the bank?"
+    tip:
+      ta: "எந்த இடத்தின் பெயருக்குப் பின்னும் இந்தக் கேள்விச் சொல்லைச் சேர்த்து அது எங்கே என்று கேட்கலாம்."
+      en: "Put any place before kohedha to ask where it is."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: the-way.yanne-kohomada
+    si: ස්ටේෂන් එකට යන්නේ කොහොමද?
+    ta: ஸ்டேஷனுக்கு எப்படிப் போவது?
+    en: "How do I get to the station?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: the-way.kelinma-yanna
+    si: කෙළින්ම යන්න
+    ta: நேராகப் போங்கள்
+    en: "Go straight on"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: the-way.wamata-harenna
+    si: වමට හැරෙන්න
+    ta: இடது பக்கம் திரும்புங்கள்
+    en: "Turn left"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: the-way.dakunata-harenna
+    si: දකුණට හැරෙන්න
+    ta: வலது பக்கம் திரும்புங்கள்
+    en: "Turn right"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: the-way.durada
+    si: මෙතන ඉඳන් දුරද?
+    ta: இங்கிருந்து தூரமா?
+    en: "Is it far from here?"
+    checked: [opensubtitles, google-translate]
+  - id: the-way.langai
+    si: නැහැ, ළඟයි
+    ta: இல்லை, கிட்டத்தான்
+    en: "No, it's near"
+    checked: [opensubtitles, google-translate]
+  - id: the-way.ara-paththe
+    si: අර පැත්තේ
+    ta: அந்தப் பக்கம்
+    en: "Over there"
+    checked: [opensubtitles, google-translate]
