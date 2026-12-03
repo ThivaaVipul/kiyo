@@ -73,11 +73,11 @@ class _HomeViewState extends State<_HomeView> {
   void _refresh() => unawaited(context.read<HomeCubit>().refresh());
 
   /// Brings what comes next into view when it changes, for a course longer than the screen: the reviews when some
-  /// are due, otherwise the next lesson's card.
+  /// are due, otherwise the next lesson's or letter set's card.
   void _reveal(HomeReady state) {
     final i = state.next;
     final review = state.due > 0;
-    final target = review ? 'review' : (i == null ? null : state.lessons[i].id);
+    final target = review ? 'review' : (i == null ? null : state.stops[i].id);
     if (target == null || target == _revealed) return;
     _revealed = target;
     final key = review ? _reviewKey : _nextKey;
@@ -131,7 +131,7 @@ class _Course extends StatelessWidget {
         const UpdateBanner(),
         for (final (u, unit) in units.indexed) ...[
           if (u > 0) const SizedBox(height: 64),
-          UnitBanner(number: u + 1, title: unitTitle(l10n, state.lessons[unit.first].unit), guide: u == active),
+          UnitBanner(number: u + 1, title: unitTitle(l10n, state.stops[unit.first].unit), guide: u == active),
           if (u == active && state.due > 0) ...[
             const SizedBox(height: 28),
             ReviewCard(key: reviewKey, count: state.due, onStart: () => context.go('/review')),
@@ -140,7 +140,7 @@ class _Course extends StatelessWidget {
           const SizedBox(height: 40),
           CoursePath(
             steps: [for (final i in unit) _step(l10n, language, i)],
-            onOpen: (k) => context.go('/lesson/${state.lessons[unit[k]].id}'),
+            onOpen: (k) => context.go(_where(state.stops[unit[k]])),
             callout: next != null && unit.contains(next) ? _callout(context, l10n, language, next) : null,
           ),
         ],
@@ -148,29 +148,44 @@ class _Course extends StatelessWidget {
     );
   }
 
+  static String _where(PathStop stop) => switch (stop.kind) {
+    PathKind.lesson => '/lesson/${stop.id}',
+    PathKind.letters => '/letters/${stop.id}',
+  };
+
+  /// How much a stop teaches: its phrases, or its letters.
+  static String _size(AppLocalizations l10n, PathStop stop) => switch (stop.kind) {
+    PathKind.lesson => l10n.homePhrases(stop.count),
+    PathKind.letters => l10n.homeLetters(stop.count),
+  };
+
   CourseStep _step(AppLocalizations l10n, String language, int i) {
-    final lesson = state.lessons[i];
+    final stop = state.stops[i];
     final status = state.statusOf(i);
     return CourseStep(
-      title: lesson.title.of(language),
-      detail: status == LessonStatus.locked ? null : l10n.homePhrases(lesson.phraseCount),
+      title: stop.title.of(language),
+      detail: status == LessonStatus.locked ? null : _size(l10n, stop),
       state: switch (status) {
         LessonStatus.done => CourseNodeState.done,
         LessonStatus.open => CourseNodeState.current,
         LessonStatus.locked => CourseNodeState.locked,
       },
+      letter: stop.letter,
     );
   }
 
   Widget _callout(BuildContext context, AppLocalizations l10n, String language, int i) {
-    final lesson = state.lessons[i];
+    final stop = state.stops[i];
     return CourseCallout(
       key: nextKey,
-      eyebrow: l10n.homeLesson(lesson.order),
-      title: lesson.title.of(language),
-      detail: l10n.homePhrases(lesson.phraseCount),
+      eyebrow: switch (stop.kind) {
+        PathKind.lesson => l10n.homeLesson(stop.number),
+        PathKind.letters => l10n.homeLetterSet(stop.number),
+      },
+      title: stop.title.of(language),
+      detail: _size(l10n, stop),
       action: l10n.homeStart,
-      onAction: () => context.go('/lesson/${lesson.id}'),
+      onAction: () => context.go(_where(stop)),
     );
   }
 }

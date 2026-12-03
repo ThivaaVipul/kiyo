@@ -10,16 +10,19 @@ import 'package:kiyo/ui/kiyo_button.dart';
 import 'package:kiyo/ui/ledge.dart';
 import 'package:kiyo/ui/whole_word_text.dart';
 
-/// A lesson on the course path.
+/// A lesson or a letter set on the course path.
 @immutable
 class CourseStep {
-  const CourseStep({required this.title, this.detail, required this.state});
+  const CourseStep({required this.title, this.detail, required this.state, this.letter});
 
   final String title;
 
   /// A short second line, such as how many phrases it has.
   final String? detail;
   final CourseNodeState state;
+
+  /// A letter set's first letter, which its node shows in place of the play sign.
+  final String? letter;
 }
 
 /// The course as a winding trail: nodes swing left and right with their
@@ -61,6 +64,7 @@ class CoursePath extends StatelessWidget {
             key: ValueKey(('node', i)),
             state: step.state,
             size: nodeSize,
+            letter: step.letter,
             semanticLabel: [step.title, ?step.detail].join('\n'),
             onTap: step.state == CourseNodeState.locked || onOpen == null ? null : () => onOpen!(i),
           ),

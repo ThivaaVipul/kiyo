@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:kiyo/art/character.dart';
+import 'package:kiyo/core/content/content.dart';
 import 'package:kiyo/features/home/widgets/home_bar.dart';
 import 'package:kiyo/features/home/widgets/review_card.dart';
 import 'package:kiyo/features/home/widgets/unit_banner.dart';
@@ -13,6 +14,7 @@ import 'package:kiyo/ui/streak_flame.dart';
 import '../../app/app_harness.dart';
 import '../../support/core_fakes.dart';
 import '../../support/fakes.dart';
+import '../../support/letters_fixture.dart';
 import '../../ui/ui_harness.dart' show loadFonts;
 
 void main() {
@@ -24,22 +26,31 @@ void main() {
     for (final node in tester.widgetList<CourseNode>(find.byType(CourseNode, skipOffstage: !offstage))) node.state,
   ];
 
-  Future<Screens> show(WidgetTester tester, {FakeProgressStore? progress, FakeSettingsStore? store}) async {
+  Future<Screens> show(
+    WidgetTester tester, {
+    FakeProgressStore? progress,
+    FakeSettingsStore? store,
+    ContentRepository? content,
+  }) async {
     phoneView(tester);
     holdStill(tester);
-    final screens = Screens(progress: progress, store: store);
+    final screens = Screens(progress: progress, store: store, content: content);
     await tester.pumpWidget(screens.build());
     await tester.pumpAndSettle();
     return screens;
   }
 
+  /// The course path's stop ids, as the content Home shows reads them.
+  Future<List<String>> pathOf(Screens screens) async => [
+    for (final item in (await screens.content.course()).path) item.id,
+  ];
+
   testWidgets('a new learner sees lesson 1 open and the rest locked', (tester) async {
-    await show(tester);
-    expect(nodes(tester), [
+    final screens = await show(tester);
+    final stops = (await pathOf(screens)).length;
+    expect(nodes(tester, offstage: true), [
       CourseNodeState.current,
-      CourseNodeState.locked,
-      CourseNodeState.locked,
-      CourseNodeState.locked,
+      for (var i = 1; i < stops; i++) CourseNodeState.locked,
     ]);
     final card = find.byType(CourseCallout);
     expect(find.descendant(of: card, matching: find.text(tamil.homeLesson(1))), findsOneWidget);
@@ -49,15 +60,19 @@ void main() {
     expect(find.byType(KiyoCharacter), findsOneWidget);
   });
 
-  testWidgets('after lesson 1 the next one opens, and Start opens it', (tester) async {
-    final progress = FakeProgressStore();
-    await finishLesson(progress, 'hello');
-    final screens = await show(tester, progress: progress);
-    expect(nodes(tester), [
-      CourseNodeState.done,
+  testWidgets('once the stops before it are done the next lesson opens, and Start opens it', (tester) async {
+    final screens = await show(tester);
+    final path = await pathOf(screens);
+    final at = path.indexOf('about-me');
+    // Lesson 1, and any letter set between it and lesson 2.
+    for (final id in path.take(at)) {
+      await finishLesson(screens.progress, id);
+    }
+    await tester.pumpAndSettle();
+    expect(nodes(tester, offstage: true), [
+      for (var i = 0; i < at; i++) CourseNodeState.done,
       CourseNodeState.current,
-      CourseNodeState.locked,
-      CourseNodeState.locked,
+      for (var i = at + 1; i < path.length; i++) CourseNodeState.locked,
     ]);
     final card = find.byType(CourseCallout);
     expect(find.descendant(of: card, matching: find.text(tamil.homeLesson(2))), findsOneWidget);
@@ -188,5 +203,118 @@ void main() {
     await pumpFor(tester, const Duration(milliseconds: 600));
     expect(find.byType(KiyoCharacter), findsOneWidget);
     expect(tester.hasRunningAnimations, isTrue);
+  });
+
+  group('with letter sets', () {
+    late AssetContentRepository letters;
+    final stops = LettersFixture.path.length;
+
+    setUpAll(() async => letters = await lettersContent());
+
+    Finder node(int i) => find.byType(CourseNode, skipOffstage: false).at(i);
+
+    Future<FakeProgressStore> afterHello() async {
+      final progress = FakeProgressStore();
+      await finishLesson(progress, 'hello');
+      return progress;
+    }
+
+    Future<void> tapNode(WidgetTester tester, int i) async {
+      await tester.ensureVisible(node(i));
+      await tester.pumpAndSettle();
+      await tester.tap(node(i), warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a set opens after the lesson before it, its node showing its first letter', (tester) async {
+      final screens = await show(tester, progress: await afterHello(), content: letters);
+      expect(nodes(tester, offstage: true), [
+        CourseNodeState.done,
+        CourseNodeState.current,
+        for (var i = 2; i < stops; i++) CourseNodeState.locked,
+      ]);
+      expect(tester.widget<CourseNode>(node(1)).letter, 'a');
+      expect(find.descendant(of: node(1), matching: find.text('a')), findsOneWidget);
+      final card = find.byType(CourseCallout);
+      for (final line in [tamil.homeLetterSet(1), 'ta First letters', tamil.homeLetters(6)]) {
+        expect(
+          find.descendant(of: card, matching: find.text(line)),
+          findsOneWidget,
+          reason: line,
+        );
+      }
+
+      await tester.tap(find.descendant(of: card, matching: find.text(tamil.homeStart)));
+      await tester.pumpAndSettle();
+      expect(screens.location, '/letters/${LettersFixture.first}');
+      expect(find.text('${Screens.opened} letters ${LettersFixture.first}'), findsOneWidget);
+    });
+
+    testWidgets("the lesson after a set waits for it; the set's node opens the set", (tester) async {
+      final screens = await show(tester, progress: await afterHello(), content: letters);
+      await tapNode(tester, 2);
+      expect(screens.location, '/');
+      await tapNode(tester, 1);
+      expect(screens.location, '/letters/${LettersFixture.first}');
+    });
+
+    testWidgets('a finished set shows its tick, opens again, and the lesson after it opens', (tester) async {
+      final progress = await afterHello();
+      progress.done.add(LettersFixture.first);
+      final screens = await show(tester, progress: progress, content: letters);
+      expect(nodes(tester, offstage: true).take(4), [
+        CourseNodeState.done,
+        CourseNodeState.done,
+        CourseNodeState.current,
+        CourseNodeState.locked,
+      ]);
+      expect(find.descendant(of: node(1), matching: find.text('a')), findsNothing);
+      expect(
+        find.descendant(of: node(3), matching: find.text('g')),
+        findsNothing,
+        reason: 'locked: the padlock',
+      );
+      final card = find.byType(CourseCallout);
+      expect(find.descendant(of: card, matching: find.text(tamil.homeLesson(2))), findsOneWidget);
+      await tapNode(tester, 1);
+      expect(screens.location, '/letters/${LettersFixture.first}');
+    });
+
+    testWidgets('speaks English when asked', (tester) async {
+      await show(
+        tester,
+        progress: await afterHello(),
+        store: FakeSettingsStore(language: 'en'),
+        content: letters,
+      );
+      final card = find.byType(CourseCallout);
+      for (final line in [english.homeLetterSet(1), 'First letters', english.homeLetters(6)]) {
+        expect(
+          find.descendant(of: card, matching: find.text(line)),
+          findsOneWidget,
+          reason: line,
+        );
+      }
+    });
+
+    for (final language in ['ta', 'en']) {
+      testWidgets('fits with double text in $language', (tester) async {
+        phoneView(tester, textScale: 2);
+        holdStill(tester);
+        final screens = Screens(
+          progress: await afterHello(),
+          store: FakeSettingsStore(language: language),
+          content: letters,
+        );
+        await tester.pumpWidget(screens.build());
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        for (final finder in [find.byType(CourseCallout), node(1), node(stops - 1)]) {
+          await tester.ensureVisible(finder);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
   });
 }
