@@ -175,6 +175,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitFirstWords => 'First words';
 
   @override
+  String get unitGettingAround => 'Getting around';
+
+  @override
   String homeLesson(int number) {
     return 'Lesson $number';
   }

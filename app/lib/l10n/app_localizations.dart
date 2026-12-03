@@ -362,6 +362,12 @@ abstract class AppLocalizations {
   /// **'First words'**
   String get unitFirstWords;
 
+  /// No description provided for @unitGettingAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting around'**
+  String get unitGettingAround;
+
   /// No description provided for @homeLesson.
   ///
   /// In en, this message translates to:
