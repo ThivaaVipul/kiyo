@@ -66,6 +66,17 @@
   "settingsReminder": "தினசரி நினைவூட்டல்",
   "settingsReminderTime": "நினைவூட்டல் நேரம்",
   "settingsReminderBlocked": "Kiyo-வுக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன",
+  "homeLetterSet": "எழுத்துகள் {number}",
+  "homeLetters": "{count, plural, =1{1 எழுத்து} other{{count} எழுத்துகள்}}",
+  "lettersLearned": "{count, plural, =1{1 எழுத்து கற்றீர்கள்} other{{count} எழுத்துகள் கற்றீர்கள்}}",
   "m5LettersSlot": "",
+  "practicePickLetter": "இதே ஒலியுள்ள தமிழ் எழுத்து எது?",
+  "practiceReadSign": "பலகையில் என்ன எழுதியிருக்கிறது?",
+  "signBus": "பஸ் பலகை",
+  "signStreet": "வீதிப் பெயர்ப் பலகை",
+  "signShop": "கடைப் பெயர்ப் பலகை",
+  "signOffice": "அலுவலகப் பலகை",
+  "signNotice": "அறிவித்தல்",
+  "signRoute": "வழி இலக்கம் {route}",
   "m5SignsSlot": ""
 }
