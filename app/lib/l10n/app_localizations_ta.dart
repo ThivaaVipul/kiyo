@@ -275,9 +275,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get m5LettersSlot => '';
-
-  @override
   String get practicePickLetter => 'இதே ஒலியுள்ள தமிழ் எழுத்து எது?';
 
   @override
@@ -302,7 +299,4 @@ class AppLocalizationsTa extends AppLocalizations {
   String signRoute(String route) {
     return 'வழி இலக்கம் $route';
   }
-
-  @override
-  String get m5SignsSlot => '';
 }

@@ -506,12 +506,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 letter learned} other{{count} letters learned}}'**
   String lettersLearned(int count);
 
-  /// No description provided for @m5LettersSlot.
-  ///
-  /// In en, this message translates to:
-  /// **''**
-  String get m5LettersSlot;
-
   /// No description provided for @practicePickLetter.
   ///
   /// In en, this message translates to:
@@ -559,12 +553,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Route {route}'**
   String signRoute(String route);
-
-  /// No description provided for @m5SignsSlot.
-  ///
-  /// In en, this message translates to:
-  /// **''**
-  String get m5SignsSlot;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

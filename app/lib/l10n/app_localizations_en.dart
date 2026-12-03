@@ -275,9 +275,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get m5LettersSlot => '';
-
-  @override
   String get practicePickLetter => 'What sound does this letter make?';
 
   @override
@@ -302,7 +299,4 @@ class AppLocalizationsEn extends AppLocalizations {
   String signRoute(String route) {
     return 'Route $route';
   }
-
-  @override
-  String get m5SignsSlot => '';
 }
