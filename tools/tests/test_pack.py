@@ -33,7 +33,8 @@ def snapshot(root: Path) -> dict[Path, bytes]:
 def test_the_index_lists_the_lessons_in_order(voiced: Path) -> None:
     assert pack(voiced) == 0
     hello, shop = load_course(voiced).lessons
-    assert read(voiced, "index.json") == {
+    index = read(voiced, "index.json")
+    assert {"version": index["version"], "lessons": index["lessons"]} == {
         "version": 1,
         "lessons": [
             {
@@ -132,7 +133,8 @@ def test_packed_files_are_compact_json_with_text_as_is(voiced: Path) -> None:
 
 def test_packing_again_changes_nothing(voiced: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert pack(voiced) == 0
-    assert len(capsys.readouterr().out.splitlines()) == 3  # wrote index.json and two lessons
+    # wrote index.json, two lessons, two letter sets and signs.json
+    assert len(capsys.readouterr().out.splitlines()) == 6
     before = snapshot(voiced)
     assert pack(voiced) == 0
     assert capsys.readouterr().out == ""
@@ -192,3 +194,118 @@ def test_no_audio_packs_empty_clip_maps(root: Path) -> None:
         assert all(
             phrase["clips"] == {} for phrase in read(root, f"lessons/{lesson}.json")["phrases"]
         )
+    assert all(word["clips"] == {} for word in read(root, "letters/letters-2.json")["words"])
+
+
+def test_the_index_lists_the_letter_sets_and_the_path(voiced: Path) -> None:
+    assert pack(voiced) == 0
+    first, second = load_course(voiced).letter_sets
+    index = read(voiced, "index.json")
+    assert list(index) == ["version", "lessons", "letters", "path"]
+    assert index["letters"] == [
+        {
+            "id": "letters-1",
+            "title": {"ta": first.title.ta, "en": "First letters"},
+            "letters": 4,
+            "words": 1,
+        },
+        {
+            "id": "letters-2",
+            "title": {"ta": second.title.ta, "en": "More letters"},
+            "letters": 5,
+            "words": 2,
+        },
+    ]
+    assert index["path"] == [
+        {"kind": "lesson", "id": "hello"},
+        {"kind": "letters", "id": "letters-1"},
+        {"kind": "lesson", "id": "shop"},
+        {"kind": "letters", "id": "letters-2"},
+    ]
+
+
+def test_a_letter_set_file_holds_its_letters_and_words(voiced: Path) -> None:
+    pack(voiced)
+    course = load_course(voiced)
+    lock = load_lock(voiced)
+    letter_set = course.letter_sets[1]
+    packed = read(voiced, "letters/letters-2.json")
+    assert list(packed) == ["id", "title", "letters", "words"]
+    assert (packed["id"], packed["title"]["en"]) == ("letters-2", "More letters")
+    assert packed["letters"] == [
+        {"si": letter, "ta": helpers(letter).tamil, "en": helpers(letter).latin}
+        for letter in letter_set.letters
+    ]
+    assert packed["letters"][4]["en"] == "k"  # the vowel killer on ka leaves the consonant
+    galle, chilaw = letter_set.words
+    letters = helpers(galle.si)
+    assert packed["words"][0] == {
+        "id": "letters-2.galla",
+        "si": galle.si,
+        "ta": galle.ta,
+        "en": "Galle",
+        "letters": {"ta": letters.tamil, "en": letters.latin},
+        "clips": {
+            "f2": {
+                "file": "audio/f2/letters-2.galla.ogg",
+                "ms": lock["f2/letters-2.galla"].ms,
+                "mouth": "0123210",
+            }
+        },
+    }
+    assert chilaw.tip is not None
+    assert packed["words"][1]["tip"] == {"ta": chilaw.tip.ta, "en": "A town on the coast."}
+
+
+def test_signs_json_lists_the_boards(voiced: Path) -> None:
+    pack(voiced)
+    assert read(voiced, "signs.json") == {
+        "version": 1,
+        "signs": [
+            {"id": "bus-matara", "kind": "bus", "word": "letters-1.mathara", "extra": "2"},
+            {"id": "bus-galle", "kind": "bus", "word": "letters-2.galla"},
+            {"id": "street-chilaw", "kind": "street", "word": "letters-2.halawatha"},
+        ],
+    }
+
+
+def test_a_course_without_letter_sets_packs_as_before_them(root: Path) -> None:
+    (root / "content/letters.yaml").unlink()
+    (root / "content/signs.yaml").unlink()
+    assert pack(root, "--no-audio") == 0
+    assert list(read(root, "index.json")) == ["version", "lessons"]
+    assert not (root / OUT / "letters").exists()
+    assert not (root / OUT / "signs.json").exists()
+
+
+def test_pack_removes_the_files_of_sets_that_are_gone(
+    voiced: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack(voiced)
+    (voiced / "content/letters.yaml").unlink()
+    (voiced / "content/signs.yaml").unlink()
+    capsys.readouterr()
+    assert pack(voiced) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        f"wrote {OUT}/index.json",
+        f"removed {OUT}/letters/letters-1.json",
+        f"removed {OUT}/letters/letters-2.json",
+        f"removed {OUT}/signs.json",
+    ]
+
+
+def test_check_names_stale_letter_set_files(
+    voiced: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack(voiced)
+    (voiced / OUT / "signs.json").unlink()
+    (voiced / OUT / "letters/letters-1.json").write_text("{}\n", encoding="utf-8")
+    (voiced / OUT / "letters/letters-9.json").write_text("{}\n", encoding="utf-8")
+    capsys.readouterr()
+    assert pack(voiced, "--check") == 1
+    hint = "run python -m kiyo_tools.pack"
+    assert capsys.readouterr().out.splitlines() == [
+        f"{OUT}/letters/letters-1.json: file: out of date; {hint}",
+        f"{OUT}/signs.json: file: missing; {hint}",
+        f"{OUT}/letters/letters-9.json: file: no longer a letter set; {hint}",
+    ]

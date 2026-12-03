@@ -1,4 +1,5 @@
-"""Fixtures over a writable copy of the sample course in data/course (2 lessons, 2 voices)."""
+"""Fixtures over a writable copy of the sample course in data/course (2 lessons, 2 letter sets,
+3 signs, 2 voices)."""
 
 import shutil
 from collections.abc import Callable

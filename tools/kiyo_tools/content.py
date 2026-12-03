@@ -1,13 +1,14 @@
-"""The course as data: content/ (lessons, cast, voices, sources) loaded into frozen dataclasses.
+"""The course as data: content/ (lessons, letter sets, signs, cast, voices, sources) loaded into
+frozen dataclasses.
 
-The format is in docs/ARCHITECTURE.md (Lessons as data). Loading checks only the shape of each
-file; kiyo_tools.check checks the rest (ids, references, counts, the scripts).
+The format is in docs/ARCHITECTURE.md (Lessons as data; Letters and signs). Loading checks only
+the shape of each file; kiyo_tools.check checks the rest (ids, references, counts, the scripts).
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Hashable, Sequence
+from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass, fields
 from functools import cached_property
 from pathlib import Path
@@ -17,6 +18,8 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LESSONS = "content/lessons"
+LETTERS = "content/letters.yaml"
+SIGNS = "content/signs.yaml"
 CAST = "content/cast.yaml"
 VOICES = "content/voices.yaml"
 SOURCES = "content/sources.yaml"
@@ -59,7 +62,7 @@ class Phrase:
     en: str
     tip: Text | None
     checked: tuple[str, ...]
-    lesson: str  # the id of the lesson that teaches it
+    lesson: str  # the id of the lesson that teaches it, or of the letter set for a sign word
 
 
 @dataclass(frozen=True)
@@ -78,6 +81,27 @@ class Lesson:
     dialogue: tuple[Line, ...]
     phrases: tuple[Phrase, ...]
     path: str  # from the repo root, with forward slashes
+
+
+@dataclass(frozen=True)
+class LetterSet:
+    """A set of the Letters course: the letters it teaches, then the sign words they unlock."""
+
+    id: str
+    title: Text
+    after: str  # the lesson or earlier set it follows on the course path
+    letters: tuple[str, ...]  # a vowel, a consonant, or a sign written on the consonant carrying it
+    words: tuple[Phrase, ...]  # written Sinhala, as boards say it
+
+
+@dataclass(frozen=True)
+class Sign:
+    """A board Read the sign draws; its shape and colours are the app's."""
+
+    id: str
+    kind: str
+    word: str  # a sign word's id
+    extra: str | None  # a second line some boards carry, such as a bus's route number
 
 
 @dataclass(frozen=True)
@@ -112,19 +136,44 @@ class Course:
     narrator: str  # the cast id who reads the phrase cards
     voices: dict[str, Voicing]  # voice id -> how it is run, from voices.yaml
     sources: dict[str, Any]  # source key -> its entry in sources.yaml
+    letter_sets: tuple[LetterSet, ...]  # in letters.yaml order; none without the file
+    signs: tuple[Sign, ...]
 
     def phrases(self) -> list[Phrase]:
         """Every taught phrase, in course order."""
         return [phrase for lesson in self.lessons for phrase in lesson.phrases]
 
+    def words(self) -> list[Phrase]:
+        """Every sign word, set by set in letters.yaml order."""
+        return [word for letter_set in self.letter_sets for word in letter_set.words]
+
     def phrase(self, phrase_id: str) -> Phrase:
-        """The phrase with this id; KeyError when no lesson teaches it."""
+        """The phrase or sign word with this id; KeyError when no lesson or set teaches it."""
         return self._by_id[phrase_id]
+
+    def path(self) -> list[Lesson | LetterSet]:
+        """The course path: the lessons in order, each letter set right after the lesson or set
+        its `after` names, sets after the same item in file order. A set that follows nothing on
+        the path is left off; kiyo_tools.check refuses its `after`."""
+        following: dict[str, list[LetterSet]] = {}
+        for letter_set in self.letter_sets:
+            following.setdefault(letter_set.after, []).append(letter_set)
+        path: list[Lesson | LetterSet] = []
+
+        def place(item: Lesson | LetterSet) -> None:
+            path.append(item)
+            # Popped, so a repeated id can't place the same sets twice.
+            for letter_set in following.pop(item.id, []):
+                place(letter_set)
+
+        for lesson in self.lessons:
+            place(lesson)
+        return path
 
     @cached_property
     def _by_id(self) -> dict[str, Phrase]:
         by_id: dict[str, Phrase] = {}
-        for phrase in self.phrases():
+        for phrase in self.phrases() + self.words():
             by_id.setdefault(phrase.id, phrase)
         return by_id
 
@@ -143,6 +192,8 @@ def load_course(root: Path) -> Course:
         narrator=narrator,
         voices=_voices(root),
         sources=_entries(_Reader(SOURCES), root, "sources")[0],
+        letter_sets=tuple(_listed(root, LETTERS, "sets", _letter_set)),
+        signs=tuple(_listed(root, SIGNS, "signs", _sign)),
     )
 
 
@@ -339,6 +390,46 @@ def _phrase(reader: _Reader, value: object, field: str, lesson: str) -> Phrase:
         tip=reader.pair(data["tip"], f"{field}.tip") if "tip" in data else None,
         checked=tuple(reader.text(key, f"{field}.checked[{i}]") for i, key in enumerate(checked)),
         lesson=lesson,
+    )
+
+
+def _listed[T](
+    root: Path, path: str, key: str, build: Callable[[_Reader, object, str], T]
+) -> list[T]:
+    """The entries listed under `key` in an optional file; none while the file is missing."""
+    reader = _Reader(path)
+    data = reader.load(root, optional=True)
+    if data is None:
+        return []
+    entries = reader.items(reader.fields(data, "", (key,))[key], key)
+    return [build(reader, value, f"{key}[{i}]") for i, value in enumerate(entries)]
+
+
+def _letter_set(reader: _Reader, value: object, field: str) -> LetterSet:
+    data = reader.fields(value, field, ("id", "title", "after", "letters", "words"))
+    set_id = reader.text(data["id"], f"{field}.id")
+    letters = reader.items(data["letters"], f"{field}.letters")
+    words = reader.items(data["words"], f"{field}.words")
+    return LetterSet(
+        id=set_id,
+        title=reader.pair(data["title"], f"{field}.title"),
+        after=reader.text(data["after"], f"{field}.after"),
+        letters=tuple(
+            reader.text(letter, f"{field}.letters[{i}]") for i, letter in enumerate(letters)
+        ),
+        words=tuple(
+            _phrase(reader, word, f"{field}.words[{i}]", set_id) for i, word in enumerate(words)
+        ),
+    )
+
+
+def _sign(reader: _Reader, value: object, field: str) -> Sign:
+    data = reader.fields(value, field, ("id", "kind", "word"), optional=("extra",))
+    return Sign(
+        id=reader.text(data["id"], f"{field}.id"),
+        kind=reader.text(data["kind"], f"{field}.kind"),
+        word=reader.text(data["word"], f"{field}.word"),
+        extra=reader.text(data["extra"], f"{field}.extra") if "extra" in data else None,
     )
 
 

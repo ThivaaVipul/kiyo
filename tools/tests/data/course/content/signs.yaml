@@ -1,0 +1,5 @@
+# Sample boards for the tool tests.
+signs:
+  - {id: bus-matara, kind: bus, word: letters-1.mathara, extra: "2"}
+  - {id: bus-galle, kind: bus, word: letters-2.galla}
+  - {id: street-chilaw, kind: street, word: letters-2.halawatha}
