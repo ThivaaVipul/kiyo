@@ -663,56 +663,17 @@ void main() {
       expect(reviewPractice(first.words, lessons: course, sets: [second], signs: signs, random: Random(1)), isEmpty);
     });
 
-    test('a lesson mixes in two ReadSigns on words of the finished sets, its own questions unchanged', () {
-      final at = course.indexWhere((lesson) => lesson.id == 'about-me');
-      final known = wordMeanings([first, second]);
-      for (final seed in [1, 2, 3, 4]) {
-        final mixed = lessonPractice(
-          course[at],
-          earlier: course.sublist(0, at),
-          finished: [first, second],
-          signs: signs,
-          random: Random(seed),
-        );
-        final reads = mixed.whereType<ReadSign>().toList();
-        expect(reads, hasLength(lessonSigns));
-        expect(reads.map((read) => read.phrase.id).toSet(), hasLength(lessonSigns), reason: 'two different words');
-        expect(mixed.where((question) => question is! ReadSign), unorderedEquals(practiceOf(at, seed: seed)));
-        expect(mixed.first, isA<PickMeaning>());
-        for (final (j, question) in mixed.indexed) {
-          for (final (k, pick) in mixed.indexed) {
-            if (pick is PickMeaning && question is! PickMeaning && question.uses(pick.phrase.id)) {
-              expect(k, lessThan(j), reason: 'seed $seed');
-            }
+    test('a lesson asks only about its own phrases and dialogue, never signs or letters', () {
+      for (final (i, lesson) in course.indexed) {
+        final own = {for (final phrase in lesson.phrases) phrase.id, for (final line in lesson.dialogue) line.phrase};
+        for (final seed in [1, 2, 3]) {
+          final practice = lessonPractice(lesson, earlier: course.sublist(0, i), speak: true, random: Random(seed));
+          for (final question in practice) {
+            expect(question, isNot(anyOf(isA<ReadSign>(), isA<PickLetter>())), reason: lesson.id);
+            expect(own, contains(question.phrase.id), reason: '${lesson.id}: ${question.runtimeType}');
           }
         }
-        for (final read in reads) {
-          expect([...first.words, ...second.words], contains(read.phrase));
-          expect(read.options[read.answer], read.phrase.meaning);
-          distinct(read.options, reason: read.phrase.id);
-          expect(known.containsAll(read.options), isTrue, reason: read.phrase.id);
-          expect((read.speaker, read.clip), narrationOf(course[at], read.phrase));
-        }
       }
-      List<ReadSign> after(List<LetterSet> finished, {List<LetterSet> others = const []}) => lessonPractice(
-        course[at],
-        earlier: course.sublist(0, at),
-        finished: finished,
-        others: others,
-        signs: signs,
-        random: Random(1),
-      ).whereType<ReadSign>().toList();
-      expect(after([second]).map((read) => read.phrase.lessonId).toSet(), {second.id});
-      expect(after(const [], others: [first, second]), isEmpty);
-      // Only the first set finished: its two words are read, the unfinished set filling up their options.
-      final early = after([first], others: [second]);
-      expect(early.map((read) => read.phrase).toSet(), first.words.toSet());
-      for (final read in early) {
-        expect(read.options, hasLength(optionCount), reason: read.phrase.id);
-        distinct(read.options, reason: read.phrase.id);
-        expect(read.options, contains(first.words.singleWhere((word) => word != read.phrase).meaning));
-      }
-      expect(after([first]).map((read) => read.options.length), everyElement(2));
     });
   });
 
