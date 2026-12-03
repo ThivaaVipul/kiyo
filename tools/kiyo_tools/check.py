@@ -1,7 +1,7 @@
 """Lesson checks: python -m kiyo_tools.check [--root PATH] [--no-audio]
 
 Prints one problem per line as "path: field: message" and exits 1 when there is any. The rules
-are in docs/ARCHITECTURE.md (Lessons as data, Checks).
+are in docs/ARCHITECTURE.md (Lessons as data, Checks; Letters and signs).
 """
 
 from __future__ import annotations
@@ -16,12 +16,15 @@ from pathlib import Path, PurePosixPath
 from kiyo_tools.clips import LOCK, load_lock, needed_clips, stale_reason
 from kiyo_tools.content import (
     CAST,
+    LETTERS,
     REPO_ROOT,
+    SIGNS,
     SOURCES,
     VOICES,
     ContentError,
     Course,
     Lesson,
+    LetterSet,
     Phrase,
     Problem,
     Text,
@@ -38,6 +41,8 @@ SOURCES_NEEDED = 2
 PUNCTUATION = " .,?!"
 ZWJ = chr(0x200D)
 TAMIL = range(0x0B80, 0x0C00)
+SIGN_KINDS = ("bus", "street", "shop", "office", "notice")
+EXTRA_RULE = "a board's extra line is plain printable ASCII, such as a route number"
 
 
 def problems(root: Path, audio: bool = True) -> list[Problem]:
@@ -55,7 +60,12 @@ def problems(root: Path, audio: bool = True) -> list[Problem]:
 
 def course_problems(course: Course) -> list[Problem]:
     """What is wrong with a loaded course, its clips aside."""
-    return [*_cast_problems(course), *_lesson_problems(course)]
+    return [
+        *_cast_problems(course),
+        *_lesson_problems(course),
+        *_letter_set_problems(course),
+        *_sign_problems(course),
+    ]
 
 
 def clip_problems(root: Path, course: Course) -> list[Problem]:
@@ -97,12 +107,21 @@ def tamil_problem(text: str) -> str | None:
     return None
 
 
-def english_problem(text: str) -> str | None:
+def english_problem(text: str, rule: str = "English text is plain printable ASCII") -> str | None:
     if problem := _common_problem(text):
         return problem
     for char in text:
         if not " " <= char <= "~":
-            return f"holds {_name(char)}; English text is plain printable ASCII"
+            return f"holds {_name(char)}; {rule}"
+    return None
+
+
+def letter_problem(text: str) -> str | None:
+    """A letter the Letters course teaches: Sinhala the helper letters convert, nothing else."""
+    if problem := sinhala_problem(text):
+        return problem
+    if any(char in PUNCTUATION for char in text):
+        return "holds a space or punctuation; a letter is Sinhala only"
     return None
 
 
@@ -196,10 +215,13 @@ def _lesson_fields(lesson: Lesson) -> Iterator[Problem]:
         yield Problem(path, "dialogue", f"has {len(lesson.dialogue)} lines; a dialogue has 4 to 8")
 
 
-def _phrase_problems(course: Course, path: str, field: str, phrase: Phrase) -> Iterator[Problem]:
+def _phrase_problems(
+    course: Course, path: str, field: str, phrase: Phrase, kind: str = "phrase"
+) -> Iterator[Problem]:
+    """A lesson's phrase, or a letter set's sign word (kind "word"): the same rules."""
     prefix, _, slug = phrase.id.partition(".")
     if prefix != phrase.lesson or not SLUG.fullmatch(slug):
-        message = f"bad phrase id; use {phrase.lesson}.<slug>, the slug {SLUG.pattern}"
+        message = f"bad {kind} id; use {phrase.lesson}.<slug>, the slug {SLUG.pattern}"
         yield Problem(path, f"{field}.id", message)
     for name, rule in (("si", sinhala_problem), ("ta", tamil_problem), ("en", english_problem)):
         if problem := rule(getattr(phrase, name)):
@@ -211,6 +233,95 @@ def _phrase_problems(course: Course, path: str, field: str, phrase: Phrase) -> I
         yield Problem(path, f"{field}.checked", f"not in {SOURCES}: {', '.join(unknown)}")
     if len(set(phrase.checked)) < SOURCES_NEEDED:
         yield Problem(path, f"{field}.checked", "needs at least two different sources")
+
+
+def _letter_set_problems(course: Course) -> Iterator[Problem]:
+    lessons = {lesson.id for lesson in course.lessons}
+    sets = {letter_set.id for letter_set in course.letter_sets}
+    taught = _taught(course)
+    earlier: set[str] = set()  # the sets above this one in letters.yaml
+    word_ids: set[str] = set()
+    for i, letter_set in enumerate(course.letter_sets):
+        field = f"sets[{i}]"
+        if not ID.fullmatch(letter_set.id):
+            yield Problem(LETTERS, f"{field}.id", f"bad set id; use {ID.pattern}")
+        elif letter_set.id in lessons:
+            message = f"{letter_set.id!r} is a lesson id; ids are unique across lessons and sets"
+            yield Problem(LETTERS, f"{field}.id", message)
+        elif letter_set.id in earlier:
+            yield Problem(LETTERS, f"{field}.id", f"set {letter_set.id!r} is defined twice")
+        after = letter_set.after
+        if after not in lessons and after not in earlier:
+            message = (
+                f"{after!r} is not an earlier set"
+                if after in sets
+                else f"unknown lesson or set {after!r}"
+            )
+            yield Problem(LETTERS, f"{field}.after", message)
+        earlier.add(letter_set.id)
+        yield from _text_problems(LETTERS, f"{field}.title", letter_set.title)
+        yield from _letters_problems(field, letter_set)
+        # None for a set off the path: its `after` is the problem to fix first.
+        known = taught.get(letter_set.id)
+        for j, word in enumerate(letter_set.words):
+            at = f"{field}.words[{j}]"
+            if word.id in word_ids:
+                yield Problem(LETTERS, f"{at}.id", f"word {word.id!r} is defined twice")
+            word_ids.add(word.id)
+            yield from _phrase_problems(course, LETTERS, at, word, "word")
+            if known is not None and not sinhala_problem(word.si):
+                yield from _untaught(f"{at}.si", word.si, known)
+
+
+def _letters_problems(field: str, letter_set: LetterSet) -> Iterator[Problem]:
+    if not letter_set.letters:
+        yield Problem(LETTERS, f"{field}.letters", "teaches no letters; a set teaches at least one")
+    for j, letter in enumerate(letter_set.letters):
+        at = f"{field}.letters[{j}]"
+        if problem := letter_problem(letter):
+            yield Problem(LETTERS, at, problem)
+        elif letter in letter_set.letters[:j]:
+            yield Problem(LETTERS, at, "repeats a letter this set already teaches")
+
+
+def _taught(course: Course) -> dict[str, frozenset[str]]:
+    """Each set on the path -> the code points of the letters it and the sets before it teach."""
+    taught: set[str] = set()
+    by_set: dict[str, frozenset[str]] = {}
+    for item in course.path():
+        if isinstance(item, LetterSet):
+            taught.update(*item.letters)
+            by_set.setdefault(item.id, frozenset(taught))
+    return by_set
+
+
+def _untaught(field: str, si: str, known: frozenset[str]) -> Iterator[Problem]:
+    """A sign word can only use letters taught by its set or an earlier one on the path."""
+    aside = PUNCTUATION + ZWJ
+    missing = dict.fromkeys(char for char in si if char not in known and char not in aside)
+    if missing:
+        names = ", ".join(_name(char) for char in missing)
+        message = f"uses {names}, not taught by this set or an earlier one"
+        yield Problem(LETTERS, field, message)
+
+
+def _sign_problems(course: Course) -> Iterator[Problem]:
+    words = {word.id for word in course.words()}
+    sign_ids: set[str] = set()
+    for i, sign in enumerate(course.signs):
+        field = f"signs[{i}]"
+        if not ID.fullmatch(sign.id):
+            yield Problem(SIGNS, f"{field}.id", f"bad sign id; use {ID.pattern}")
+        elif sign.id in sign_ids:
+            yield Problem(SIGNS, f"{field}.id", f"sign {sign.id!r} is defined twice")
+        sign_ids.add(sign.id)
+        if sign.kind not in SIGN_KINDS:
+            message = f"unknown kind {sign.kind!r}; use one of {', '.join(SIGN_KINDS)}"
+            yield Problem(SIGNS, f"{field}.kind", message)
+        if sign.word not in words:
+            yield Problem(SIGNS, f"{field}.word", f"unknown sign word {sign.word!r}")
+        if sign.extra is not None and (problem := english_problem(sign.extra, EXTRA_RULE)):
+            yield Problem(SIGNS, f"{field}.extra", problem)
 
 
 def main(argv: list[str] | None = None) -> int:

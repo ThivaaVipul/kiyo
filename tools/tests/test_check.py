@@ -14,6 +14,8 @@ HELLO = "content/lessons/01-hello.yaml"
 SHOP = "content/lessons/02-shop.yaml"
 CAST = "content/cast.yaml"
 LOCK = "content/audio.lock.json"
+LETTERS = "content/letters.yaml"
+SIGNS = "content/signs.yaml"
 ZWJ = chr(0x200D)
 ZWNJ = chr(0x200C)
 SINHALA_RULE = "Sinhala text allows its own letters, space and . , ? !"
@@ -181,6 +183,13 @@ def test_sinhala_the_helper_letters_cant_convert(root: Path, edit: Edit) -> None
         (HELLO, lambda d: d["phrases"][0]["tip"].update(ta="1"), "phrases[0].tip.ta"),
         (HELLO, lambda d: d["title"].update(ta="1"), "title.ta"),
         (CAST, lambda d: d["cast"]["kavya"]["name"].update(ta="1"), "cast.kavya.name.ta"),
+        (LETTERS, lambda d: d["sets"][0]["title"].update(ta="1"), "sets[0].title.ta"),
+        (LETTERS, lambda d: d["sets"][1]["words"][0].update(ta="1"), "sets[1].words[0].ta"),
+        (
+            LETTERS,
+            lambda d: d["sets"][1]["words"][1]["tip"].update(ta="1"),
+            "sets[1].words[1].tip.ta",
+        ),
     ],
 )
 def test_tamil_outside_the_tamil_block(
@@ -268,7 +277,7 @@ def test_a_malformed_lock(voiced: Path) -> None:
 
 def test_no_audio_leaves_the_clips_out(root: Path) -> None:
     assert found(root, audio=False) == []
-    assert len(found(root, audio=True)) == 16
+    assert len(found(root, audio=True)) == 19  # 16 for the lessons, 3 for the sign words
 
 
 def test_the_command_prints_one_problem_a_line_and_fails(
@@ -288,3 +297,210 @@ def test_the_command_passes_a_good_course_quietly(
 ) -> None:
     assert main(["--root", str(voiced)]) == 0
     assert capsys.readouterr().out == ""
+
+
+# Letter sets and signs (docs/ARCHITECTURE.md, Letters and signs).
+
+
+def change_set(edit: Edit, index: int, **fields: object) -> None:
+    edit(LETTERS, lambda d: d["sets"][index].update(fields))
+
+
+def change_word(edit: Edit, index: int, word: int, **fields: object) -> None:
+    edit(LETTERS, lambda d: d["sets"][index]["words"][word].update(fields))
+
+
+def change_sign(edit: Edit, index: int, **fields: object) -> None:
+    edit(SIGNS, lambda d: d["signs"][index].update(fields))
+
+
+def test_a_course_without_letter_sets_or_signs_passes(root: Path) -> None:
+    (root / LETTERS).unlink()
+    (root / SIGNS).unlink()
+    assert found(root) == []
+    assert len(found(root, audio=True)) == 16
+
+
+def test_a_bad_set_id(root: Path, edit: Edit) -> None:
+    change_set(edit, 1, id="Letters-2")
+    assert f"{LETTERS}: sets[1].id: bad set id; use [a-z][a-z0-9-]*" in found(root)
+
+
+def test_a_set_id_that_is_a_lesson_id(root: Path, edit: Edit) -> None:
+    change_set(edit, 1, id="shop")
+    message = "'shop' is a lesson id; ids are unique across lessons and sets"
+    assert f"{LETTERS}: sets[1].id: {message}" in found(root)
+
+
+def test_a_duplicated_set_id(root: Path, edit: Edit) -> None:
+    change_set(edit, 1, id="letters-1")
+    assert f"{LETTERS}: sets[1].id: set 'letters-1' is defined twice" in found(root)
+
+
+@pytest.mark.parametrize(
+    ("after", "message"),
+    [
+        ("nowhere", "unknown lesson or set 'nowhere'"),
+        ("letters-2", "'letters-2' is not an earlier set"),
+    ],
+    ids=["unknown", "itself"],
+)
+def test_a_set_that_follows_nothing_before_it(
+    root: Path, edit: Edit, after: str, message: str
+) -> None:
+    # Off the path, its words aren't held to the letters taught by then as well.
+    change_set(edit, 1, after=after)
+    assert found(root) == [f"{LETTERS}: sets[1].after: {message}"]
+
+
+def test_a_set_after_a_later_set(root: Path, edit: Edit) -> None:
+    change_set(edit, 0, after="letters-2")
+    assert f"{LETTERS}: sets[0].after: 'letters-2' is not an earlier set" in found(root)
+
+
+def test_a_set_that_teaches_no_letters(root: Path, edit: Edit) -> None:
+    change_set(edit, 1, letters=[])
+    message = "teaches no letters; a set teaches at least one"
+    assert f"{LETTERS}: sets[1].letters: {message}" in found(root)
+
+
+@pytest.mark.parametrize(
+    ("make", "message"),
+    [
+        (lambda letters: letters[0] + "a", "holds Latin letters"),
+        (
+            lambda letters: letters[4][-1],
+            "the helper letters can't convert it: "
+            "no rule for Sinhala character U+0DCA SINHALA SIGN AL-LAKUNA",
+        ),
+        (
+            lambda letters: letters[0] + " " + letters[1],
+            "holds a space or punctuation; a letter is Sinhala only",
+        ),
+        (
+            lambda letters: letters[0] + "?",
+            "holds a space or punctuation; a letter is Sinhala only",
+        ),
+        (lambda letters: letters[2], "repeats a letter this set already teaches"),
+    ],
+    ids=["latin", "a lone sign", "two letters", "punctuation", "repeated"],
+)
+def test_a_letter_that_isnt_one_new_sinhala_letter(
+    root: Path, edit: Edit, make: Callable, message: str
+) -> None:
+    edit(LETTERS, lambda d: d["sets"][1]["letters"].append(make(d["sets"][1]["letters"])))
+    assert found(root) == [f"{LETTERS}: sets[1].letters[5]: {message}"]
+
+
+def test_a_bad_word_id(root: Path, edit: Edit) -> None:
+    change_word(edit, 1, 1, id="letters-1.halawatha")
+    message = "bad word id; use letters-2.<slug>, the slug [a-z0-9][a-z0-9-]*"
+    assert found(root) == [
+        f"{LETTERS}: sets[1].words[1].id: {message}",
+        f"{SIGNS}: signs[2].word: unknown sign word 'letters-2.halawatha'",
+    ]
+
+
+def test_a_duplicated_word_id(root: Path, edit: Edit) -> None:
+    change_word(edit, 1, 1, id="letters-2.galla")
+    assert found(root) == [
+        f"{LETTERS}: sets[1].words[1].id: word 'letters-2.galla' is defined twice",
+        f"{SIGNS}: signs[2].word: unknown sign word 'letters-2.halawatha'",
+    ]
+
+
+def test_a_sign_word_with_latin_letters(root: Path, edit: Edit) -> None:
+    edit(
+        LETTERS, lambda d: d["sets"][0]["words"][0].update(si=d["sets"][0]["words"][0]["si"] + "a")
+    )
+    # Only once: its letters aren't held to the ones taught while it isn't Sinhala.
+    assert found(root) == [f"{LETTERS}: sets[0].words[0].si: holds Latin letters"]
+
+
+@pytest.mark.parametrize(
+    ("checked", "message"),
+    [
+        (["wiktionary", "hearsay"], "not in content/sources.yaml: hearsay"),
+        (["glosbe", "glosbe"], "needs at least two different sources"),
+    ],
+)
+def test_a_sign_word_needs_two_known_sources(
+    root: Path, edit: Edit, checked: list[str], message: str
+) -> None:
+    change_word(edit, 0, 0, checked=checked)
+    assert found(root) == [f"{LETTERS}: sets[0].words[0].checked: {message}"]
+
+
+def test_a_sign_word_uses_only_letters_taught_by_its_set_or_earlier(root: Path, edit: Edit) -> None:
+    # Galle in letters-1, before letters-2 teaches its ga, la and the vowel killer.
+    edit(LETTERS, lambda d: d["sets"][0]["words"][0].update(si=d["sets"][1]["words"][0]["si"]))
+    names = (
+        "U+0D9C SINHALA LETTER ALPAPRAANA GAYANNA, U+0DBD SINHALA LETTER DANTAJA LAYANNA, "
+        "U+0DCA SINHALA SIGN AL-LAKUNA"
+    )
+    message = f"uses {names}, not taught by this set or an earlier one"
+    assert found(root) == [f"{LETTERS}: sets[0].words[0].si: {message}"]
+
+
+def test_letters_taught_by_now_follow_the_path_not_the_file(root: Path, edit: Edit) -> None:
+    def swap(data: dict) -> None:
+        data["sets"][0]["after"], data["sets"][1]["after"] = "shop", "hello"
+
+    # letters-2 now comes first on the path, before letters-1 teaches the aa sign and tha.
+    edit(LETTERS, swap)
+    aa = "U+0DCF SINHALA VOWEL SIGN AELA-PILLA"
+    tha = "U+0DAD SINHALA LETTER ALPAPRAANA TAYANNA"
+    untaught = "not taught by this set or an earlier one"
+    assert found(root) == [
+        f"{LETTERS}: sets[1].words[0].si: uses {aa}, {untaught}",
+        f"{LETTERS}: sets[1].words[1].si: uses {aa}, {tha}, {untaught}",
+    ]
+
+
+def test_joiners_spaces_and_punctuation_need_no_teaching(root: Path, edit: Edit) -> None:
+    # ka with the vowel killer, a joiner and ra (the rakaransaya), then ma: all taught by now.
+    krama = chr(0x0D9A) + chr(0x0DCA) + ZWJ + chr(0x0DBB) + chr(0x0DB8)
+
+    def add_krama(data: dict) -> None:
+        word = data["sets"][1]["words"][0]
+        word["si"] = f"{krama} {word['si']}?"
+
+    edit(LETTERS, add_krama)
+    assert found(root) == []
+
+
+def test_a_bad_sign_id(root: Path, edit: Edit) -> None:
+    change_sign(edit, 0, id="Bus 2")
+    assert found(root) == [f"{SIGNS}: signs[0].id: bad sign id; use [a-z][a-z0-9-]*"]
+
+
+def test_a_duplicated_sign_id(root: Path, edit: Edit) -> None:
+    change_sign(edit, 1, id="bus-matara")
+    assert found(root) == [f"{SIGNS}: signs[1].id: sign 'bus-matara' is defined twice"]
+
+
+def test_a_sign_of_an_unknown_kind(root: Path, edit: Edit) -> None:
+    change_sign(edit, 0, kind="train")
+    message = "unknown kind 'train'; use one of bus, street, shop, office, notice"
+    assert found(root) == [f"{SIGNS}: signs[0].kind: {message}"]
+
+
+def test_a_sign_showing_a_phrase_instead_of_a_sign_word(root: Path, edit: Edit) -> None:
+    change_sign(edit, 0, word="hello.ayubowan")
+    assert found(root) == [f"{SIGNS}: signs[0].word: unknown sign word 'hello.ayubowan'"]
+
+
+def test_an_extra_line_that_isnt_plain_ascii(root: Path, edit: Edit) -> None:
+    change_sign(edit, 0, extra="2" + chr(0x0DBB))
+    message = (
+        "holds U+0DBB SINHALA LETTER RAYANNA; "
+        "a board's extra line is plain printable ASCII, such as a route number"
+    )
+    assert found(root) == [f"{SIGNS}: signs[0].extra: {message}"]
+
+
+def test_a_sign_word_clip_missing_from_the_lock(voiced: Path) -> None:
+    lock = load_lock(voiced)
+    del lock["f2/letters-2.galla"]
+    save_lock(voiced, lock)
+    assert found(voiced, audio=True) == [f"{LOCK}: f2/letters-2.galla: not voiced yet"]

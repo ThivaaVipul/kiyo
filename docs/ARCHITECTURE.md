@@ -41,7 +41,7 @@ kiyo/
   content/
     lessons/              one YAML file per lesson
     letters.yaml          letter sets and their sign words
-    signs.yaml            the signs: kind, lines, colours
+    signs.yaml            the boards: kind, sign word, extra line
     cast.yaml             the characters: name, look, voice
     voices.yaml           the voice models and their settings
     sources.yaml          the sources phrases are checked against

@@ -1,0 +1,29 @@
+# Sample letter sets for the tool tests: one after each lesson, so the path is hello, letters-1,
+# shop, letters-2. letters-2's words also use letters taught in letters-1 (the vowel sign on ක).
+sets:
+  - id: letters-1
+    title: {ta: முதல் எழுத்துகள், en: First letters}
+    after: hello
+    letters: [ම, ත, ර, කා]
+    words:
+      - id: letters-1.mathara
+        si: මාතර
+        ta: மாத்தறை
+        en: Matara
+        checked: [wiktionary, glosbe]
+  - id: letters-2
+    title: {ta: மேலும் எழுத்துகள், en: More letters}
+    after: shop
+    letters: [ග, ල, හ, ව, ක්]
+    words:
+      - id: letters-2.galla
+        si: ගාල්ල
+        ta: காலி
+        en: Galle
+        checked: [wiktionary, madura]
+      - id: letters-2.halawatha
+        si: හලාවත
+        ta: சிலாபம்
+        en: Chilaw
+        tip: {ta: "கடற்கரை நகரம்.", en: "A town on the coast."}
+        checked: [glosbe, madura]

@@ -74,6 +74,8 @@ def test_needed_clips_come_once_each_in_course_order(root: Path) -> None:
         "f2/hello.samawenna",
         "f2/hello.kohomada",
         "f2/hello.ow",
+        # letters-1, next on the path: its sign words in the narrator's voice
+        "f2/letters-1.mathara",
         # shop: its dialogue reuses hello phrases, and only nuwan's hello.ow is new
         "f2/shop.wathura",
         "m2/hello.ow",
@@ -83,7 +85,18 @@ def test_needed_clips_come_once_each_in_course_order(root: Path) -> None:
         "f2/shop.thee",
         "f2/shop.denna",
         "f2/shop.prashnayak-na",
+        # letters-2, after shop
+        "f2/letters-2.galla",
+        "f2/letters-2.halawatha",
     ]
+
+
+def test_a_sign_word_is_voiced_like_a_phrase_in_the_narrators_voice(root: Path) -> None:
+    course = load_course(root)
+    need = next(need for need in needed_clips(course) if need.phrase_id == "letters-2.galla")
+    assert (need.key, need.file) == ("f2/letters-2.galla", "audio/f2/letters-2.galla.ogg")
+    assert need.voice == course.cast[course.narrator].voice
+    assert need.sha == clip_sha(course.phrase("letters-2.galla").si, STILL)
 
 
 def test_needed_clips_carry_their_phrase_text_and_voice_settings(root: Path) -> None:
@@ -176,6 +189,14 @@ def test_new_text_makes_its_clips_stale(voiced: Path, edit: Edit) -> None:
         "content/lessons/01-hello.yaml", lambda d: d["phrases"][5].update(si=d["phrases"][1]["si"])
     )
     assert stale_keys(voiced) == ["f2/hello.ow", "m2/hello.ow"]
+
+
+def test_a_sign_words_new_text_makes_its_clip_stale(voiced: Path, edit: Edit) -> None:
+    edit(
+        "content/letters.yaml",
+        lambda d: d["sets"][1]["words"][0].update(si=d["sets"][1]["words"][1]["si"]),
+    )
+    assert stale_keys(voiced) == ["f2/letters-2.galla"]
 
 
 def test_new_voice_settings_make_its_clips_stale(voiced: Path, edit: Edit) -> None:

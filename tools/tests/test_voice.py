@@ -280,6 +280,11 @@ def test_dry_run_lists_a_new_course(root: Path, capsys: pytest.CaptureFixture[st
     assert f"{count} clip(s) to voice" in out and "not voiced yet" in out
 
 
+def test_sign_words_are_voiced_like_phrases(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert voice.run(root, dry_run=True) == 0
+    assert "f2/letters-2.galla: not voiced yet" in capsys.readouterr().out.splitlines()
+
+
 def test_a_current_course_needs_nothing(voiced: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert voice.run(voiced) == 0
     assert "0 clip(s) to voice" in capsys.readouterr().out

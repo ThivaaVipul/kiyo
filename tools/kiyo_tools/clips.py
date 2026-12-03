@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from kiyo_tools.content import VOICES, ContentError, Course, Voicing
+from kiyo_tools.content import VOICES, ContentError, Course, LetterSet, Voicing
 
 LOCK = "content/audio.lock.json"
 ASSETS = "app/assets"  # clip files are relative to this
@@ -36,7 +36,8 @@ def clip_sha(si: str, voicing: Voicing) -> str:
 
 @dataclass(frozen=True)
 class ClipNeed:
-    """One clip the course plays: a phrase in one voice, run with that voice's settings."""
+    """One clip the course plays: a phrase or sign word in one voice, run with that voice's
+    settings."""
 
     voice: str
     phrase_id: str
@@ -70,20 +71,25 @@ class ClipRecord:
 
 
 def needed_clips(course: Course) -> list[ClipNeed]:
-    """Each dialogue line in its speaker's voice and each taught phrase in the narrator's.
+    """Each dialogue line in its speaker's voice, and each taught phrase and sign word in the
+    narrator's.
 
-    Once per voice and phrase, in course order: a lesson's dialogue lines, then its phrases. The
+    Once per voice and phrase, in the order of the course path: a lesson's dialogue lines, then
+    its phrases; a letter set's words. A sign word is voiced like a phrase, under its own id. The
     course must pass kiyo_tools.check first (an unknown speaker or phrase is a KeyError here).
     """
     narrator = course.cast[course.narrator].voice
     needs: dict[str, ClipNeed] = {}
-    for lesson in course.lessons:
-        lines = [
-            (course.cast[line.speaker].voice, course.phrase(line.phrase))
-            for line in lesson.dialogue
-        ]
-        cards = [(narrator, phrase) for phrase in lesson.phrases]
-        for voice, phrase in lines + cards:
+    for item in course.path():
+        if isinstance(item, LetterSet):
+            said = [(narrator, word) for word in item.words]
+        else:
+            lines = [
+                (course.cast[line.speaker].voice, course.phrase(line.phrase))
+                for line in item.dialogue
+            ]
+            said = lines + [(narrator, phrase) for phrase in item.phrases]
+        for voice, phrase in said:
             need = ClipNeed(voice, phrase.id, phrase.si, _voicing(course, voice))
             needs.setdefault(need.key, need)
     return list(needs.values())
