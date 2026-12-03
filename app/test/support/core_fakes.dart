@@ -4,6 +4,7 @@ import 'package:kiyo/core/audio/clip_player.dart';
 import 'package:kiyo/core/content/content.dart';
 import 'package:kiyo/core/progress/progress_store.dart';
 import 'package:kiyo/core/reminder/reminder.dart';
+import 'package:kiyo/core/speech/speech_check.dart';
 
 DateTime _day(DateTime t) => DateTime(t.year, t.month, t.day);
 
@@ -111,6 +112,68 @@ class FakeClipPlayer implements ClipPlayer {
     await _position.close();
     await _playing.close();
   }
+}
+
+/// Speak and check with scripted hearings: [offer] and [allow] answer the checks, and each listen gives the next of
+/// [hearings] (heard nothing once they run out), at once, or with [hold] when the test says: [finish], stop or cancel.
+class FakeSpeechCheck implements SpeechCheck {
+  FakeSpeechCheck({this.offer = true, this.allow = true, List<Hearing> hearings = const [], this.hold = false})
+    : hearings = [...hearings];
+
+  bool offer;
+  bool allow;
+  final List<Hearing> hearings;
+  bool hold;
+  bool turnedOff = false;
+  int listens = 0;
+  int stops = 0;
+  int cancels = 0;
+
+  /// The loudness each listen reports while it runs.
+  static const level = 0.6;
+
+  Completer<Hearing>? _held;
+  Hearing _next = const HeardNothing();
+
+  @override
+  Future<bool> offered() async => offer && !turnedOff;
+
+  @override
+  Future<bool> allowed() async => allow;
+
+  @override
+  Future<Hearing> listen({void Function(double level)? onLevel}) async {
+    listens++;
+    onLevel?.call(level);
+    _next = hearings.isEmpty ? const HeardNothing() : hearings.removeAt(0);
+    if (!hold) return _next;
+    final held = _held = Completer<Hearing>();
+    return held.future;
+  }
+
+  /// Ends a held listen with its scripted hearing.
+  void finish() => _end(_next);
+
+  void _end(Hearing hearing) {
+    final held = _held;
+    _held = null;
+    if (held != null && !held.isCompleted) held.complete(hearing);
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    finish();
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    _end(const HeardNothing());
+  }
+
+  @override
+  Future<void> turnOff() async => turnedOff = true;
 }
 
 class FakeReminder implements Reminder {

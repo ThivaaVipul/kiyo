@@ -35,6 +35,11 @@ abstract interface class SettingsStore {
   bool get welcomed;
 
   Future<void> setWelcomed(bool done);
+
+  /// Speak and check in lessons; on until the learner turns it off, or refuses the microphone.
+  bool get speaking;
+
+  Future<void> setSpeaking(bool on);
 }
 
 class PrefsSettingsStore implements SettingsStore {
@@ -47,13 +52,14 @@ class PrefsSettingsStore implements SettingsStore {
   static const _reminder = 'reminder';
   static const _dailyGoal = 'daily_goal';
   static const _welcomed = 'welcomed';
+  static const _speaking = 'speaking';
 
   final SharedPreferencesWithCache _prefs;
 
   static Future<PrefsSettingsStore> open() async => PrefsSettingsStore._(
     await SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: {_language, _lastUpdateCheck, _sound, _vibration, _reminder, _dailyGoal, _welcomed},
+        allowList: {_language, _lastUpdateCheck, _sound, _vibration, _reminder, _dailyGoal, _welcomed, _speaking},
       ),
     ),
   );
@@ -103,4 +109,10 @@ class PrefsSettingsStore implements SettingsStore {
 
   @override
   Future<void> setWelcomed(bool done) => _prefs.setBool(_welcomed, done);
+
+  @override
+  bool get speaking => _prefs.getBool(_speaking) ?? true;
+
+  @override
+  Future<void> setSpeaking(bool on) => _prefs.setBool(_speaking, on);
 }

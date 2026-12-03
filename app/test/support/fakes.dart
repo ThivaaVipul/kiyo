@@ -16,6 +16,7 @@ class FakeSettingsStore implements SettingsStore {
     this.reminder,
     this.dailyGoal = 1,
     this.welcomed = true,
+    this.speaking = true,
   });
 
   @override
@@ -59,6 +60,12 @@ class FakeSettingsStore implements SettingsStore {
 
   @override
   Future<void> setWelcomed(bool done) async => welcomed = done;
+
+  @override
+  bool speaking;
+
+  @override
+  Future<void> setSpeaking(bool on) async => speaking = on;
 }
 
 class FakeSound implements SoundPlayer {
