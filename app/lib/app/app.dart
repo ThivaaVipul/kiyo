@@ -18,6 +18,7 @@ import 'package:kiyo/core/update/updates.dart';
 import 'package:kiyo/features/home/home_page.dart';
 import 'package:kiyo/features/lesson/lesson_page.dart';
 import 'package:kiyo/features/lesson/review_page.dart';
+import 'package:kiyo/features/letters/letter_set_page.dart';
 import 'package:kiyo/features/settings/cubit/settings_cubit.dart';
 import 'package:kiyo/features/settings/settings_page.dart';
 import 'package:kiyo/features/update/cubit/update_cubit.dart';
@@ -61,8 +62,8 @@ class KiyoApp extends StatefulWidget {
   State<KiyoApp> createState() => _KiyoAppState();
 }
 
-/// A lesson or a review, which an update's installer must not interrupt: it restarts Kiyo.
-bool inSession(Uri location) => const {'lesson', 'review'}.contains(location.pathSegments.firstOrNull);
+/// A lesson, a letter set or a review, which an update's installer must not interrupt: it restarts Kiyo.
+bool inSession(Uri location) => const {'lesson', 'letters', 'review'}.contains(location.pathSegments.firstOrNull);
 
 class _KiyoAppState extends State<KiyoApp> {
   late final GoRouter _router = GoRouter(
@@ -81,6 +82,10 @@ class _KiyoAppState extends State<KiyoApp> {
           GoRoute(
             path: 'lesson/:id',
             builder: (context, state) => LessonPage(lessonId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'letters/:id',
+            builder: (context, state) => LetterSetPage(setId: state.pathParameters['id']!),
           ),
           GoRoute(path: 'review', builder: (context, state) => const ReviewPage()),
         ],
