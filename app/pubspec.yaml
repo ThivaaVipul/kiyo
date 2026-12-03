@@ -55,6 +55,7 @@ flutter:
   assets:
     - assets/content/
     - assets/content/lessons/
+    - assets/content/letters/
     - assets/audio/f2/
     - assets/audio/m2/
     # Each character's parts, one folder per character id, compiled from SVG when the app is built.

@@ -144,6 +144,262 @@
    "ms": 779,
    "sha": "b50637e55f4b0011"
   },
+  "f2/letters-1.katharagama": {
+   "cer": 0.0,
+   "heard": "කතරගම",
+   "lufs": -16.3,
+   "mouth": "003320133211233221100000",
+   "ms": 788,
+   "sha": "3338f69859b4e44a"
+  },
+  "f2/letters-1.mathara": {
+   "cer": 0.0,
+   "heard": "මාතර",
+   "lufs": -16.1,
+   "mouth": "000113332101332110000000",
+   "ms": 782,
+   "sha": "6829073d72060650"
+  },
+  "f2/letters-2.mahanuwara": {
+   "cer": 0.0,
+   "heard": "මහනුවර",
+   "lufs": -16.2,
+   "mouth": "0012233122111232211100000",
+   "ms": 808,
+   "sha": "1ae77189244b64ef"
+  },
+  "f2/letters-2.maharagama": {
+   "cer": 0.0,
+   "heard": "මහරගම",
+   "lufs": -16.3,
+   "mouth": "001233212223211233211110000",
+   "ms": 888,
+   "sha": "73a6d0fe66482baa"
+  },
+  "f2/letters-2.yapanaya": {
+   "cer": 0.0,
+   "heard": "යාපනය",
+   "lufs": -16.1,
+   "mouth": "0002332002221122210000",
+   "ms": 729,
+   "sha": "0761fc36062ce7d6"
+  },
+  "f2/letters-3.galla": {
+   "cer": 0.2,
+   "heard": "ගල්ල",
+   "lufs": -16.4,
+   "mouth": "000023332111222100000",
+   "ms": 689,
+   "sha": "4406db66b513a718"
+  },
+  "f2/letters-3.panadura": {
+   "cer": 0.0,
+   "heard": "පාන දුර",
+   "lufs": -16.2,
+   "mouth": "002332112211222111100000",
+   "ms": 769,
+   "sha": "31162995479298fb"
+  },
+  "f2/letters-3.pansala": {
+   "cer": 0.0,
+   "heard": "පන්සල",
+   "lufs": -16.4,
+   "mouth": "002333211223321110000",
+   "ms": 699,
+   "sha": "8d65b4ad3d6bfcc1"
+  },
+  "f2/letters-3.pasala": {
+   "cer": 0.0,
+   "heard": "පාසල",
+   "lufs": -16.3,
+   "mouth": "002332111232122100000",
+   "ms": 679,
+   "sha": "8e527290f93801c1"
+  },
+  "f2/letters-4.kowila": {
+   "cer": 0.2,
+   "heard": "කොවිල",
+   "lufs": -16.2,
+   "mouth": "002332123321111110000",
+   "ms": 679,
+   "sha": "d540f10aa7dccc94"
+  },
+  "f2/letters-4.migamuwa": {
+   "cer": 0.0,
+   "heard": "මීගමුව",
+   "lufs": -16.2,
+   "mouth": "00012223331133221122332110000",
+   "ms": 958,
+   "sha": "db150c90cb0d3e21"
+  },
+  "f2/letters-4.polisiya": {
+   "cer": 0.0,
+   "heard": "පොලිසිය",
+   "lufs": -16.3,
+   "mouth": "00133322233222111100000",
+   "ms": 749,
+   "sha": "ee2507863d08050e"
+  },
+  "f2/letters-4.rohala": {
+   "cer": 0.0,
+   "heard": "රෝහල�.",
+   "lufs": -16.2,
+   "mouth": "001333201111100000",
+   "ms": 599,
+   "sha": "b66926b35dcaa912"
+  },
+  "f2/letters-5.dambulla": {
+   "cer": 0.167,
+   "heard": "ද මුල්ල",
+   "lufs": -16.2,
+   "mouth": "0000033211222212332110000",
+   "ms": 818,
+   "sha": "ab703ad790e1bbfd"
+  },
+  "f2/letters-5.kolamba": {
+   "cer": 0.0,
+   "heard": "කොළඹ.",
+   "lufs": -16.1,
+   "mouth": "00233332111112210000",
+   "ms": 659,
+   "sha": "a37c0a33e1a80310"
+  },
+  "f2/letters-5.peradeniya": {
+   "cer": 0.0,
+   "heard": "පේරාදෙණිය",
+   "lufs": -16.3,
+   "mouth": "002222333211332111111100000",
+   "ms": 868,
+   "sha": "ead24f854dcf3ad2"
+  },
+  "f2/letters-5.welandapola": {
+   "cer": 0.0,
+   "heard": "වෙළඳ පොළ",
+   "lufs": -16.2,
+   "mouth": "000003332111122100122221100000",
+   "ms": 968,
+   "sha": "b98f910eded9c6f7"
+  },
+  "f2/letters-6.bankuwa": {
+   "cer": 0.0,
+   "heard": "බැංකුව",
+   "lufs": -16.2,
+   "mouth": "000112333210012222110000",
+   "ms": 769,
+   "sha": "d204ce02ad7de781"
+  },
+  "f2/letters-6.bas-nawathuma": {
+   "cer": 0.0,
+   "heard": "බස් නැවතුම",
+   "lufs": -16.5,
+   "mouth": "001233221123212200222111110000",
+   "ms": 968,
+   "sha": "8a1b8bf190d949aa"
+  },
+  "f2/letters-6.thapal-karyalaya": {
+   "cer": 0.0,
+   "heard": "තැපැල් කාර්යාලය",
+   "lufs": -16.2,
+   "mouth": "003320133210023322232113321100000",
+   "ms": 1068,
+   "sha": "91d63b2bf7bc029f"
+  },
+  "f2/letters-6.wasikiliya": {
+   "cer": 0.0,
+   "heard": "වැසිකිළිය",
+   "lufs": -16.3,
+   "mouth": "00001333332100223332123321100000",
+   "ms": 1048,
+   "sha": "b37e68ccf55849b8"
+  },
+  "f2/letters-7.kilinochchiya": {
+   "cer": 0.182,
+   "heard": "කිලිනොක්ෂිය",
+   "lufs": -16.5,
+   "mouth": "001333223331111112332100000",
+   "ms": 878,
+   "sha": "123551b6aae2d565"
+  },
+  "f2/letters-7.kurunegala": {
+   "cer": 0.125,
+   "heard": "කුරුණෑකල",
+   "lufs": -16.3,
+   "mouth": "001333212332002321232210000",
+   "ms": 888,
+   "sha": "157d6003586d0508"
+  },
+  "f2/letters-7.madakalapuwa": {
+   "cer": 0.0,
+   "heard": "මඩ කලපුව",
+   "lufs": -16.2,
+   "mouth": "00123331220022221012321100000",
+   "ms": 948,
+   "sha": "1f53e622ea165523"
+  },
+  "f2/letters-7.pitawima": {
+   "cer": 0.0,
+   "heard": "පිට වීම",
+   "lufs": -16.2,
+   "mouth": "003311331233322333210000",
+   "ms": 769,
+   "sha": "644d241f550d0413"
+  },
+  "f2/letters-8.ampara": {
+   "cer": 0.0,
+   "heard": "අම්පාර",
+   "lufs": -16.1,
+   "mouth": "00332110133211100000",
+   "ms": 649,
+   "sha": "971fe4ad2750b822"
+  },
+  "f2/letters-8.athulwima": {
+   "cer": 0.0,
+   "heard": "ඇතුල් වීම",
+   "lufs": -16.2,
+   "mouth": "003310123331123212332100000",
+   "ms": 878,
+   "sha": "89943290b9b10aa1"
+  },
+  "f2/letters-8.nuwaraeliya": {
+   "cer": 0.0,
+   "heard": "නුවරඑළිය",
+   "lufs": -16.2,
+   "mouth": "0012333211333222233221100000",
+   "ms": 928,
+   "sha": "48db687b7bef4ebd"
+  },
+  "f2/letters-9.apanashalawa": {
+   "cer": 0.125,
+   "heard": "අපනශාලාව",
+   "lufs": -16.4,
+   "mouth": "013310122100123211111100000000",
+   "ms": 968,
+   "sha": "0c7096f17449f147"
+  },
+  "f2/letters-9.dumriya-sthanaya": {
+   "cer": 0.0,
+   "heard": "දුම්රිය ස්ථානය",
+   "lufs": -16.3,
+   "mouth": "001123211233221023332112232100000",
+   "ms": 1078,
+   "sha": "76863cd6ef6d1443"
+  },
+  "f2/letters-9.thrikunamalaya": {
+   "cer": 0.0,
+   "heard": "ත්‍රිකුණාමලය.",
+   "lufs": -16.1,
+   "mouth": "0023320023222222123322111000000",
+   "ms": 1008,
+   "sha": "3f8ef0e22dc176cd"
+  },
+  "f2/letters-9.widyalaya": {
+   "cer": 0.0,
+   "heard": "විද්‍යාලය.",
+   "lufs": -16.2,
+   "mouth": "0001233113332112221100000",
+   "ms": 818,
+   "sha": "21874eb2f78d014b"
+  },
   "f2/money.adu-karanna": {
    "cer": 0.095,
    "heard": "එකක් අඩු කරන්න පුළුවන්ද",
