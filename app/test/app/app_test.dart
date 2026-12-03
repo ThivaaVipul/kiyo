@@ -39,6 +39,7 @@ class _App {
   final progress = FakeProgressStore();
   final clips = FakeClipPlayer();
   final reminder = FakeReminder();
+  final speech = FakeSpeechCheck(offer: false);
   final content = AssetContentRepository(bundle: FreshAssets());
   final reporter = const MistakeReporter(to: 'reports@example.com');
   late final feedback = FeedbackPlayer(settings: store, newSound: FakeSound.new);
@@ -53,6 +54,7 @@ class _App {
     clips: clips,
     feedback: feedback,
     reminder: reminder,
+    speech: speech,
     reporter: reporter,
     installed: 1000,
     updatesOn: updatesOn,

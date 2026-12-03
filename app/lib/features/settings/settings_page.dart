@@ -6,6 +6,7 @@ import 'package:kiyo/core/update/updates.dart';
 import 'package:kiyo/features/settings/cubit/daily_settings_cubit.dart';
 import 'package:kiyo/features/settings/cubit/feedback_settings_cubit.dart';
 import 'package:kiyo/features/settings/cubit/settings_cubit.dart';
+import 'package:kiyo/features/settings/cubit/speaking_cubit.dart';
 import 'package:kiyo/features/settings/widgets/reminder_time.dart';
 import 'package:kiyo/features/update/cubit/update_cubit.dart';
 import 'package:kiyo/features/update/widgets/update_banner.dart';
@@ -19,6 +20,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
       BlocProvider(create: (context) => FeedbackSettingsCubit(context.read<SettingsCubit>().store)),
+      BlocProvider(create: (context) => SpeakingCubit(context.read<SettingsCubit>().store)),
       BlocProvider(
         create: (context) =>
             DailySettingsCubit(store: context.read<SettingsCubit>().store, reminder: context.read<Reminder>()),
@@ -65,6 +67,7 @@ class _SettingsView extends StatelessWidget {
     final language = context.watch<SettingsCubit>().state.languageCode;
     final daily = context.watch<DailySettingsCubit>();
     final feedback = context.watch<FeedbackSettingsCubit>();
+    final speaking = context.watch<SpeakingCubit>();
     final updates = context.watch<UpdateCubit>();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -127,6 +130,12 @@ class _SettingsView extends StatelessWidget {
               title: WholeWordText(l10n.settingsVibration, style: text.bodyLarge!, textAlign: TextAlign.start),
               value: feedback.state.vibration,
               onChanged: feedback.setVibration,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: WholeWordText(l10n.settingsSpeaking, style: text.bodyLarge!, textAlign: TextAlign.start),
+              value: speaking.state,
+              onChanged: speaking.set,
             ),
             const SizedBox(height: 32),
             const UpdateBanner(),

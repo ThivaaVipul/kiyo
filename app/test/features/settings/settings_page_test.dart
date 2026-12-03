@@ -70,13 +70,26 @@ void main() {
       expect(isOn(tester, l10n.settingsVibration), isFalse);
       expect((store.sound, store.vibration), (false, false));
     });
+
+    testWidgets('flips Speaking practice in $language', (tester) async {
+      final store = FakeSettingsStore(language: language);
+      await tester.pumpWidget(page(store));
+      await tester.pumpAndSettle();
+      expect(isOn(tester, l10n.settingsSpeaking), isTrue);
+      await tapText(tester, l10n.settingsSpeaking);
+      expect(isOn(tester, l10n.settingsSpeaking), isFalse);
+      expect(store.speaking, isFalse);
+      await tapText(tester, l10n.settingsSpeaking);
+      expect(store.speaking, isTrue);
+    });
   }
 
   testWidgets('opens with the saved switches', (tester) async {
-    await tester.pumpWidget(page(FakeSettingsStore(vibration: false)));
+    await tester.pumpWidget(page(FakeSettingsStore(vibration: false, speaking: false)));
     await tester.pumpAndSettle();
     expect(isOn(tester, tamil.settingsSound), isTrue);
     expect(isOn(tester, tamil.settingsVibration), isFalse);
+    expect(isOn(tester, tamil.settingsSpeaking), isFalse);
     expect(isOn(tester, tamil.settingsReminder), isFalse);
   });
 

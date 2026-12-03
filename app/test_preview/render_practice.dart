@@ -8,12 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:kiyo/core/speech/speech_check.dart';
 import 'package:kiyo/features/lesson/exercises.dart';
 import 'package:kiyo/features/lesson/widgets/cast.dart';
 
 import '../test/features/lesson/practice/practice_harness.dart';
 import '../test/features/lesson/session_helpers.dart';
 import '../test/support/art_harness.dart';
+import '../test/support/core_fakes.dart';
 import '../test/ui/ui_harness.dart';
 
 const _out = 'test_preview/out/lesson';
@@ -38,9 +40,9 @@ Future<void> _run(WidgetTester tester, int ms) async {
 }
 
 /// Opens [lesson]'s practice with its cast drawn.
-Future<Practice> _open(WidgetTester tester, {String lesson = 'hello', int seed = 1}) async {
+Future<Practice> _open(WidgetTester tester, {String lesson = 'hello', int seed = 1, FakeSpeechCheck? speech}) async {
   usePhone(tester, _phone);
-  final practice = Practice(lesson: lesson, seed: seed);
+  final practice = Practice(lesson: lesson, seed: seed, speech: speech);
   await practice.open(tester);
   await tester.runAsync(() async {
     for (final id in practice.state.lesson!.cast.keys) {
@@ -66,7 +68,7 @@ int _wrong(Exercise question) => switch (question) {
   PickReply(:final answer) ||
   PickLetter(:final answer) ||
   ReadSign(:final answer) => answer == 0 ? 1 : 0,
-  BuildSentence() => throw ArgumentError('a build has no options'),
+  BuildSentence() || SayPhrase() => throw ArgumentError('${question.runtimeType} has no options'),
 };
 
 void main() {
@@ -168,5 +170,48 @@ void main() {
     await _check(tester);
     await _run(tester, 700);
     await _shoot(tester, 'practice_reply_wrong');
+  });
+
+  for (final language in ['ta', 'en']) {
+    testWidgets('say the phrase in $language: first time, listening, a miss, then right', (tester) async {
+      final speech = FakeSpeechCheck(allow: false, hold: true);
+      final practice = await _open(tester, speech: speech);
+      final say = await practice.reach<SayPhrase>();
+      speech.hearings.addAll([
+        const Heard(['x']),
+        Heard([say.phrase.si]),
+      ]);
+      await tester.pumpWidget(practiceScreen(practice.cubit, language: language, motion: true));
+      await _run(tester, 800);
+      await _shoot(tester, 'practice_say_before_$language');
+      await _tap(tester, find.byKey(const ValueKey('mic')));
+      await _run(tester, 500);
+      await _shoot(tester, 'practice_say_listening_$language');
+      speech.finish();
+      await _run(tester, 400);
+      await _shoot(tester, 'practice_say_again_$language');
+      await _tap(tester, find.byKey(const ValueKey('mic')));
+      speech.finish();
+      await _run(tester, 1200);
+      await _shoot(tester, 'practice_say_right_$language');
+    });
+  }
+
+  testWidgets('say the phrase in Tamil at text scale 2, after the last miss', (tester) async {
+    final speech = FakeSpeechCheck(
+      hearings: [
+        for (var i = 0; i < 3; i++) const Heard(['x']),
+      ],
+    );
+    final practice = await _open(tester, speech: speech);
+    await practice.reach<SayPhrase>();
+    await tester.pumpWidget(practiceScreen(practice.cubit, textScale: 2));
+    await tester.pump();
+    await _shoot(tester, 'practice_say_x2');
+    for (var i = 0; i < 3; i++) {
+      await practice.cubit.speak();
+    }
+    await tester.pump();
+    await _shoot(tester, 'practice_say_missed_x2');
   });
 }

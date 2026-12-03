@@ -553,6 +553,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Route {route}'**
   String signRoute(String route);
+
+  /// No description provided for @practiceSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Say this'**
+  String get practiceSay;
+
+  /// No description provided for @practiceSayTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to speak'**
+  String get practiceSayTap;
+
+  /// No description provided for @practiceSayStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get practiceSayStop;
+
+  /// No description provided for @practiceSayListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening...'**
+  String get practiceSayListening;
+
+  /// No description provided for @practiceSayAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. Try again.'**
+  String get practiceSayAgain;
+
+  /// No description provided for @practiceSayNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t catch that. Try again.'**
+  String get practiceSayNothing;
+
+  /// No description provided for @practiceSayGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice goes to Google to be checked.'**
+  String get practiceSayGoogle;
+
+  /// No description provided for @practiceSaySkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t speak now'**
+  String get practiceSaySkip;
+
+  /// No description provided for @practiceSayMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep practising'**
+  String get practiceSayMissed;
+
+  /// No description provided for @practiceSayOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection, so no speaking this time'**
+  String get practiceSayOffline;
+
+  /// No description provided for @practiceSayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking practice is off. Settings can turn it back on.'**
+  String get practiceSayOff;
+
+  /// No description provided for @settingsSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking practice'**
+  String get settingsSpeaking;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

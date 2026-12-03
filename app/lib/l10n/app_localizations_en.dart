@@ -299,4 +299,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String signRoute(String route) {
     return 'Route $route';
   }
+
+  @override
+  String get practiceSay => 'Say this';
+
+  @override
+  String get practiceSayTap => 'Tap to speak';
+
+  @override
+  String get practiceSayStop => 'Stop';
+
+  @override
+  String get practiceSayListening => 'Listening...';
+
+  @override
+  String get practiceSayAgain => 'Not quite. Try again.';
+
+  @override
+  String get practiceSayNothing => 'Didn\'t catch that. Try again.';
+
+  @override
+  String get practiceSayGoogle => 'Your voice goes to Google to be checked.';
+
+  @override
+  String get practiceSaySkip => 'Can\'t speak now';
+
+  @override
+  String get practiceSayMissed => 'Keep practising';
+
+  @override
+  String get practiceSayOffline => 'No connection, so no speaking this time';
+
+  @override
+  String get practiceSayOff => 'Speaking practice is off. Settings can turn it back on.';
+
+  @override
+  String get settingsSpeaking => 'Speaking practice';
 }

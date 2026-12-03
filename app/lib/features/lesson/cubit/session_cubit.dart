@@ -2,15 +2,39 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:kiyo/core/audio/clip_player.dart';
 import 'package:kiyo/core/content/content.dart';
 import 'package:kiyo/core/feedback/feedback.dart';
 import 'package:kiyo/core/progress/progress_store.dart';
+import 'package:kiyo/core/speech/said_right.dart';
+import 'package:kiyo/core/speech/speech_check.dart';
 import 'package:kiyo/features/lesson/exercises.dart';
 
 enum SessionStage { loading, dialogue, cards, practice, done, empty, failed }
+
+/// What the last try at a Say question came to, when it wasn't right.
+enum SayHint {
+  /// Heard, but not the phrase.
+  again,
+
+  /// Nothing heard.
+  nothing,
+}
+
+/// Why a session stopped asking Say questions.
+enum SpeakEnd {
+  /// The learner can't speak now.
+  skipped,
+
+  /// The recognizer couldn't be reached.
+  offline,
+
+  /// Speaking practice was turned off: the microphone was refused, or the phone can't recognize Sinhala.
+  off,
+}
 
 /// A dialogue line with its phrase and who says it.
 class DialogueLine extends Equatable {
@@ -61,6 +85,11 @@ class SessionState extends Equatable {
     this.learned = 0,
     this.streak = 0,
     this.streakBefore = 0,
+    this.listening = false,
+    this.tries = 0,
+    this.hint,
+    this.speakEnd,
+    this.micAllowed = true,
   });
 
   /// A review of due phrases rather than a lesson.
@@ -106,6 +135,20 @@ class SessionState extends Equatable {
   /// The streak before this session, so the flame counts up from it.
   final int streakBefore;
 
+  /// Speak and check: the microphone is listening.
+  final bool listening;
+
+  /// Tries at the current Say question that were heard but not right.
+  final int tries;
+  final SayHint? hint;
+
+  /// Set once the session stops asking Say questions; those left are passed over.
+  final SpeakEnd? speakEnd;
+
+  /// Whether the microphone was allowed by the time practice could ask for it; until then a Say question says
+  /// where the voice goes.
+  final bool micAllowed;
+
   double get progress => steps == 0 ? 0 : stepsDone / steps;
 
   DialogueLine get currentLine => lines[line];
@@ -134,8 +177,17 @@ class SessionState extends Equatable {
   bool get answered => switch (exercises.elementAtOrNull(exercise)) {
     final BuildSentence build => placed.length == build.tiles.length,
     PickMeaning() || PickReply() || PickLetter() || ReadSign() => choice != null,
-    null => false,
+    // Said, not checked: the recognizer's answer ends it.
+    SayPhrase() || null => false,
   };
+
+  /// The question after the current one, passing over Say questions once the session has stopped asking them.
+  int? get following {
+    for (var i = exercise + 1; i < exercises.length; i++) {
+      if (speakEnd == null || exercises[i] is! SayPhrase) return i;
+    }
+    return null;
+  }
 
   static const _keep = Object();
 
@@ -158,6 +210,11 @@ class SessionState extends Equatable {
     int? learned,
     int? streak,
     int? streakBefore,
+    bool? listening,
+    int? tries,
+    Object? hint = _keep,
+    SpeakEnd? speakEnd,
+    bool? micAllowed,
   }) => SessionState(
     review: review,
     stage: stage ?? this.stage,
@@ -178,6 +235,11 @@ class SessionState extends Equatable {
     learned: learned ?? this.learned,
     streak: streak ?? this.streak,
     streakBefore: streakBefore ?? this.streakBefore,
+    listening: listening ?? this.listening,
+    tries: tries ?? this.tries,
+    hint: identical(hint, _keep) ? this.hint : hint as SayHint?,
+    speakEnd: speakEnd ?? this.speakEnd,
+    micAllowed: micAllowed ?? this.micAllowed,
   );
 
   @override
@@ -201,6 +263,11 @@ class SessionState extends Equatable {
     learned,
     streak,
     streakBefore,
+    listening,
+    tries,
+    hint,
+    speakEnd,
+    micAllowed,
   ];
 }
 
@@ -218,6 +285,7 @@ class SessionCubit extends Cubit<SessionState> {
     required this._progress,
     required this._player,
     this._feedback,
+    this._speech,
     DateTime Function()? now,
     int? seed,
   }) : _setId = null,
@@ -234,6 +302,7 @@ class SessionCubit extends Cubit<SessionState> {
     DateTime Function()? now,
     int? seed,
   }) : _lessonId = null,
+       _speech = null,
        _now = now ?? DateTime.now,
        _random = Random(seed ?? Random().nextInt(1 << 32)),
        super(const SessionState(review: false));
@@ -247,6 +316,7 @@ class SessionCubit extends Cubit<SessionState> {
     int? seed,
   }) : _lessonId = null,
        _setId = null,
+       _speech = null,
        _now = now ?? DateTime.now,
        _random = Random(seed ?? Random().nextInt(1 << 32)),
        super(const SessionState(review: true));
@@ -260,17 +330,28 @@ class SessionCubit extends Cubit<SessionState> {
   /// How long after a sentence built or a sign read right it is said back: the right cue has finished by then.
   static const sayBackAfter = Duration(milliseconds: 450);
 
+  /// Tries at a Say question before it ends unrated.
+  static const sayTries = 3;
+
   final String? _lessonId;
   final String? _setId;
   final ContentRepository _content;
   final ProgressStore _progress;
   final ClipPlayer _player;
   final FeedbackPlayer? _feedback;
+
+  /// Speak and check, in a lesson whose page passes it.
+  final SpeechCheck? _speech;
   final DateTime Function() _now;
   final Random _random;
   int _take = 0;
   bool _finishing = false;
   Timer? _sayBack;
+  bool _closing = false;
+  final _level = ValueNotifier<double>(0);
+
+  /// The voice's loudness, 0 to 1, while the microphone listens.
+  ValueListenable<double> get level => _level;
 
   /// Each question's last rating, by where it was first asked: a retry's answer replaces the miss.
   final _finals = <int, Rating>{};
@@ -295,6 +376,8 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> _startLesson(String id) async {
+    // Asked first, so the network check runs while the lesson loads.
+    final speaking = _speaking();
     final lesson = await _content.lesson(id);
     final course = await _content.course();
     final earlier = [
@@ -313,12 +396,14 @@ class SessionCubit extends Cubit<SessionState> {
     ];
     final (finished, others) = await _setsByDone(course);
     final signs = finished.isEmpty ? const <Sign>[] : await _signs();
+    final speak = await speaking;
     final exercises = lessonPractice(
       lesson,
       earlier: earlier,
       finished: finished,
       others: others,
       signs: signs,
+      speak: speak.offered,
       random: _random,
     );
     if (isClosed) return;
@@ -329,6 +414,7 @@ class SessionCubit extends Cubit<SessionState> {
       exercises: exercises,
       steps: lines.length + lesson.phrases.length + exercises.length,
       learned: lesson.phrases.length,
+      micAllowed: speak.allowed,
     );
     if (lines.isEmpty) return _toCards(ready);
     _show(ready.copyWith(stage: SessionStage.dialogue, line: 0));
@@ -406,6 +492,19 @@ class SessionCubit extends Cubit<SessionState> {
     );
   }
 
+  /// Whether this lesson asks Say questions, and whether the microphone is allowed already.
+  Future<({bool offered, bool allowed})> _speaking() async {
+    const none = (offered: false, allowed: true);
+    final speech = _speech;
+    if (speech == null) return none;
+    try {
+      if (!await speech.offered()) return none;
+      return (offered: true, allowed: await speech.allowed());
+    } on Exception {
+      return none;
+    }
+  }
+
   /// The letter sets the learner has finished, whose words come back in lessons, and the others, which
   /// fill up those words' options; both in path order, and none before a set is finished.
   Future<(List<LetterSet>, List<LetterSet>)> _setsByDone(Course course) async {
@@ -439,6 +538,8 @@ class SessionCubit extends Cubit<SessionState> {
 
   /// Plays what is on screen again: the line, the card or the question; [slowly] at [slow].
   void play({bool slowly = false}) {
+    // The microphone would hear it.
+    if (state.listening) return;
     if (state.stage case SessionStage.dialogue || SessionStage.cards || SessionStage.practice) {
       _show(state, slowly: slowly);
     }
@@ -461,9 +562,7 @@ class SessionCubit extends Cubit<SessionState> {
         return _toPractice(passed);
       case SessionStage.practice when s.right != null:
         _sayBack?.cancel();
-        if (s.exercise + 1 < s.exercises.length) {
-          return _show(s.copyWith(exercise: s.exercise + 1, choice: null, placed: const [], right: null));
-        }
+        if (s.following case final next?) return _show(_asking(s, next));
         return _finish();
       default:
         return;
@@ -518,7 +617,9 @@ class SessionCubit extends Cubit<SessionState> {
       final PickReply reply => s.choice == reply.answer,
       final PickLetter pick => s.choice == pick.answer,
       final ReadSign read => s.choice == read.answer,
+      SayPhrase() => null,
     };
+    if (right == null) return;
     final rating = !right
         ? Rating.again
         : question.retry
@@ -538,6 +639,89 @@ class SessionCubit extends Cubit<SessionState> {
     if (right && (question is BuildSentence || question is ReadSign)) _sayBackLater(s.exercise);
     await _progress.review(question.phrase.id, rating, _now());
   }
+
+  /// Speak and check: listens for a try at the current Say question, or, while listening, stops and judges what
+  /// was heard so far. A right try rates the phrase good; misses don't rate it, and the third ends the question.
+  /// A lost connection passes the session's Say questions; a refused microphone also turns speaking off.
+  Future<void> speak() async {
+    final s = state;
+    final speech = _speech;
+    if (speech == null || s.stage != SessionStage.practice || s.right != null) return;
+    final question = s.current;
+    if (question is! SayPhrase) return;
+    if (s.listening) return speech.stop();
+    _sayBack?.cancel();
+    unawaited(_player.stop().onError<Object>((_, _) {}));
+    emit(s.copyWith(listening: true, hint: null, talk: null));
+    final hearing = await speech.listen(
+      onLevel: (value) {
+        if (!isClosed) _level.value = value;
+      },
+    );
+    if (isClosed) return;
+    _level.value = 0;
+    final now = state;
+    // Can't speak now ended this try already.
+    if (now.stage != SessionStage.practice || now.exercise != s.exercise || !now.listening) return;
+    switch (hearing) {
+      case Heard(:final guesses):
+        await _said(now, right: saidRight(question.phrase.si, guesses));
+      case HeardNothing():
+        emit(now.copyWith(listening: false, hint: SayHint.nothing, micAllowed: true));
+      case SpeechOffline():
+        await _stopSpeaking(now, SpeakEnd.offline);
+      case SpeechDenied() || SpeechUnavailable():
+        await speech.turnOff();
+        await _stopSpeaking(now, SpeakEnd.off);
+    }
+  }
+
+  /// Can't speak now: passes this Say question and the session's later ones, unrated.
+  Future<void> skipSpeaking() async {
+    final s = state;
+    if (s.stage != SessionStage.practice || s.right != null || s.current is! SayPhrase) return;
+    if (s.listening) unawaited(_speech?.cancel());
+    await _stopSpeaking(s, SpeakEnd.skipped);
+  }
+
+  /// A try was heard: a right one, or the last miss, ends the question; a miss before that asks again.
+  Future<void> _said(SessionState s, {required bool right}) async {
+    final tries = right ? s.tries : s.tries + 1;
+    if (!right && tries < sayTries) {
+      return emit(s.copyWith(listening: false, tries: tries, hint: SayHint.again, micAllowed: true));
+    }
+    emit(
+      s.copyWith(
+        listening: false,
+        tries: tries,
+        hint: null,
+        micAllowed: true,
+        right: right,
+        stepsDone: s.stepsDone + 1,
+      ),
+    );
+    _cue(right ? Cue.right : Cue.wrong);
+    if (right) await _progress.review(s.current.phrase.id, Rating.good, _now());
+  }
+
+  /// Stops asking Say questions in this session: the current one passes, and the later ones drop out of the count.
+  Future<void> _stopSpeaking(SessionState s, SpeakEnd end) async {
+    final later = s.exercises.skip(s.exercise + 1).whereType<SayPhrase>().length;
+    final passed = s.copyWith(
+      listening: false,
+      hint: null,
+      speakEnd: end,
+      steps: s.steps - later,
+      stepsDone: s.stepsDone + 1,
+    );
+    if (passed.following case final next?) return _show(_asking(passed, next));
+    emit(passed);
+    return _finish();
+  }
+
+  /// [s] moved on to question [next], unanswered.
+  SessionState _asking(SessionState s, int next) =>
+      s.copyWith(exercise: next, choice: null, placed: const [], right: null, tries: 0, hint: null);
 
   /// The rating each [taught] phrase's first card gets: the worst final answer among its questions, so a
   /// phrase still missed at the end comes back soonest, one right only after a miss sooner than the rest.
@@ -627,9 +811,14 @@ class SessionCubit extends Cubit<SessionState> {
 
   @override
   Future<void> close() async {
+    // A cubit may be closed twice (its page and a test both do); the level is disposed once.
+    final first = !_closing;
+    _closing = true;
     _sayBack?.cancel();
+    if (first && state.listening) unawaited(_speech?.cancel());
     unawaited(_player.stop().onError<Object>((_, _) {}));
-    return super.close();
+    await super.close();
+    if (first) _level.dispose();
   }
 }
 

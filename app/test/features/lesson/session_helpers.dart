@@ -28,6 +28,7 @@ List<int> rightTiles(BuildSentence build) {
     choice: null,
     tiles: right ? rightTiles(build) : [for (var t = 0; t < build.tiles.length; t++) t],
   ),
+  SayPhrase() => throw ArgumentError('a Say question is answered by speaking'),
 };
 
 /// Answers the current question, right or wrong, and checks it.

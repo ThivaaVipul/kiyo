@@ -10,13 +10,15 @@ import 'package:kiyo/features/lesson/practice/pick_letter_view.dart';
 import 'package:kiyo/features/lesson/practice/pick_meaning_view.dart';
 import 'package:kiyo/features/lesson/practice/pick_reply_view.dart';
 import 'package:kiyo/features/lesson/practice/read_sign_view.dart';
+import 'package:kiyo/features/lesson/practice/say_phrase_view.dart';
 import 'package:kiyo/features/lesson/widgets/lesson_kit.dart';
 import 'package:kiyo/l10n/app_localizations.dart';
 import 'package:kiyo/ui/feedback_panel.dart';
+import 'package:kiyo/ui/kiyo_button.dart';
 
 /// The practice stage, for the [SessionCubit] above it: the session's bar, the current question, and
-/// Check, which gives way to the verdict once the answer is checked. The cubit plays the clips and the
-/// right and wrong sounds.
+/// Check (for a Say question, Can't speak now), which gives way to the verdict once the answer is checked. The
+/// cubit plays the clips and the right and wrong sounds.
 class PracticeView extends StatelessWidget {
   const PracticeView({super.key});
 
@@ -61,11 +63,19 @@ class _Question extends StatelessWidget {
                   final PickReply reply => PickReplyView(question: reply, state: state),
                   final PickLetter pick => PickLetterView(question: pick, state: state),
                   final ReadSign read => ReadSignView(question: read, state: state),
+                  final SayPhrase say => SayPhraseView(question: say, state: state),
                 },
               ),
             ),
           ),
-          if (right == null)
+          if (right == null && question is SayPhrase)
+            FootButton(
+              key: const ValueKey('skip-speaking'),
+              label: l.practiceSaySkip,
+              tone: KiyoButtonTone.plain,
+              onPressed: cubit.skipSpeaking,
+            )
+          else if (right == null)
             FootButton(
               key: const ValueKey('check'),
               label: l.practiceCheck,
@@ -81,7 +91,11 @@ class _Question extends StatelessWidget {
                 child: FeedbackPanel(
                   key: ValueKey('verdict-${state.exercise}'),
                   right: right,
-                  title: right ? l.practiceRight : l.practiceAnswer,
+                  title: right
+                      ? l.practiceRight
+                      : question is SayPhrase
+                      ? l.practiceSayMissed
+                      : l.practiceAnswer,
                   line: right
                       // A letter's meaning is its Tamil letter, which can carry the "ae" mark.
                       ? '${phrase.si}  =  ${plainLetters(phrase.meaning.of(language))}'
