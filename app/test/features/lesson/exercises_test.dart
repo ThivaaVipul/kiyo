@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiyo/core/content/content.dart';
 import 'package:kiyo/features/lesson/exercises.dart';
 
+import '../../support/letters_fixture.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final content = AssetContentRepository();
@@ -331,6 +333,386 @@ void main() {
     test('skips a phrase whose lesson it was not given', () {
       final practice = reviewPractice(course.last.phrases, lessons: course.take(1).toList(), random: Random(1));
       expect(practice, isEmpty);
+    });
+  });
+
+  group('letters and signs', () {
+    late LetterSet first;
+    late LetterSet second;
+    late List<Sign> signs;
+    late CastMember narrator;
+
+    setUpAll(() async {
+      final letters = await lettersContent();
+      first = await letters.letterSet(LettersFixture.first);
+      second = await letters.letterSet(LettersFixture.second);
+      signs = await letters.signs();
+      narrator = course.first.cast[course.first.narrator]!;
+    });
+
+    /// [set] and the sets before it on the fixture's path.
+    List<LetterSet> upTo(LetterSet set) => set == second ? [first, second] : [first];
+
+    List<Exercise> setPractice(LetterSet set, {int seed = 1}) => letterPractice(
+      set,
+      earlier: upTo(set).where((other) => other != set).toList(),
+      later: set == first ? [second] : const [],
+      signs: signs,
+      narrator: narrator,
+      random: Random(seed),
+    );
+
+    Set<LocalText> letterMeanings(Iterable<LetterSet> sets) => {
+      for (final set in sets)
+        for (final letter in set.letters) LocalText(ta: letter.ta, en: letter.en),
+    };
+
+    Set<LocalText> wordMeanings(Iterable<LetterSet> sets) => {
+      for (final set in sets)
+        for (final word in set.words) word.meaning,
+    };
+
+    void distinct(List<LocalText> options, {required String reason}) {
+      expect(options.map((option) => option.ta).toSet(), hasLength(options.length), reason: reason);
+      expect(options.map((option) => option.en.toLowerCase()).toSet(), hasLength(options.length), reason: reason);
+    }
+
+    test('a set asks a PickLetter for every letter, then a ReadSign for every word', () {
+      for (final set in [first, second]) {
+        for (final seed in [1, 2, 3]) {
+          final practice = setPractice(set, seed: seed);
+          final letters = set.letters.length;
+          expect(practice, hasLength(letters + set.words.length));
+          expect(practice.take(letters), everyElement(isA<PickLetter>()));
+          expect(practice.skip(letters), everyElement(isA<ReadSign>()));
+          expect(practice.take(letters).map((pick) => pick.phrase.id).toSet(), {
+            for (var n = 1; n <= letters; n++) '${set.id}.letter-$n',
+          });
+          expect(practice.skip(letters).map((read) => read.phrase).toSet(), set.words.toSet());
+          expect(practice.every((question) => !question.retry), isTrue);
+        }
+      }
+    });
+
+    test('a letter is asked as a phrase of its own, with no clip', () {
+      final picks = setPractice(first).whereType<PickLetter>();
+      for (final (i, letter) in first.letters.indexed) {
+        final pick = picks.singleWhere((pick) => pick.phrase.id == '${first.id}.letter-${i + 1}');
+        expect(pick.phrase.si, letter.si);
+        expect(pick.phrase.meaning, LocalText(ta: letter.ta, en: letter.en));
+        expect((pick.phrase.lettersTa, pick.phrase.lettersEn), (letter.ta, letter.en));
+        expect(pick.phrase.clips, isEmpty);
+        expect((pick.speaker, pick.clip), (narrator.id, null));
+      }
+    });
+
+    test('a PickLetter offers its sound and three others from this and earlier sets, no two alike', () {
+      for (final set in [first, second]) {
+        final allowed = letterMeanings(upTo(set));
+        for (final seed in [1, 2, 3, 4]) {
+          for (final pick in setPractice(set, seed: seed).whereType<PickLetter>()) {
+            expect(pick.options, hasLength(optionCount), reason: pick.phrase.id);
+            expect(pick.options[pick.answer], pick.phrase.meaning);
+            distinct(pick.options, reason: pick.phrase.id);
+            expect(allowed.containsAll(pick.options), isTrue, reason: pick.phrase.id);
+          }
+        }
+      }
+      final earlier = letterMeanings([first]);
+      expect(
+        setPractice(second).whereType<PickLetter>().where((pick) => pick.options.any(earlier.contains)),
+        isNotEmpty,
+      );
+    });
+
+    test('a ReadSign shows its word on one of its boards, or none, said back by the narrator', () {
+      final boards = <String, Set<String?>>{};
+      for (final set in [first, second]) {
+        for (var seed = 1; seed <= 20; seed++) {
+          for (final read in setPractice(set, seed: seed).whereType<ReadSign>()) {
+            (boards[read.phrase.id] ??= {}).add(read.sign?.id);
+            expect(read.clip, isNotNull);
+            expect((read.speaker, read.clip), (narrator.id, read.phrase.clips[narrator.voice]));
+          }
+        }
+      }
+      expect(boards, {
+        '${first.id}.matara': {'bus-matara', 'street-matara'},
+        '${first.id}.tara': {'shop-tara'},
+        '${second.id}.galla': {null},
+        '${second.id}.gila': {'office-gila'},
+        '${second.id}.lama': {null},
+        '${second.id}.rata': {null},
+      });
+    });
+
+    test("a ReadSign offers its word's meaning and three known words', no two alike", () {
+      final allowed = wordMeanings(upTo(second));
+      for (final seed in [1, 2, 3, 4]) {
+        for (final read in setPractice(second, seed: seed).whereType<ReadSign>()) {
+          expect(read.options, hasLength(optionCount), reason: read.phrase.id);
+          expect(read.options[read.answer], read.phrase.meaning);
+          distinct(read.options, reason: read.phrase.id);
+          expect(allowed.containsAll(read.options), isTrue, reason: read.phrase.id);
+        }
+      }
+    });
+
+    test("the first set's ReadSigns offer four meanings from its two words, later sets' filling up", () {
+      expect(first.words, hasLength(2));
+      final everyWord = wordMeanings([first, second]);
+      for (var seed = 1; seed <= 8; seed++) {
+        for (final read in setPractice(first, seed: seed).whereType<ReadSign>()) {
+          expect(read.options, hasLength(optionCount), reason: read.phrase.id);
+          expect(read.options[read.answer], read.phrase.meaning);
+          distinct(read.options, reason: read.phrase.id);
+          expect(everyWord.containsAll(read.options), isTrue, reason: read.phrase.id);
+          final known = first.words.singleWhere((word) => word != read.phrase);
+          expect(read.options, contains(known.meaning), reason: 'known words come first');
+        }
+      }
+      expect(setPractice(first, seed: 3), setPractice(first, seed: 3), reason: 'seeded');
+      // With no later set there is nothing to fill up with.
+      final alone = letterPractice(first, signs: signs, narrator: narrator, random: Random(1));
+      expect(alone.whereType<ReadSign>().map((read) => read.options.length), everyElement(2));
+    });
+
+    test('a set of fewer than four letters known fills its PickLetters up from later sets', () {
+      const tiny = LetterSet(
+        id: 'tiny',
+        title: LocalText(ta: 'tiny', en: 'tiny'),
+        letters: [
+          LetterItem(si: 'x', ta: 'ta-x', en: 'x'),
+          LetterItem(si: 'y', ta: 'ta-y', en: 'y'),
+        ],
+        words: [],
+      );
+      final allowed = {
+        ...letterMeanings([tiny]),
+        ...letterMeanings([first, second]),
+      };
+      for (final seed in [1, 2, 3, 4]) {
+        final picks = letterPractice(
+          tiny,
+          later: [first, second],
+          signs: signs,
+          narrator: narrator,
+          random: Random(seed),
+        ).whereType<PickLetter>();
+        for (final pick in picks) {
+          expect(pick.options, hasLength(optionCount), reason: pick.phrase.id);
+          expect(pick.options[pick.answer], pick.phrase.meaning);
+          distinct(pick.options, reason: pick.phrase.id);
+          expect(allowed.containsAll(pick.options), isTrue, reason: pick.phrase.id);
+          final known = picks.singleWhere((other) => other != pick).phrase.meaning;
+          expect(pick.options, contains(known), reason: 'known letters come first');
+        }
+      }
+      final alone = letterPractice(tiny, signs: signs, narrator: narrator, random: Random(1));
+      expect(alone.whereType<PickLetter>().map((pick) => pick.options.length), everyElement(2));
+    });
+
+    test('never offers two options that read alike in Tamil or in English', () {
+      Phrase word(String slug, String ta, String en) => Phrase(
+        id: 'alike.$slug',
+        si: slug,
+        meaning: LocalText(ta: ta, en: en),
+        lettersTa: slug,
+        lettersEn: slug,
+        clips: const {},
+      );
+      final alike = LetterSet(
+        id: 'alike',
+        title: const LocalText(ta: 'alike', en: 'alike'),
+        letters: const [
+          // The same English letters, as dental and retroflex na, la and da have; the case aside.
+          LetterItem(si: 'n1', ta: 'ta-n-dental', en: 'na'),
+          LetterItem(si: 'n2', ta: 'ta-n-retroflex', en: 'na'),
+          LetterItem(si: 'l1', ta: 'ta-l-dental', en: 'la'),
+          LetterItem(si: 'l2', ta: 'ta-l-retroflex', en: 'La'),
+          // Both lines the same, as tha and its aspirate have.
+          LetterItem(si: 't1', ta: 'ta-th', en: 'tha'),
+          LetterItem(si: 't2', ta: 'ta-th', en: 'tha'),
+          // The same Tamil letter only.
+          LetterItem(si: 's1', ta: 'ta-s', en: 'sa'),
+          LetterItem(si: 's2', ta: 'ta-s', en: 'sha'),
+          LetterItem(si: 'm', ta: 'ta-m', en: 'ma'),
+        ],
+        words: [
+          word('exit', 'ta-exit', 'Exit'),
+          word('way-out', 'ta-way-out', 'exit'),
+          word('market', 'ta-market', 'Market'),
+          word('fair', 'ta-market', 'Fair'),
+          word('bank', 'ta-bank', 'Bank'),
+          word('school', 'ta-school', 'School'),
+        ],
+      );
+      for (var seed = 1; seed <= 30; seed++) {
+        for (final question in letterPractice(alike, signs: signs, narrator: narrator, random: Random(seed))) {
+          final options = switch (question) {
+            PickLetter(:final options) || ReadSign(:final options) => options,
+            _ => fail('only letters and signs'),
+          };
+          expect(options, hasLength(optionCount), reason: question.phrase.id);
+          expect(options, contains(question.phrase.meaning));
+          distinct(options, reason: '${question.phrase.id}, seed $seed');
+        }
+      }
+    });
+
+    test("the course's own sets offer four options each, never two that read alike", () async {
+      final path = (await content.course()).path;
+      final sets = [
+        for (final item in path)
+          if (item.kind == PathKind.letters) await content.letterSet(item.id),
+      ];
+      final boards = await content.signs();
+      for (final (i, set) in sets.indexed) {
+        for (var seed = 1; seed <= 10; seed++) {
+          final practice = letterPractice(
+            set,
+            earlier: sets.sublist(0, i),
+            later: sets.sublist(i + 1),
+            signs: boards,
+            narrator: narrator,
+            random: Random(seed),
+          );
+          for (final question in practice) {
+            final options = switch (question) {
+              PickLetter(:final options) || ReadSign(:final options) => options,
+              _ => fail('only letters and signs'),
+            };
+            expect(options, hasLength(optionCount), reason: question.phrase.id);
+            distinct(options, reason: '${question.phrase.id}, seed $seed');
+          }
+        }
+      }
+    });
+
+    test('a set is the same for the same seed and shuffled by another', () {
+      expect(setPractice(first, seed: 5), setPractice(first, seed: 5));
+      final orders = {
+        for (final seed in [1, 2, 3, 4]) setPractice(first, seed: seed).map((question) => question.phrase.id).join(' '),
+      };
+      expect(orders.length, greaterThan(1));
+    });
+
+    test('asked again, a PickLetter or ReadSign keeps its question and board and shuffles its options', () {
+      final random = Random(3);
+      for (final question in setPractice(second)) {
+        final again = question.again(random);
+        expect(again.retry, isTrue);
+        expect((again.phrase, again.speaker, again.clip), (question.phrase, question.speaker, question.clip));
+        switch ((question, again)) {
+          case (final PickLetter asked, final PickLetter retried):
+            expect(retried.options.toSet(), asked.options.toSet());
+            expect(retried.options[retried.answer], asked.options[asked.answer]);
+          case (final ReadSign asked, final ReadSign retried):
+            expect(retried.sign, asked.sign);
+            expect(retried.options.toSet(), asked.options.toSet());
+            expect(retried.options[retried.answer], asked.options[asked.answer]);
+          default:
+            fail('the kind changed');
+        }
+      }
+    });
+
+    test("a letter's card shows the set's first word with the letter in it, or with its sign", () {
+      Phrase? example(LetterSet set, String si) => exampleOf(set, set.letters.firstWhere((letter) => letter.si == si));
+      expect(example(first, 'a')?.id, '${first.id}.matara');
+      expect(example(first, 'r')?.id, '${first.id}.matara');
+      expect(example(second, 'l')?.id, '${second.id}.galla');
+      // A vowel sign shown on its carrier: a word with the sign uses it.
+      expect(example(first, 'kA')?.id, '${first.id}.matara');
+      expect(example(second, 'kI')?.id, '${second.id}.gila');
+      expect(example(first, 'u'), isNull);
+      expect(example(second, 'G'), isNull);
+    });
+
+    test('a review asks a due sign word as a ReadSign, offering its set and earlier ones first', () {
+      final hello = course.first;
+      final due = [first.words[0], hello.phrases[0], second.words[2], first.words[1]];
+      final everyWord = wordMeanings([first, second]);
+      for (final seed in [1, 2, 3]) {
+        final practice = reviewPractice(
+          due,
+          lessons: course,
+          sets: [first, second],
+          signs: signs,
+          random: Random(seed),
+        );
+        expect(practice.map((question) => question.phrase), due);
+        expect(practice[1], anyOf(isA<PickMeaning>(), isA<BuildSentence>()));
+        final reads = practice.whereType<ReadSign>().toList();
+        expect(reads.map((read) => read.phrase), [due[0], due[2], due[3]]);
+        expect(reads.first.sign?.word, due[0].id);
+        for (final read in reads) {
+          expect(read.options, hasLength(optionCount), reason: read.phrase.id);
+          expect(read.options[read.answer], read.phrase.meaning);
+          distinct(read.options, reason: read.phrase.id);
+          expect(everyWord.containsAll(read.options), isTrue, reason: read.phrase.id);
+          expect((read.speaker, read.clip), (narrator.id, read.phrase.clips[narrator.voice]));
+        }
+        // The first set's two words: the other one is always offered before a later set's.
+        expect(reads.first.options, contains(first.words[1].meaning));
+        expect(reads.last.options, contains(first.words[0].meaning));
+      }
+    });
+
+    test('a review skips a sign word whose set it was not given', () {
+      expect(reviewPractice(first.words, lessons: course, sets: [second], signs: signs, random: Random(1)), isEmpty);
+    });
+
+    test('a lesson mixes in two ReadSigns on words of the finished sets, its own questions unchanged', () {
+      final at = course.indexWhere((lesson) => lesson.id == 'about-me');
+      final known = wordMeanings([first, second]);
+      for (final seed in [1, 2, 3, 4]) {
+        final mixed = lessonPractice(
+          course[at],
+          earlier: course.sublist(0, at),
+          finished: [first, second],
+          signs: signs,
+          random: Random(seed),
+        );
+        final reads = mixed.whereType<ReadSign>().toList();
+        expect(reads, hasLength(lessonSigns));
+        expect(reads.map((read) => read.phrase.id).toSet(), hasLength(lessonSigns), reason: 'two different words');
+        expect(mixed.where((question) => question is! ReadSign), unorderedEquals(practiceOf(at, seed: seed)));
+        expect(mixed.first, isA<PickMeaning>());
+        for (final (j, question) in mixed.indexed) {
+          for (final (k, pick) in mixed.indexed) {
+            if (pick is PickMeaning && question is! PickMeaning && question.uses(pick.phrase.id)) {
+              expect(k, lessThan(j), reason: 'seed $seed');
+            }
+          }
+        }
+        for (final read in reads) {
+          expect([...first.words, ...second.words], contains(read.phrase));
+          expect(read.options[read.answer], read.phrase.meaning);
+          distinct(read.options, reason: read.phrase.id);
+          expect(known.containsAll(read.options), isTrue, reason: read.phrase.id);
+          expect((read.speaker, read.clip), narrationOf(course[at], read.phrase));
+        }
+      }
+      List<ReadSign> after(List<LetterSet> finished, {List<LetterSet> others = const []}) => lessonPractice(
+        course[at],
+        earlier: course.sublist(0, at),
+        finished: finished,
+        others: others,
+        signs: signs,
+        random: Random(1),
+      ).whereType<ReadSign>().toList();
+      expect(after([second]).map((read) => read.phrase.lessonId).toSet(), {second.id});
+      expect(after(const [], others: [first, second]), isEmpty);
+      // Only the first set finished: its two words are read, the unfinished set filling up their options.
+      final early = after([first], others: [second]);
+      expect(early.map((read) => read.phrase).toSet(), first.words.toSet());
+      for (final read in early) {
+        expect(read.options, hasLength(optionCount), reason: read.phrase.id);
+        distinct(read.options, reason: read.phrase.id);
+        expect(read.options, contains(first.words.singleWhere((word) => word != read.phrase).meaning));
+      }
+      expect(after([first]).map((read) => read.options.length), everyElement(2));
     });
   });
 }

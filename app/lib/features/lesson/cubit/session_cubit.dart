@@ -45,6 +45,7 @@ class SessionState extends Equatable {
     required this.review,
     this.stage = SessionStage.loading,
     this.lesson,
+    this.letterSet,
     this.host,
     this.lines = const [],
     this.line = 0,
@@ -66,8 +67,11 @@ class SessionState extends Equatable {
   final bool review;
   final SessionStage stage;
 
-  /// The lesson taught; null in a review.
+  /// The lesson taught; null in a review or a letter set.
   final Lesson? lesson;
+
+  /// The letter set taught, whose letters are the cards; null in a lesson or a review.
+  final LetterSet? letterSet;
 
   /// The cast member who cheers when it's done.
   final String? host;
@@ -106,7 +110,15 @@ class SessionState extends Equatable {
 
   DialogueLine get currentLine => lines[line];
 
+  /// The cards before practice: the lesson's phrases, or the set's letters.
+  int get cardCount => letterSet?.letters.length ?? lesson?.phrases.length ?? 0;
+
   Phrase get currentCard => lesson!.phrases[card];
+
+  LetterItem get currentLetter => letterSet!.letters[card];
+
+  /// A word of the set that uses the current card's letter, when one does.
+  Phrase? get currentExample => exampleOf(letterSet!, currentLetter);
 
   Exercise get current => exercises[exercise];
 
@@ -130,6 +142,7 @@ class SessionState extends Equatable {
   SessionState copyWith({
     SessionStage? stage,
     Lesson? lesson,
+    LetterSet? letterSet,
     String? host,
     List<DialogueLine>? lines,
     int? line,
@@ -149,6 +162,7 @@ class SessionState extends Equatable {
     review: review,
     stage: stage ?? this.stage,
     lesson: lesson ?? this.lesson,
+    letterSet: letterSet ?? this.letterSet,
     host: host ?? this.host,
     lines: lines ?? this.lines,
     line: line ?? this.line,
@@ -171,6 +185,7 @@ class SessionState extends Equatable {
     review,
     stage,
     lesson,
+    letterSet,
     host,
     lines,
     line,
@@ -189,13 +204,13 @@ class SessionState extends Equatable {
   ];
 }
 
-/// Runs one session. A lesson: the dialogue, the phrase cards, practice, done. A review: practice on
-/// the phrases due, then done. Each answer rates its phrase right away; finishing marks the lesson
-/// done and records the session.
+/// Runs one session. A lesson: the dialogue, the phrase cards, practice, done. A letter set: a card
+/// per letter, practice, done. A review: practice on the phrases due, then done. Each answer rates its
+/// phrase right away; finishing marks the lesson or set done and records the session.
 ///
 /// It plays every clip and every feedback cue itself (tap for a card turned or a tile placed, right or
-/// wrong at a check, done at the end, and a sentence built right said back once), so views only call
-/// it and draw its state.
+/// wrong at a check, done at the end, and a sentence built or a sign read right said back once), so
+/// views only call it and draw its state.
 class SessionCubit extends Cubit<SessionState> {
   SessionCubit.lesson({
     required String this._lessonId,
@@ -205,7 +220,21 @@ class SessionCubit extends Cubit<SessionState> {
     this._feedback,
     DateTime Function()? now,
     int? seed,
-  }) : _now = now ?? DateTime.now,
+  }) : _setId = null,
+       _now = now ?? DateTime.now,
+       _random = Random(seed ?? Random().nextInt(1 << 32)),
+       super(const SessionState(review: false));
+
+  SessionCubit.letters({
+    required String this._setId,
+    required this._content,
+    required this._progress,
+    required this._player,
+    this._feedback,
+    DateTime Function()? now,
+    int? seed,
+  }) : _lessonId = null,
+       _now = now ?? DateTime.now,
        _random = Random(seed ?? Random().nextInt(1 << 32)),
        super(const SessionState(review: false));
 
@@ -217,6 +246,7 @@ class SessionCubit extends Cubit<SessionState> {
     DateTime Function()? now,
     int? seed,
   }) : _lessonId = null,
+       _setId = null,
        _now = now ?? DateTime.now,
        _random = Random(seed ?? Random().nextInt(1 << 32)),
        super(const SessionState(review: true));
@@ -227,10 +257,11 @@ class SessionCubit extends Cubit<SessionState> {
   /// The most phrases one review takes on.
   static const reviewLimit = 20;
 
-  /// How long after a sentence built right it is said back: the right cue has finished by then.
+  /// How long after a sentence built or a sign read right it is said back: the right cue has finished by then.
   static const sayBackAfter = Duration(milliseconds: 450);
 
   final String? _lessonId;
+  final String? _setId;
   final ContentRepository _content;
   final ProgressStore _progress;
   final ClipPlayer _player;
@@ -249,7 +280,13 @@ class SessionCubit extends Cubit<SessionState> {
 
   Future<void> start() async {
     try {
-      await (state.review ? _startReview() : _startLesson(_lessonId!));
+      if (state.review) {
+        await _startReview();
+      } else if (_setId case final id?) {
+        await _startLetters(id);
+      } else {
+        await _startLesson(_lessonId!);
+      }
     } catch (error, stack) {
       if (isClosed) return;
       addError(error, stack);
@@ -274,7 +311,16 @@ class SessionCubit extends Cubit<SessionState> {
           phrase: known[line.phrase] ?? await _content.phrase(line.phrase),
         ),
     ];
-    final exercises = lessonPractice(lesson, earlier: earlier, random: _random);
+    final (finished, others) = await _setsByDone(course);
+    final signs = finished.isEmpty ? const <Sign>[] : await _signs();
+    final exercises = lessonPractice(
+      lesson,
+      earlier: earlier,
+      finished: finished,
+      others: others,
+      signs: signs,
+      random: _random,
+    );
     if (isClosed) return;
     final ready = state.copyWith(
       lesson: lesson,
@@ -302,25 +348,93 @@ class SessionCubit extends Cubit<SessionState> {
     if (due.isEmpty) return emit(state.copyWith(stage: SessionStage.empty));
     final course = await _content.course();
     final orders = {for (final entry in course.lessons) entry.id: entry.order};
-    final last = due.map((phrase) => orders[phrase.lessonId] ?? 0).reduce(max);
+    // From the first lesson at least: its narrator says the sign words back.
+    final last = due.map((phrase) => orders[phrase.lessonId] ?? 0).fold(course.lessons.first.order, max);
     final lessons = [
       for (final entry in course.lessons)
         if (entry.order <= last) await _content.lesson(entry.id),
     ];
-    final exercises = reviewPractice(due, lessons: lessons, random: _random);
+    final setIds = _setIds(course);
+    // Every set, once a word is due: later sets' words fill up the options of early ones.
+    final words = due.any((phrase) => setIds.contains(phrase.lessonId));
+    final sets = words ? await _loadSets(setIds) : const <LetterSet>[];
+    final signs = words ? await _signs() : const <Sign>[];
+    final exercises = reviewPractice(due, lessons: lessons, sets: sets, signs: signs, random: _random);
     if (isClosed) return;
     if (exercises.isEmpty) return emit(state.copyWith(stage: SessionStage.empty));
-    final first = lessons.firstWhere((lesson) => lesson.id == exercises.first.phrase.lessonId);
+    final first = lessons.where((lesson) => lesson.id == exercises.first.phrase.lessonId).firstOrNull;
     _show(
       state.copyWith(
         stage: SessionStage.practice,
-        host: first.narrator,
+        host: (first ?? lessons.first).narrator,
         exercises: exercises,
         exercise: 0,
         steps: exercises.length,
         learned: exercises.length,
       ),
     );
+  }
+
+  Future<void> _startLetters(String id) async {
+    final set = await _content.letterSet(id);
+    final course = await _content.course();
+    final setIds = _setIds(course);
+    final at = setIds.indexOf(id);
+    final earlier = await _loadSets(setIds.take(max(0, at)));
+    final later = await _loadSets(setIds.skip(at + 1));
+    final signs = set.words.isEmpty ? const <Sign>[] : await _signs();
+    // Sign words are voiced by the narrator, who reads every lesson's cards.
+    final first = await _content.lesson(course.lessons.first.id);
+    final narrator = first.cast[first.narrator]!;
+    final exercises = letterPractice(
+      set,
+      earlier: earlier,
+      later: later,
+      signs: signs,
+      narrator: narrator,
+      random: _random,
+    );
+    if (isClosed) return;
+    return _toCards(
+      state.copyWith(
+        letterSet: set,
+        host: narrator.id,
+        exercises: exercises,
+        steps: set.letters.length + exercises.length,
+        learned: set.letters.length,
+      ),
+    );
+  }
+
+  /// The letter sets the learner has finished, whose words come back in lessons, and the others, which
+  /// fill up those words' options; both in path order, and none before a set is finished.
+  Future<(List<LetterSet>, List<LetterSet>)> _setsByDone(Course course) async {
+    final ids = _setIds(course);
+    final done = ids.isEmpty ? const <String>{} : await _progress.completedLessons();
+    if (!ids.any(done.contains)) return (const <LetterSet>[], const <LetterSet>[]);
+    return (await _loadSets(ids.where(done.contains)), await _loadSets(ids.where((id) => !done.contains(id))));
+  }
+
+  /// The letter sets [ids] that can be read.
+  Future<List<LetterSet>> _loadSets(Iterable<String> ids) async {
+    final sets = <LetterSet>[];
+    for (final id in ids) {
+      try {
+        sets.add(await _content.letterSet(id));
+      } catch (_) {
+        // Left out: a set that can't be read only narrows the options.
+      }
+    }
+    return sets;
+  }
+
+  /// Every board; none when they can't be read, and the words are drawn on plain notices.
+  Future<List<Sign>> _signs() async {
+    try {
+      return await _content.signs();
+    } catch (_) {
+      return const [];
+    }
   }
 
   /// Plays what is on screen again: the line, the card or the question; [slowly] at [slow].
@@ -340,7 +454,7 @@ class SessionCubit extends Cubit<SessionState> {
         return _toCards(passed);
       case SessionStage.cards:
         final passed = s.copyWith(stepsDone: s.stepsDone + 1);
-        if (s.card + 1 < s.lesson!.phrases.length) {
+        if (s.card + 1 < s.cardCount) {
           _cue(Cue.tap);
           return _show(passed.copyWith(card: s.card + 1));
         }
@@ -421,7 +535,7 @@ class SessionCubit extends Cubit<SessionState> {
     _finals[first] = rating;
     if (!right && !question.retry) _firstAsked[s.exercises.length] = first;
     _cue(right ? Cue.right : Cue.wrong);
-    if (right && question is BuildSentence) _sayBackLater(s.exercise);
+    if (right && (question is BuildSentence || question is ReadSign)) _sayBackLater(s.exercise);
     await _progress.review(question.phrase.id, rating, _now());
   }
 
@@ -438,8 +552,8 @@ class SessionCubit extends Cubit<SessionState> {
     return worst;
   }
 
-  /// Says the sentence just built right once more, [sayBackAfter] the check, unless the learner has
-  /// moved on or played something meanwhile.
+  /// Says the sentence just built, or the sign just read, right once more, [sayBackAfter] the check,
+  /// unless the learner has moved on or played something meanwhile.
   void _sayBackLater(int exercise) {
     final take = _take;
     _sayBack?.cancel();
@@ -451,7 +565,7 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> _toCards(SessionState s) async {
-    if (s.lesson!.phrases.isEmpty) return _toPractice(s);
+    if (s.cardCount == 0) return _toPractice(s);
     _show(s.copyWith(stage: SessionStage.cards, card: 0));
   }
 
@@ -467,10 +581,15 @@ class SessionCubit extends Cubit<SessionState> {
     if (_finishing) return;
     _finishing = true;
     final at = _now();
-    final lesson = state.lesson;
-    if (lesson != null) {
-      final taught = [for (final phrase in lesson.phrases) phrase.id];
-      await _progress.completeLesson(lesson.id, taught, at, ratings: _firstRatings(taught.toSet()));
+    // A set's words get their review cards like a lesson's phrases.
+    final (done, phrases) = switch ((state.lesson, state.letterSet)) {
+      (final lesson?, _) => (lesson.id, lesson.phrases),
+      (_, final set?) => (set.id, set.words),
+      _ => (null, const <Phrase>[]),
+    };
+    if (done != null) {
+      final taught = [for (final phrase in phrases) phrase.id];
+      await _progress.completeLesson(done, taught, at, ratings: _firstRatings(taught.toSet()));
     }
     final before = await _progress.streak(at);
     await _progress.recordSession(at);
@@ -484,7 +603,11 @@ class SessionCubit extends Cubit<SessionState> {
   void _show(SessionState next, {bool slowly = false}) {
     final (speaker, clip) = switch (next.stage) {
       SessionStage.dialogue => (next.currentLine.speaker.id, next.currentLine.clip),
+      // Letters have no clips.
+      SessionStage.cards when next.letterSet != null => ('', null),
       SessionStage.cards => narrationOf(next.lesson!, next.currentCard),
+      // A sign is read before it is heard: its word is said only once the answer is checked.
+      SessionStage.practice when next.current is ReadSign && next.right == null => (next.current.speaker, null),
       SessionStage.practice => (next.current.speaker, next.current.clip),
       _ => ('', null),
     };
@@ -509,3 +632,9 @@ class SessionCubit extends Cubit<SessionState> {
     return super.close();
   }
 }
+
+/// The letter sets' ids in the order the course path walks them.
+List<String> _setIds(Course course) => [
+  for (final item in course.path)
+    if (item.kind == PathKind.letters) item.id,
+];

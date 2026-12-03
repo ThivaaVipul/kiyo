@@ -8,6 +8,7 @@ import 'package:kiyo/features/lesson/exercises.dart';
 
 import '../../support/core_fakes.dart';
 import '../../support/fakes.dart';
+import '../../support/letters_fixture.dart';
 import 'session_helpers.dart';
 
 void main() {
@@ -473,6 +474,247 @@ void main() {
       await cubit.start();
       expect(cubit.state.stage, SessionStage.empty);
       expect(progress.sessions, isEmpty);
+      await cubit.close();
+    });
+  });
+
+  group('letters and signs', () {
+    late AssetContentRepository letters;
+    late LetterSet first;
+    late Lesson hello;
+
+    setUpAll(() async {
+      letters = await lettersContent();
+      first = await letters.letterSet(LettersFixture.first);
+      hello = await letters.lesson('hello');
+    });
+
+    SessionCubit letterSet(String id) => SessionCubit.letters(
+      setId: id,
+      content: letters,
+      progress: progress,
+      player: player,
+      feedback: feedback,
+      now: () => today,
+      seed: 1,
+    );
+
+    SessionCubit lessonAfterSets(String id) => SessionCubit.lesson(
+      lessonId: id,
+      content: letters,
+      progress: progress,
+      player: player,
+      feedback: feedback,
+      now: () => today,
+      seed: 1,
+    );
+
+    SessionCubit reviewWithSigns() => SessionCubit.review(
+      content: letters,
+      progress: progress,
+      player: player,
+      feedback: feedback,
+      now: () => today,
+      seed: 1,
+    );
+
+    /// Answers right and continues until the question is a ReadSign.
+    Future<ReadSign> toSign(SessionCubit cubit) async {
+      await cubit.start();
+      await skipToPractice(cubit);
+      while (cubit.state.current is! ReadSign) {
+        await answer(cubit, right: true);
+        await cubit.next();
+      }
+      return cubit.state.current as ReadSign;
+    }
+
+    test('a set shows a card per letter, quietly, then practises its letters and words', () async {
+      final cubit = letterSet(LettersFixture.first);
+      await cubit.start();
+      final state = cubit.state;
+      expect((state.stage, state.letterSet, state.lesson), (SessionStage.cards, first, null));
+      expect(state.host, hello.narrator);
+      expect(state.cardCount, first.letters.length);
+      for (final (i, letter) in first.letters.indexed) {
+        expect((cubit.state.card, cubit.state.currentLetter), (i, letter));
+        expect(cubit.state.talk, isNull);
+        await cubit.next();
+      }
+      expect(player.played, isEmpty, reason: 'letters have no clips');
+      expect(cubit.state.stage, SessionStage.practice);
+      final questions = cubit.state.exercises;
+      expect(questions, hasLength(first.letters.length + first.words.length));
+      expect(questions.take(first.letters.length), everyElement(isA<PickLetter>()));
+      expect(questions.skip(first.letters.length), everyElement(isA<ReadSign>()));
+      // Two words of its own, and the later set's fill up their options.
+      expect(questions.whereType<ReadSign>().map((read) => read.options.length), everyElement(optionCount));
+      expect(cubit.state.steps, first.letters.length + questions.length);
+      expect(cubit.state.stepsDone, first.letters.length);
+      expect(cubit.state.learned, first.letters.length);
+      await settle();
+      expect(plays(Cue.tap), first.letters.length - 1, reason: 'a card turned');
+      await cubit.close();
+    });
+
+    test('a card shows a word of the set that uses its letter, when one does', () async {
+      final cubit = letterSet(LettersFixture.first);
+      await cubit.start();
+      expect(cubit.state.currentExample?.id, '${first.id}.matara');
+      while (cubit.state.currentLetter.si != 'u') {
+        await cubit.next();
+      }
+      expect(cubit.state.currentExample, isNull);
+      await cubit.close();
+    });
+
+    test('back steps to the card before, never before the first, recording nothing', () async {
+      final cubit = letterSet(LettersFixture.first);
+      await cubit.start();
+      expect(cubit.state.canGoBack, isFalse);
+      final opened = cubit.state;
+      cubit.back();
+      expect(cubit.state, opened);
+      await cubit.next();
+      await cubit.next();
+      final steps = cubit.state.stepsDone;
+      expect(cubit.state.canGoBack, isTrue);
+      cubit.back();
+      expect((cubit.state.card, cubit.state.stepsDone), (1, steps - 1));
+      expect(cubit.state.currentLetter, first.letters[1]);
+      expect(progress.answers, isEmpty);
+      expect(progress.done, isEmpty);
+      await finishAll(cubit);
+      expect(cubit.state.progress, 1);
+      await cubit.close();
+    });
+
+    test('finishing marks the set done and gives its words cards rated by their practice, its letters none', () async {
+      final cubit = letterSet(LettersFixture.first);
+      await cubit.start();
+      await skipToPractice(cubit);
+      final words = LettersFixture.wordsOf(LettersFixture.first);
+      // Missed every time, and missed once then right.
+      final (twice, once) = (words[0], words[1]);
+      while (cubit.state.stage == SessionStage.practice) {
+        final question = cubit.state.current;
+        final id = question.phrase.id;
+        await answer(cubit, right: id != twice && (id != once || question.retry));
+        await cubit.next();
+      }
+      expect(cubit.state.stage, SessionStage.done);
+      expect(progress.done, {LettersFixture.first});
+      DateTime dueAfter(Rating rating) => today.add(FakeProgressStore.waits[rating]!);
+      expect(progress.due, {
+        twice: dueAfter(Rating.again),
+        once: dueAfter(Rating.hard),
+        for (final id in words.skip(2)) id: dueAfter(Rating.good),
+      });
+      expect(progress.answers.where((answer) => answer.$1.contains('.letter-')), hasLength(first.letters.length));
+      expect(progress.sessions, [today]);
+      expect((cubit.state.streakBefore, cubit.state.streak), (0, 1));
+      expect((cubit.state.learned, cubit.state.progress), (first.letters.length, 1));
+      await cubit.close();
+    });
+
+    test('a later set takes wrong options from the sets before it too', () async {
+      final cubit = letterSet(LettersFixture.second);
+      await cubit.start();
+      final earlier = {for (final letter in first.letters) letter.en};
+      final offered = cubit.state.exercises.whereType<PickLetter>().expand((pick) => pick.options);
+      expect(offered.map((option) => option.en).where(earlier.contains), isNotEmpty);
+      await cubit.close();
+    });
+
+    test("fails quietly for a set that isn't there", () async {
+      final cubit = letterSet('letters-0');
+      await cubit.start();
+      expect(cubit.state.stage, SessionStage.failed);
+      await cubit.close();
+    });
+
+    testWidgets('a sign is not said before it is read, and is said back once read right', (tester) async {
+      final cubit = letterSet(LettersFixture.first);
+      final read = await toSign(cubit);
+      expect(cubit.state.talk, isNull);
+      cubit.play();
+      expect(player.played, isEmpty, reason: 'not before it is read');
+      await answer(cubit, right: true);
+      await tester.pump(SessionCubit.sayBackAfter - const Duration(milliseconds: 1));
+      expect(player.played, isEmpty, reason: 'not over the right cue');
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(player.played, [(read.clip, 1.0)]);
+      expect(cubit.state.talk!.speaker, read.speaker);
+      await tester.pump(const Duration(seconds: 3));
+      expect(player.played, hasLength(1), reason: 'once');
+      cubit.play(slowly: true);
+      expect(player.played.last, (read.clip, SessionCubit.slow));
+      await cubit.close();
+    });
+
+    testWidgets('a sign read wrong is not said back', (tester) async {
+      final cubit = letterSet(LettersFixture.first);
+      await toSign(cubit);
+      await answer(cubit, right: false);
+      await tester.pump(SessionCubit.sayBackAfter * 2);
+      expect(player.played, isEmpty);
+      await cubit.close();
+    });
+
+    test('a review asks a due sign word as a ReadSign and rates it', () async {
+      final word = first.words[0];
+      progress.due[hello.phrases[0].id] = today.subtract(const Duration(hours: 2));
+      progress.due[word.id] = today.subtract(const Duration(hours: 1));
+      final cubit = reviewWithSigns();
+      await cubit.start();
+      expect(cubit.state.stage, SessionStage.practice);
+      expect(cubit.state.exercises.map((question) => question.phrase.id), [hello.phrases[0].id, word.id]);
+      expect(cubit.state.exercises.last, isA<ReadSign>().having((read) => read.sign?.word, 'board', word.id));
+      expect((cubit.state.exercises.last as ReadSign).options, hasLength(optionCount));
+      await finishAll(cubit);
+      expect(cubit.state.stage, SessionStage.done);
+      expect(progress.answers, [(hello.phrases[0].id, Rating.good), (word.id, Rating.good)]);
+      expect(progress.due[word.id], today.add(FakeProgressStore.waits[Rating.good]!));
+      await cubit.close();
+    });
+
+    test('a review of sign words alone opens quietly on the first, hosted by the narrator', () async {
+      for (final (i, word) in first.words.indexed) {
+        progress.due[word.id] = today.subtract(Duration(hours: 1 + i));
+      }
+      final cubit = reviewWithSigns();
+      await cubit.start();
+      expect(cubit.state.stage, SessionStage.practice);
+      expect(cubit.state.exercises, everyElement(isA<ReadSign>()));
+      expect(cubit.state.exercises.map((question) => question.phrase), first.words.reversed);
+      expect((cubit.state.host, cubit.state.talk), (hello.narrator, null));
+      expect(player.played, isEmpty);
+      await cubit.close();
+    });
+
+    test('a lesson after a finished set reads two of its words and rates them', () async {
+      final words = LettersFixture.wordsOf(LettersFixture.first);
+      await progress.completeLesson(LettersFixture.first, words, today.subtract(const Duration(days: 3)));
+      final cubit = lessonAfterSets('about-me');
+      await cubit.start();
+      final reads = cubit.state.exercises.whereType<ReadSign>().toList();
+      expect(reads, hasLength(lessonSigns));
+      expect(reads.map((read) => read.phrase.id), everyElement(isIn(words)));
+      expect(reads.map((read) => read.options.length), everyElement(optionCount));
+      await finishAll(cubit);
+      for (final read in reads) {
+        expect(progress.answers, contains((read.phrase.id, Rating.good)));
+        expect(progress.due[read.phrase.id], today.add(FakeProgressStore.waits[Rating.good]!));
+      }
+      expect(progress.done, {LettersFixture.first, 'about-me'});
+      expect(cubit.state.learned, cubit.state.lesson!.phrases.length);
+      await cubit.close();
+    });
+
+    test('a lesson before any set is finished reads no signs', () async {
+      final cubit = lessonAfterSets('about-me');
+      await cubit.start();
+      expect(cubit.state.exercises.whereType<ReadSign>(), isEmpty);
       await cubit.close();
     });
   });

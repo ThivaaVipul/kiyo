@@ -383,6 +383,7 @@ class AssetContentRepository implements ContentRepository {
 
   @override
   Future<List<Sign>> signs() async {
+    if (_signs case final signs?) return signs;
     final json = jsonDecode(await _bundle.loadString('assets/content/signs.json'))! as Json;
     return _signs ??= [for (final sign in json['signs']! as List<Object?>) Sign.fromJson(sign)];
   }

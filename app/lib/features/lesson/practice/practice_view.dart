@@ -6,8 +6,10 @@ import 'package:kiyo/app/theme.dart';
 import 'package:kiyo/features/lesson/cubit/session_cubit.dart';
 import 'package:kiyo/features/lesson/exercises.dart';
 import 'package:kiyo/features/lesson/practice/build_sentence_view.dart';
+import 'package:kiyo/features/lesson/practice/pick_letter_view.dart';
 import 'package:kiyo/features/lesson/practice/pick_meaning_view.dart';
 import 'package:kiyo/features/lesson/practice/pick_reply_view.dart';
+import 'package:kiyo/features/lesson/practice/read_sign_view.dart';
 import 'package:kiyo/features/lesson/widgets/lesson_kit.dart';
 import 'package:kiyo/l10n/app_localizations.dart';
 import 'package:kiyo/ui/feedback_panel.dart';
@@ -57,8 +59,8 @@ class _Question extends StatelessWidget {
                   final PickMeaning pick => PickMeaningView(question: pick, state: state),
                   final BuildSentence build => BuildSentenceView(question: build, state: state),
                   final PickReply reply => PickReplyView(question: reply, state: state),
-                  // Drawn by the M5 views (docs/ARCHITECTURE.md, Letters and signs).
-                  PickLetter() || ReadSign() => const SizedBox.shrink(),
+                  final PickLetter pick => PickLetterView(question: pick, state: state),
+                  final ReadSign read => ReadSignView(question: read, state: state),
                 },
               ),
             ),
@@ -81,7 +83,8 @@ class _Question extends StatelessWidget {
                   right: right,
                   title: right ? l.practiceRight : l.practiceAnswer,
                   line: right
-                      ? '${phrase.si}  =  ${phrase.meaning.of(language)}'
+                      // A letter's meaning is its Tamil letter, which can carry the "ae" mark.
+                      ? '${phrase.si}  =  ${plainLetters(phrase.meaning.of(language))}'
                       : '${phrase.si}\n${plainLetters(lettersOf(phrase, language))}',
                   continueLabel: l.lessonContinue,
                   onContinue: cubit.next,

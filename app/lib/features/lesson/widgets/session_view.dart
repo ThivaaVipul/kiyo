@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:kiyo/app/motion.dart';
 import 'package:kiyo/app/theme.dart';
 import 'package:kiyo/core/audio/clip_player.dart';
 import 'package:kiyo/features/lesson/cubit/session_cubit.dart';
@@ -12,12 +14,14 @@ import 'package:kiyo/features/lesson/widgets/cast.dart';
 import 'package:kiyo/features/lesson/widgets/dialogue_view.dart';
 import 'package:kiyo/features/lesson/widgets/done_view.dart';
 import 'package:kiyo/features/lesson/widgets/lesson_kit.dart';
+import 'package:kiyo/features/letters/widgets/letter_card.dart';
 import 'package:kiyo/l10n/app_localizations.dart';
 import 'package:kiyo/ui/whole_word_text.dart';
 
-/// A session on screen, for the [SessionCubit] above it: the dialogue and the phrase cards under the
-/// close button and progress bar, the practice (which has its own), then the end. It follows the
-/// [ClipPlayer] so the speaker's mouth moves with the clip, and passes that down as [SessionSpeech].
+/// A session on screen, for the [SessionCubit] above it: the dialogue and the phrase cards (or a letter
+/// set's letter cards) under the close button and progress bar, the practice (which has its own), then
+/// the end. It follows the [ClipPlayer] so the speaker's mouth moves with the clip, and passes that down
+/// as [SessionSpeech].
 class SessionView extends StatefulWidget {
   const SessionView({super.key});
 
@@ -85,6 +89,8 @@ class _SessionViewState extends State<SessionView> {
               Expanded(
                 child: state.stage == SessionStage.dialogue
                     ? DialogueView(state: state, speech: speech)
+                    : state.letterSet != null
+                    ? _LetterCards(state: state)
                     : CardView(state: state, speech: speech),
               ),
             ],
@@ -106,6 +112,56 @@ class _SessionViewState extends State<SessionView> {
           ),
         );
       },
+    );
+  }
+}
+
+/// A letter set's cards, one letter at a time with a word of the set that uses it, stepped through with
+/// Continue and Back like the phrase cards.
+class _LetterCards extends StatelessWidget {
+  const _LetterCards({required this.state});
+
+  final SessionState state;
+
+  static const _padding = EdgeInsets.fromLTRB(KiyoShape.gutter, 6, KiyoShape.gutter, 8);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cubit = context.read<SessionCubit>();
+    final still = MediaQuery.disableAnimationsOf(context);
+    return Column(
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, room) => SingleChildScrollView(
+              padding: _padding,
+              child: ConstrainedBox(
+                // Centred while it fits; at large text it scrolls.
+                constraints: BoxConstraints(minHeight: math.max(0, room.maxHeight - _padding.vertical)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: still ? Duration.zero : Motion.blend,
+                      switchInCurve: Motion.blendCurve,
+                      // Only the new card fades in, as with the phrase cards.
+                      layoutBuilder: (current, previous) => current ?? const SizedBox.shrink(),
+                      child: LetterCard(
+                        key: ValueKey(state.card),
+                        letter: state.currentLetter,
+                        example: state.currentExample,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        FootButton(label: l.lessonContinue, onPressed: cubit.next, onBack: state.canGoBack ? cubit.back : null),
+      ],
     );
   }
 }

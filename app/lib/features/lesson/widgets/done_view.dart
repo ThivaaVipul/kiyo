@@ -89,7 +89,11 @@ class DoneView extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       WholeWordText(
-                        state.review ? l.reviewReviewed(state.learned) : l.lessonLearned(state.learned),
+                        state.review
+                            ? l.reviewReviewed(state.learned)
+                            : state.letterSet != null
+                            ? l.lettersLearned(state.learned)
+                            : l.lessonLearned(state.learned),
                         style: text.titleMedium!.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: c.inkSoft),
                       ),
                       const SizedBox(height: 26),
