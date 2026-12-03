@@ -150,7 +150,6 @@
       "count": {"type": "int"}
     }
   },
-  "m5LettersSlot": "",
   "practicePickLetter": "What sound does this letter make?",
   "practiceReadSign": "What does the sign say?",
   "signBus": "Bus board",
@@ -163,6 +162,5 @@
     "placeholders": {
       "route": {"type": "String"}
     }
-  },
-  "m5SignsSlot": ""
+  }
 }
