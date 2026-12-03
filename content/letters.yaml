@@ -1,0 +1,229 @@
+# The Letters course: letter sets in course order, each ending with real sign words that use only
+# the letters taught so far. Reading only. Sign words are written Sinhala, as boards show them.
+# Format: docs/ARCHITECTURE.md (Letters and signs); writing guide: docs/CONTENT.md (Letters and signs).
+sets:
+  - id: letters-1
+    title: {ta: "முதல் எழுத்துகள்", en: "First letters"}
+    after: hello
+    letters: [ක, ග, ත, ම, ර, කා]
+    words:
+      - id: letters-1.mathara
+        si: මාතර
+        ta: மாத்தறை
+        en: "Matara"
+        checked: [wikipedia, google-translate]
+      - id: letters-1.katharagama
+        si: කතරගම
+        ta: கதிர்காமம்
+        en: "Kataragama"
+        checked: [wikipedia, google-translate]
+
+  - id: letters-2
+    title: {ta: "மேலும் எழுத்துகள்", en: "More letters"}
+    after: about-me
+    letters: [හ, න, ව, ප, ය, කු]
+    words:
+      - id: letters-2.mahanuwara
+        si: මහනුවර
+        ta: கண்டி
+        en: "Kandy"
+        tip:
+          ta: "மஹனுவர என்றால் பெரிய நகரம், கண்டியின் சிங்களப் பெயர்."
+          en: "Mahanuwara, the great city, is the Sinhala name for Kandy."
+        checked: [wiktionary, wikipedia, google-translate]
+      - id: letters-2.yapanaya
+        si: යාපනය
+        ta: யாழ்ப்பாணம்
+        en: "Jaffna"
+        checked: [wiktionary, wikipedia, google-translate]
+      - id: letters-2.maharagama
+        si: මහරගම
+        ta: மகரகம
+        en: "Maharagama"
+        checked: [wikipedia, google-translate]
+
+  - id: letters-3
+    title: {ta: "புள்ளி போன்ற குறி", en: "The vowel killer"}
+    after: numbers
+    letters: [ල, ස, ද, ක්]
+    words:
+      - id: letters-3.galla
+        si: ගාල්ල
+        ta: காலி
+        en: "Galle"
+        checked: [wiktionary, wikipedia, google-translate]
+      - id: letters-3.pasala
+        si: පාසල
+        ta: பாடசாலை
+        en: "School"
+        checked: [wikipedia, openstreetmap, madura, google-translate]
+      - id: letters-3.pansala
+        si: පන්සල
+        ta: விகாரை
+        en: "Buddhist temple"
+        checked: [wikipedia, madura, google-translate]
+      - id: letters-3.panadura
+        si: පානදුර
+        ta: பாணந்துறை
+        en: "Panadura"
+        checked: [wikipedia, google-translate]
+
+  - id: letters-4
+    title: {ta: "உயிர்க் குறிகள்", en: "Vowel signs"}
+    after: money
+    letters: [කි, කී, කෙ, කේ, කො, කෝ]
+    words:
+      - id: letters-4.migamuwa
+        si: මීගමුව
+        ta: நீர்கொழும்பு
+        en: "Negombo"
+        checked: [wiktionary, wikipedia, google-translate]
+      - id: letters-4.rohala
+        si: රෝහල
+        ta: வைத்தியசாலை
+        en: "Hospital"
+        tip:
+          ta: "பேச்சில் பலர் இஸ்பிரிதாலய என்றும் சொல்வார்கள்."
+          en: "In speech many people say ispirithalaya."
+        checked: [wikipedia, openstreetmap, madura, google-translate]
+      - id: letters-4.kowila
+        si: කෝවිල
+        ta: கோவில்
+        en: "Hindu temple"
+        tip:
+          ta: "தமிழ்க் கோவில் என்ற சொல்லே இது."
+          en: "The same word as Tamil kovil."
+        checked: [wiktionary, openstreetmap, madura, google-translate]
+      - id: letters-4.polisiya
+        si: පොලිසිය
+        ta: பொலிஸ்
+        en: "Police"
+        checked: [wikipedia, madura, google-translate]
+
+  - id: letters-5
+    title: {ta: "கொழும்புக்கான எழுத்துகள்", en: "Letters for Colombo"}
+    after: letters-4
+    letters: [ළ, ණ, ඹ, ඳ]
+    words:
+      - id: letters-5.kolamba
+        si: කොළඹ
+        ta: கொழும்பு
+        en: "Colombo"
+        checked: [wiktionary, wikipedia, google-translate]
+      - id: letters-5.welandapola
+        si: වෙළඳපොළ
+        ta: சந்தை
+        en: "Market"
+        checked: [wikipedia, madura, google-translate]
+      - id: letters-5.dambulla
+        si: දඹුල්ල
+        ta: தம்புள்ளை
+        en: "Dambulla"
+        checked: [wikipedia, google-translate]
+      - id: letters-5.peradeniya
+        si: පේරාදෙණිය
+        ta: பேராதனை
+        en: "Peradeniya"
+        checked: [wikipedia, google-translate]
+
+  - id: letters-6
+    title: {ta: "மேலும் உயிர்க் குறிகள்", en: "More vowel signs"}
+    after: letters-5
+    letters: [කැ, කෑ, කූ, කං, බ]
+    words:
+      - id: letters-6.bankuwa
+        si: බැංකුව
+        ta: வங்கி
+        en: "Bank"
+        checked: [wiktionary, openstreetmap, madura, google-translate]
+      - id: letters-6.thapal-karyalaya
+        si: තැපැල් කාර්යාලය
+        ta: தபால் அலுவலகம்
+        en: "Post office"
+        checked: [wikipedia, openstreetmap, madura, google-translate]
+      - id: letters-6.wasikiliya
+        si: වැසිකිළිය
+        ta: மலசலகூடம்
+        en: "Toilet"
+        checked: [wiktionary, madura, google-translate]
+      - id: letters-6.bas-nawathuma
+        si: බස් නැවතුම
+        ta: பஸ் தரிப்பிடம்
+        en: "Bus stop"
+        checked: [wikipedia, madura, google-translate]
+
+  - id: letters-7
+    title: {ta: "மேலும் மெய்யெழுத்துகள்", en: "More consonants"}
+    after: letters-6
+    letters: [ට, ඩ, ච, රු]
+    words:
+      - id: letters-7.kurunegala
+        si: කුරුණෑගල
+        ta: குருநாகல்
+        en: "Kurunegala"
+        checked: [wiktionary, wikipedia, google-translate]
+      - id: letters-7.madakalapuwa
+        si: මඩකලපුව
+        ta: மட்டக்களப்பு
+        en: "Batticaloa"
+        checked: [wiktionary, wikipedia, google-translate]
+      - id: letters-7.pitawima
+        si: පිටවීම
+        ta: வெளியேறும் வழி
+        en: "Exit"
+        checked: [wikipedia, madura, google-translate]
+      - id: letters-7.kilinochchiya
+        si: කිලිනොච්චිය
+        ta: கிளிநொச்சி
+        en: "Kilinochchi"
+        checked: [wikipedia, google-translate]
+
+  - id: letters-8
+    title: {ta: "உயிர் எழுத்துகள்", en: "Vowels"}
+    after: letters-7
+    letters: [අ, ආ, ඇ, ඉ, උ, එ]
+    words:
+      - id: letters-8.athulwima
+        si: ඇතුල්වීම
+        ta: நுழைவாயில்
+        en: "Entrance"
+        checked: [wikipedia, madura, google-translate]
+      - id: letters-8.ampara
+        si: අම්පාර
+        ta: அம்பாறை
+        en: "Ampara"
+        checked: [wikipedia, google-translate]
+      - id: letters-8.nuwaraeliya
+        si: නුවරඑළිය
+        ta: நுவரெலியா
+        en: "Nuwara Eliya"
+        checked: [wikipedia, google-translate]
+
+  - id: letters-9
+    title: {ta: "கூட்டெழுத்துகள்", en: "Joined letters"}
+    after: letters-8
+    letters: [ක්‍ර, ක්‍ය, ශ, ථ]
+    words:
+      - id: letters-9.thrikunamalaya
+        si: ත්‍රිකුණාමලය
+        ta: திருகோணமலை
+        en: "Trincomalee"
+        checked: [wiktionary, wikipedia, google-translate]
+      - id: letters-9.widyalaya
+        si: විද්‍යාලය
+        ta: வித்தியாலயம்
+        en: "College"
+        tip:
+          ta: "பல பாடசாலைகளின் பெயர்கள் இந்தச் சொல்லுடன் முடியும்."
+          en: "Many school names end with this word."
+        checked: [wikipedia, openstreetmap, madura, google-translate]
+      - id: letters-9.dumriya-sthanaya
+        si: දුම්රිය ස්ථානය
+        ta: புகையிரத நிலையம்
+        en: "Railway station"
+        checked: [wikipedia, madura, google-translate]
+      - id: letters-9.apanashalawa
+        si: ආපනශාලාව
+        ta: சிற்றுண்டிச்சாலை
+        en: "Canteen"
+        checked: [wikipedia, madura, google-translate]

@@ -1,6 +1,6 @@
 # Writing the lessons
 
-How to write and check the phrases, dialogues and tips in `content/`. The file format and the checks are in [ARCHITECTURE.md](ARCHITECTURE.md) (Lessons as data); why every phrase is checked is in [PLAN.md](PLAN.md) (Risks: wrong or stiff Sinhala).
+How to write and check the phrases, dialogues and tips in `content/`, and the letter sets and sign words of the Letters course (Letters and signs, at the end). The file format and the checks are in [ARCHITECTURE.md](ARCHITECTURE.md) (Lessons as data); why every phrase is checked is in [PLAN.md](PLAN.md) (Risks: wrong or stiff Sinhala).
 
 ## What to write
 
@@ -117,7 +117,22 @@ What each source is good for:
 | `wiktionary` | meanings, formal and informal labels, variants, numbers | few Sinhala entries and examples |
 | `google-translate` | back-translation into English and Tamil | leans written; never the only source |
 | `madura` | English to Sinhala word lists, spelling variants | leans literary; all rights reserved |
+| `wikipedia` | town names in Sinhala and Tamil (each town's article); how often a written spelling is used (search counts) | counts are rough: search also finds inflected forms |
+| `openstreetmap` | how boards write post offices, hospitals, banks, schools and temples (Sinhala names as mapped) | few places carry a Sinhala name; some are misspelled |
 
-Nothing is copied from a source: the phrases are written here and the sources only confirm them. Wiktionary and Wikivoyage are share-alike, and Madura and translator output have no licence for reuse.
+Nothing is copied from a source: the phrases are written here and the sources only confirm them. Wiktionary, Wikivoyage and Wikipedia are share-alike, OpenStreetMap is ODbL, and Madura and translator output have no licence for reuse.
 
 **OpenSubtitles:** the English-Sinhala and Sinhala-Tamil files are on OPUS (OpenSubtitles v2024, Moses format; English-Sinhala is about 90 MB zipped). Keep them outside the repo, stream them from the zip with a short script, and count the candidate forms; read a few aligned pairs for each form before trusting a count.
+
+## Letters and signs
+
+The Letters course (`content/letters.yaml`) teaches reading only: about ten sets of 4 to 6 letters, each ending with 2 to 4 real sign words, and `content/signs.yaml` puts some of those words on boards. The format and the checks are in [ARCHITECTURE.md](ARCHITECTURE.md) (Letters and signs).
+
+- **Written, not spoken.** A sign word is written Sinhala exactly as boards show it (රෝහල, තැපැල් කාර්යාලය, පිටවීම), the opposite of the phrases. When boards spell a word two ways, take the spelling most used (පොලිසිය, not පොලීසිය; කාර්යාලය without a joiner) and name the other in the pull request.
+- **What a set teaches:** vowel signs, the vowel killer, ං and the joined letters are written on ක (කා, ක්, කං, ක්‍ර). Add a second form only where a sign changes shape a lot (රු). Order the sets so words come early: a few consonants with ා, then ු and the vowel killer, the vowel signs, and the rarer letters last.
+- **The coverage rule:** every code point of a word, the joiner, spaces and . , ? ! aside, is taught by its set or an earlier one on the course path. The check counts code points, not shapes (ත්‍ර passes once ් and ර are taught), so keep a word with a joined letter or a special shape for the set that teaches it.
+- **Meanings:** `ta` is what the Tamil line of a Sri Lankan board says, in everyday Sri Lankan Tamil: towns in their Tamil form (யாழ்ப்பாணம், திருகோணமலை), வைத்தியசாலை, பாடசாலை, மலசலகூடம், புகையிரத நிலையம். `en` is the English name (Kandy, Post office).
+- **Two sources, as for phrases,** at least one of them real usage. For a town: its Wiktionary entry or its Sinhala and Tamil Wikipedia articles, plus a back-translation. For other words: Wikipedia counts or OpenStreetMap names (how mapped boards write them), plus Madura and a back-translation. A word you can't confirm in two stays out.
+- **Leave out** words with ෆ (the voices slip on it, and pharmacies spell their boards several ways) and words that boards show only in English or as a picture: the STOP sign says STOP, and the bus stop road sign is a picture of a bus.
+- **Boards:** `kind` is `bus`, `street`, `shop`, `office` or `notice`. A bus board's `extra` is its route number, only a well-known one (1 Colombo and Kandy, 2 Galle and Matara, 87 Jaffna, 240 Negombo); leave it out when unsure. A word without a board is shown on a notice board.
+- **Ids:** a word is `<set id>.<slug>`, the slug its Sinhala in plain English letters (`letters-5.kolamba`); a board is `<kind>-<what>` (`bus-kandy`, `office-post`).
