@@ -253,7 +253,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReminderBlocked => 'Notifications are off for Kiyo';
 
   @override
+  String homeLetterSet(int number) {
+    return 'Letters $number';
+  }
+
+  @override
+  String homeLetters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count letters', one: '1 letter');
+    return '$_temp0';
+  }
+
+  @override
+  String lettersLearned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count letters learned',
+      one: '1 letter learned',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get m5LettersSlot => '';
+
+  @override
+  String get practicePickLetter => 'What sound does this letter make?';
+
+  @override
+  String get practiceReadSign => 'What does the sign say?';
+
+  @override
+  String get signBus => 'Bus board';
+
+  @override
+  String get signStreet => 'Street name board';
+
+  @override
+  String get signShop => 'Shop sign';
+
+  @override
+  String get signOffice => 'Office board';
+
+  @override
+  String get signNotice => 'Notice';
+
+  @override
+  String signRoute(String route) {
+    return 'Route $route';
+  }
 
   @override
   String get m5SignsSlot => '';

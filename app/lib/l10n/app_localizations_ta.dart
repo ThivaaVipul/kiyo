@@ -253,7 +253,55 @@ class AppLocalizationsTa extends AppLocalizations {
   String get settingsReminderBlocked => 'Kiyo-வுக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன';
 
   @override
+  String homeLetterSet(int number) {
+    return 'எழுத்துகள் $number';
+  }
+
+  @override
+  String homeLetters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count எழுத்துகள்', one: '1 எழுத்து');
+    return '$_temp0';
+  }
+
+  @override
+  String lettersLearned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count எழுத்துகள் கற்றீர்கள்',
+      one: '1 எழுத்து கற்றீர்கள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get m5LettersSlot => '';
+
+  @override
+  String get practicePickLetter => 'இதே ஒலியுள்ள தமிழ் எழுத்து எது?';
+
+  @override
+  String get practiceReadSign => 'பலகையில் என்ன எழுதியிருக்கிறது?';
+
+  @override
+  String get signBus => 'பஸ் பலகை';
+
+  @override
+  String get signStreet => 'வீதிப் பெயர்ப் பலகை';
+
+  @override
+  String get signShop => 'கடைப் பெயர்ப் பலகை';
+
+  @override
+  String get signOffice => 'அலுவலகப் பலகை';
+
+  @override
+  String get signNotice => 'அறிவித்தல்';
+
+  @override
+  String signRoute(String route) {
+    return 'வழி இலக்கம் $route';
+  }
 
   @override
   String get m5SignsSlot => '';

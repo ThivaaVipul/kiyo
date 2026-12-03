@@ -488,11 +488,77 @@ abstract class AppLocalizations {
   /// **'Notifications are off for Kiyo'**
   String get settingsReminderBlocked;
 
+  /// No description provided for @homeLetterSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters {number}'**
+  String homeLetterSet(int number);
+
+  /// No description provided for @homeLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 letter} other{{count} letters}}'**
+  String homeLetters(int count);
+
+  /// No description provided for @lettersLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 letter learned} other{{count} letters learned}}'**
+  String lettersLearned(int count);
+
   /// No description provided for @m5LettersSlot.
   ///
   /// In en, this message translates to:
   /// **''**
   String get m5LettersSlot;
+
+  /// No description provided for @practicePickLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'What sound does this letter make?'**
+  String get practicePickLetter;
+
+  /// No description provided for @practiceReadSign.
+  ///
+  /// In en, this message translates to:
+  /// **'What does the sign say?'**
+  String get practiceReadSign;
+
+  /// No description provided for @signBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus board'**
+  String get signBus;
+
+  /// No description provided for @signStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street name board'**
+  String get signStreet;
+
+  /// No description provided for @signShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop sign'**
+  String get signShop;
+
+  /// No description provided for @signOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office board'**
+  String get signOffice;
+
+  /// No description provided for @signNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice'**
+  String get signNotice;
+
+  /// No description provided for @signRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route {route}'**
+  String signRoute(String route);
 
   /// No description provided for @m5SignsSlot.
   ///

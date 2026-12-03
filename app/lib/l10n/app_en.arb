@@ -132,6 +132,37 @@
   "settingsReminder": "Daily reminder",
   "settingsReminderTime": "Reminder time",
   "settingsReminderBlocked": "Notifications are off for Kiyo",
+  "homeLetterSet": "Letters {number}",
+  "@homeLetterSet": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "homeLetters": "{count, plural, =1{1 letter} other{{count} letters}}",
+  "@homeLetters": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "lettersLearned": "{count, plural, =1{1 letter learned} other{{count} letters learned}}",
+  "@lettersLearned": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "m5LettersSlot": "",
+  "practicePickLetter": "What sound does this letter make?",
+  "practiceReadSign": "What does the sign say?",
+  "signBus": "Bus board",
+  "signStreet": "Street name board",
+  "signShop": "Shop sign",
+  "signOffice": "Office board",
+  "signNotice": "Notice",
+  "signRoute": "Route {route}",
+  "@signRoute": {
+    "placeholders": {
+      "route": {"type": "String"}
+    }
+  },
   "m5SignsSlot": ""
 }
