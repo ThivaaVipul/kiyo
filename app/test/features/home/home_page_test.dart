@@ -48,10 +48,10 @@ void main() {
   testWidgets('a new learner sees lesson 1 open and the rest locked', (tester) async {
     final screens = await show(tester);
     final stops = (await pathOf(screens)).length;
-    expect(nodes(tester, offstage: true), [
-      CourseNodeState.current,
-      for (var i = 1; i < stops; i++) CourseNodeState.locked,
-    ]);
+    // Home builds a unit's stretch of the path as it scrolls into view: compare the stops it has built.
+    final built = nodes(tester, offstage: true);
+    expect(built, isNotEmpty);
+    expect(built, [CourseNodeState.current, for (var i = 1; i < stops; i++) CourseNodeState.locked].take(built.length));
     final card = find.byType(CourseCallout);
     expect(find.descendant(of: card, matching: find.text(tamil.homeLesson(1))), findsOneWidget);
     expect(find.text(tamil.unitFirstWords), findsOneWidget);
@@ -69,11 +69,16 @@ void main() {
       await finishLesson(screens.progress, id);
     }
     await tester.pumpAndSettle();
-    expect(nodes(tester, offstage: true), [
-      for (var i = 0; i < at; i++) CourseNodeState.done,
-      CourseNodeState.current,
-      for (var i = at + 1; i < path.length; i++) CourseNodeState.locked,
-    ]);
+    final built = nodes(tester, offstage: true);
+    expect(built.length, greaterThan(at));
+    expect(
+      built,
+      [
+        for (var i = 0; i < at; i++) CourseNodeState.done,
+        CourseNodeState.current,
+        for (var i = at + 1; i < path.length; i++) CourseNodeState.locked,
+      ].take(built.length),
+    );
     final card = find.byType(CourseCallout);
     expect(find.descendant(of: card, matching: find.text(tamil.homeLesson(2))), findsOneWidget);
 

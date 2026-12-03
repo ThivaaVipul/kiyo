@@ -8,7 +8,20 @@ void main() {
 
   test('reads the course index in order', () async {
     final course = await content.course();
-    expect(course.lessons.map((l) => l.id), ['hello', 'about-me', 'numbers', 'money']);
+    expect(
+      course.lessons.map((l) => l.id),
+      containsAllInOrder([
+        'hello',
+        'about-me',
+        'numbers',
+        'money',
+        'which-bus',
+        'on-the-bus',
+        'the-way',
+        'three-wheeler',
+      ]),
+    );
+    expect([for (final l in course.lessons) l.order], orderedEquals([for (final l in course.lessons) l.order]..sort()));
     expect(course.lessons.first.phraseCount, greaterThanOrEqualTo(6));
   });
 

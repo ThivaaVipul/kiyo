@@ -54,7 +54,7 @@ void main() {
 
   test('a new learner has lesson 1 open and the rest locked', () async {
     final state = await ready(cubit(FakeProgressStore()));
-    expect(state.lessons.map((l) => l.id), ['hello', 'about-me', 'numbers', 'money']);
+    expect(state.lessons.map((l) => l.id), [for (final entry in (await content.course()).lessons) entry.id]);
     expect(state.stops.map((stop) => stop.id), [for (final item in (await content.course()).path) item.id]);
     expect(statuses(state), [LessonStatus.open, for (var i = 1; i < state.stops.length; i++) LessonStatus.locked]);
     expect(state.next, 0);
@@ -95,9 +95,19 @@ void main() {
 
   test('groups the path by unit, in course order, each letter set with the lesson before it', () async {
     final state = await ready(cubit(FakeProgressStore()));
-    expect(state.units, [
-      [for (var i = 0; i < state.stops.length; i++) i],
-    ]);
+    final course = await content.course();
+    final unitOf = {for (final lesson in course.lessons) lesson.id: lesson.unit};
+    final expected = <List<int>>[];
+    String? unit;
+    for (final (i, item) in course.path.indexed) {
+      // A letter set keeps the unit of the lesson before it.
+      final here = unitOf[item.id] ?? unit;
+      if (here != unit) expected.add([]);
+      unit = here;
+      expected.last.add(i);
+    }
+    expect(state.units, expected);
+    expect(state.units.length, greaterThanOrEqualTo(2), reason: 'First words, then Getting around');
   });
 
   test('reloads after every progress change', () async {
