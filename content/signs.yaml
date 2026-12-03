@@ -1,0 +1,30 @@
+# The boards Read the sign draws, each showing one sign word from letters.yaml. A word without a
+# board here is shown on a notice board. The shapes and colours of each kind are the app's.
+# `extra` is a second line some boards carry: a bus's route number.
+# Format: docs/ARCHITECTURE.md (Letters and signs).
+signs:
+  # Bus boards: the destination, with the route number where it is well known.
+  - {id: bus-matara, kind: bus, word: letters-1.mathara, extra: "2"}
+  - {id: bus-kataragama, kind: bus, word: letters-1.katharagama}
+  - {id: bus-kandy, kind: bus, word: letters-2.mahanuwara, extra: "1"}
+  - {id: bus-jaffna, kind: bus, word: letters-2.yapanaya, extra: "87"}
+  - {id: bus-galle, kind: bus, word: letters-3.galla, extra: "2"}
+  - {id: bus-negombo, kind: bus, word: letters-4.migamuwa, extra: "240"}
+  - {id: bus-colombo, kind: bus, word: letters-5.kolamba, extra: "1"}
+  - {id: bus-kurunegala, kind: bus, word: letters-7.kurunegala}
+  - {id: bus-batticaloa, kind: bus, word: letters-7.madakalapuwa}
+  - {id: bus-trincomalee, kind: bus, word: letters-9.thrikunamalaya, extra: "49"}
+
+  # Street, office and shop boards.
+  - {id: street-bus-stop, kind: street, word: letters-6.bas-nawathuma}
+  - {id: office-hospital, kind: office, word: letters-4.rohala}
+  - {id: office-police, kind: office, word: letters-4.polisiya}
+  - {id: office-post, kind: office, word: letters-6.thapal-karyalaya}
+  - {id: office-station, kind: office, word: letters-9.dumriya-sthanaya}
+  - {id: shop-market, kind: shop, word: letters-5.welandapola}
+  - {id: shop-bank, kind: shop, word: letters-6.bankuwa}
+
+  # Notices.
+  - {id: notice-toilet, kind: notice, word: letters-6.wasikiliya}
+  - {id: notice-exit, kind: notice, word: letters-7.pitawima}
+  - {id: notice-entrance, kind: notice, word: letters-8.athulwima}

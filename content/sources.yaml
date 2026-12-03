@@ -28,3 +28,13 @@ sources:
     url: "https://www.maduraonline.com/"
     licence: "All rights reserved; used only to check."
     good_for: "English to Sinhala word lists and spelling variants. Leans literary."
+  wikipedia:
+    name: "Sinhala and Tamil Wikipedia"
+    url: "https://si.wikipedia.org/"
+    licence: "CC BY-SA 4.0; used to check, nothing copied."
+    good_for: "Town names as Sinhala and Tamil write them (each town's article, in both languages), and how often a written spelling is used (search counts)."
+  openstreetmap:
+    name: "OpenStreetMap, Sinhala names of places in Sri Lanka"
+    url: "https://www.openstreetmap.org/"
+    licence: "ODbL 1.0; looked up to check, nothing copied."
+    good_for: "How boards write a word: the Sinhala names of post offices, hospitals, banks, schools and temples as they were mapped."
