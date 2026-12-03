@@ -1,0 +1,60 @@
+# Lesson 8: a three-wheeler ride: where to, agreeing the fare first, and directions on the way. Sunil drives.
+id: three-wheeler
+unit: getting-around
+title: {ta: "முச்சக்கர வண்டி", en: "Three-wheeler"}
+scene: street
+dialogue:
+  - {speaker: sunil, phrase: three-wheeler.koheda-yanne}
+  - {speaker: kavya, phrase: three-wheeler.station-ekata}
+  - {speaker: kavya, phrase: three-wheeler.kiyak-wenawada}
+  - {speaker: sunil, phrase: three-wheeler.thunsiyayi}
+  - {speaker: kavya, phrase: money.ganan-wadiyi}
+  - {speaker: kavya, phrase: three-wheeler.desiyak-dennam}
+  - {speaker: sunil, phrase: three-wheeler.hari-yamu}
+phrases:
+  - id: three-wheeler.koheda-yanne
+    si: කොහෙද යන්නේ?
+    ta: எங்கே போக வேண்டும்?
+    en: "Where to?"
+    tip:
+      ta: "நீங்கள் எங்கே போகிறீர்கள் என்றும் இதற்குப் பொருள்."
+      en: "It also simply means where are you going."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: three-wheeler.station-ekata
+    si: ස්ටේෂන් එකට
+    ta: ஸ்டேஷனுக்கு
+    en: "To the station"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: three-wheeler.kiyak-wenawada
+    si: කීයක් වෙනවද?
+    ta: எவ்வளவு ஆகும்?
+    en: "How much will it be?"
+    tip:
+      ta: "பெரும்பாலான முச்சக்கர வண்டிகளில் மீட்டர் இல்லை, எனவே ஏறும் முன் கட்டணத்தைக் கேளுங்கள்."
+      en: "Most three-wheelers have no meter, so agree the fare before you get in."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: three-wheeler.thunsiyayi
+    si: රුපියල් තුන්සීයයි
+    ta: முந்நூறு ரூபாய்
+    en: "It's three hundred rupees"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: three-wheeler.desiyak-dennam
+    si: රුපියල් දෙසීයක් දෙන්නම්
+    ta: இருநூறு ரூபாய் தருகிறேன்
+    en: "I'll give two hundred rupees"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: three-wheeler.hari-yamu
+    si: හරි, යමු
+    ta: சரி, போவோம்
+    en: "Okay, let's go"
+    checked: [opensubtitles, google-translate]
+  - id: three-wheeler.hemin-yanna
+    si: ටිකක් හෙමින් යන්න
+    ta: கொஞ்சம் மெதுவாகப் போங்கள்
+    en: "Please go a bit slower"
+    checked: [opensubtitles, google-translate]
+  - id: three-wheeler.wamata-harawanna
+    si: මෙතනින් වමට හරවන්න
+    ta: இங்கே இடது பக்கம் திருப்புங்கள்
+    en: "Turn left here"
+    checked: [opensubtitles, google-translate]
