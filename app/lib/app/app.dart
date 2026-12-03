@@ -12,6 +12,7 @@ import 'package:kiyo/core/progress/progress_store.dart';
 import 'package:kiyo/core/reminder/reminder.dart';
 import 'package:kiyo/core/report/report_mistake.dart';
 import 'package:kiyo/core/settings/settings_store.dart';
+import 'package:kiyo/core/speech/speech_check.dart';
 import 'package:kiyo/core/update/apk_downloads.dart';
 import 'package:kiyo/core/update/apk_installer.dart';
 import 'package:kiyo/core/update/updates.dart';
@@ -38,6 +39,7 @@ class KiyoApp extends StatefulWidget {
     required this.clips,
     required this.feedback,
     required this.reminder,
+    required this.speech,
     this.reporter = const MistakeReporter(),
     this.installed = installedBuild,
     this.updatesOn = false,
@@ -52,6 +54,7 @@ class KiyoApp extends StatefulWidget {
   final ClipPlayer clips;
   final FeedbackPlayer feedback;
   final Reminder reminder;
+  final SpeechCheck speech;
   final MistakeReporter reporter;
   final int installed;
 
@@ -134,6 +137,7 @@ class _KiyoAppState extends State<KiyoApp> {
         RepositoryProvider<FeedbackPlayer>.value(value: widget.feedback),
         RepositoryProvider<Reminder>.value(value: widget.reminder),
         RepositoryProvider<MistakeReporter>.value(value: widget.reporter),
+        RepositoryProvider<SpeechCheck>.value(value: widget.speech),
       ],
       child: MultiBlocProvider(
         providers: [

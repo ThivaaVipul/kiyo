@@ -149,6 +149,8 @@ void main() {
                 PickLetter(:final answer) ||
                 ReadSign(:final answer):
               await tapKey('option-$at-$answer');
+            case SayPhrase():
+              throw StateError('speaking is off in this test');
           }
           await tapKey('check');
           await tester.pumpAndSettle();

@@ -138,4 +138,9 @@ abstract final class Motion {
   static const Curve unlockGlowCurve = Curves.easeOutCubic;
   static const unlockSparkle = Duration(milliseconds: 620);
   static const unlockTotal = Duration(milliseconds: 1400);
+
+  // Listen (Speak and check): while the microphone listens, a ring around it breathes and swells with the voice.
+  static const listenBreath = Duration(milliseconds: 1400);
+  static const listenFollow = Duration(milliseconds: 120);
+  static const Curve listenCurve = Curves.easeOut;
 }

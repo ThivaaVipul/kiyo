@@ -162,5 +162,17 @@
     "placeholders": {
       "route": {"type": "String"}
     }
-  }
+  },
+  "practiceSay": "Say this",
+  "practiceSayTap": "Tap to speak",
+  "practiceSayStop": "Stop",
+  "practiceSayListening": "Listening...",
+  "practiceSayAgain": "Not quite. Try again.",
+  "practiceSayNothing": "Didn't catch that. Try again.",
+  "practiceSayGoogle": "Your voice goes to Google to be checked.",
+  "practiceSaySkip": "Can't speak now",
+  "practiceSayMissed": "Keep practising",
+  "practiceSayOffline": "No connection, so no speaking this time",
+  "practiceSayOff": "Speaking practice is off. Settings can turn it back on.",
+  "settingsSpeaking": "Speaking practice"
 }

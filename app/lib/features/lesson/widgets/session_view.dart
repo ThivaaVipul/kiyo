@@ -60,8 +60,27 @@ class _SessionViewState extends State<SessionView> {
     super.dispose();
   }
 
+  /// Says why the session stopped asking Say questions, unless the learner chose to.
+  void _speakingEnded(BuildContext context, SpeakEnd? end) {
+    final l = AppLocalizations.of(context);
+    final note = switch (end) {
+      SpeakEnd.offline => l.practiceSayOffline,
+      SpeakEnd.off => l.practiceSayOff,
+      SpeakEnd.skipped || null => null,
+    };
+    if (note != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(note)));
+  }
+
   @override
   Widget build(BuildContext context) {
+    return BlocListener<SessionCubit, SessionState>(
+      listenWhen: (before, now) => before.speakEnd != now.speakEnd,
+      listener: (context, state) => _speakingEnded(context, state.speakEnd),
+      child: _session(context),
+    );
+  }
+
+  Widget _session(BuildContext context) {
     return BlocConsumer<SessionCubit, SessionState>(
       listenWhen: (before, now) => before.talk?.take != now.talk?.take,
       listener: (context, state) {

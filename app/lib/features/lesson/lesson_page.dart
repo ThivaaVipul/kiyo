@@ -5,11 +5,12 @@ import 'package:kiyo/core/audio/clip_player.dart';
 import 'package:kiyo/core/content/content.dart';
 import 'package:kiyo/core/feedback/feedback.dart';
 import 'package:kiyo/core/progress/progress_store.dart';
+import 'package:kiyo/core/speech/speech_check.dart';
 import 'package:kiyo/features/lesson/cubit/session_cubit.dart';
 import 'package:kiyo/features/lesson/widgets/session_view.dart';
 
 /// A lesson session: dialogue, phrase cards, practice, done. Needs the [ContentRepository],
-/// [ProgressStore], [ClipPlayer], [FeedbackPlayer] and MistakeReporter above it.
+/// [ProgressStore], [ClipPlayer], [FeedbackPlayer], [SpeechCheck] and MistakeReporter above it.
 class LessonPage extends StatelessWidget {
   const LessonPage({super.key, required this.lessonId});
 
@@ -23,6 +24,7 @@ class LessonPage extends StatelessWidget {
       progress: context.read<ProgressStore>(),
       player: context.read<ClipPlayer>(),
       feedback: context.read<FeedbackPlayer>(),
+      speech: context.read<SpeechCheck>(),
     )..start(),
     child: const SessionView(),
   );

@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Updates from GitHub Releases. Speak and check adds the microphone in M6. -->
+    <!-- Updates from GitHub Releases, and Speak and check, which sends the learner's voice to Google's recognizer. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Speak and check: asked for at the first try, after a line saying where the voice goes. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- The in-app update hands a downloaded release to Android's installer (GitHub build; Play updates itself). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- The daily reminder: asked for on Android 13 and later, and set again after a restart. -->
@@ -72,6 +74,10 @@
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
+        </intent>
+        <!-- Speak and check: without this Android 11 and later hide the speech recognizer from Kiyo. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

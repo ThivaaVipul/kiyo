@@ -11,6 +11,12 @@ void main() {
       .map((m) => m.group(0)!)
       .firstWhere((block) => block.contains('android:name=".UpdateFileProvider"'), orElse: () => '');
 
+  test('Speak and check may use the microphone and see the speech recognizer', () {
+    expect(manifest, contains('<uses-permission android:name="android.permission.RECORD_AUDIO" />'));
+    final queries = RegExp(r'<queries>(.*?)</queries>', dotAll: true).firstMatch(manifest)?.group(1) ?? '';
+    expect(queries, contains('<action android:name="android.speech.RecognitionService"/>'));
+  });
+
   test('the app may hand an APK to the installer', () {
     expect(manifest, contains('<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />'));
   });

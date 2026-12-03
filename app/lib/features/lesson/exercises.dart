@@ -16,6 +16,9 @@ const optionCount = 4;
 /// The most Read the sign questions a lesson mixes in, on words of the letter sets the learner has finished.
 const lessonSigns = 2;
 
+/// The most Say questions a lesson mixes in, when Speak and check is offered.
+const lessonSays = 2;
+
 final _space = RegExp(r'\s+');
 final _trailing = RegExp(r'\p{P}+$', unicode: true);
 
@@ -245,6 +248,15 @@ final class ReadSign extends Exercise {
   List<Object?> get props => [...super.props, sign, options, answer];
 }
 
+/// Speak and check: the learner says [phrase], which [speaker] can say first, and the phone's recognizer checks it.
+/// Practice only: a miss never rates the phrase, and the question is never asked again.
+final class SayPhrase extends Exercise {
+  const SayPhrase({required super.phrase, required super.speaker, required super.clip}) : super(retry: false);
+
+  @override
+  SayPhrase again(Random random) => this;
+}
+
 /// Who says [phrase] in [lesson]'s practice, and the clip in their voice: whoever says it in the
 /// dialogue, so the learner hears the voice they met it in, otherwise the narrator.
 (String, Clip?) voiceOf(Lesson lesson, Phrase phrase) {
@@ -289,13 +301,15 @@ List<(Line, Line)> replyPairs(Lesson lesson, Map<String, Phrase> known) {
 /// the sentence and listen and reply in turns until it holds about [practiceTarget], each after the
 /// picks it draws on. Distractors come from this lesson first, then [earlier] lessons. Up to [lessonSigns]
 /// words of the [finished] letter sets are read off their [signs] among them, the course's [others] sets
-/// filling up their options when the finished words are too few.
+/// filling up their options when the finished words are too few. With [speak], up to [lessonSays] phrases of
+/// two or more words are to be said too.
 List<Exercise> lessonPractice(
   Lesson lesson, {
   List<Lesson> earlier = const [],
   List<LetterSet> finished = const [],
   List<LetterSet> others = const [],
   List<Sign> signs = const [],
+  bool speak = false,
   required Random random,
 }) {
   final older = [for (final before in earlier) ...before.phrases];
@@ -326,7 +340,27 @@ List<Exercise> lessonPractice(
   for (final read in _signReads(lesson, finished, others, signs, random)) {
     extras.insert(random.nextInt(extras.length + 1), read);
   }
+  // Last of all, so the rest is the same whether or not the phone can listen.
+  if (speak) {
+    for (final say in _says(lesson, random)) {
+      extras.insert(random.nextInt(extras.length + 1), say);
+    }
+  }
   return _arrange(picks, extras);
+}
+
+/// Up to [lessonSays] of [lesson]'s phrases of two or more words, each said first in the voice it was met in.
+List<SayPhrase> _says(Lesson lesson, Random random) {
+  final sentences = [
+    for (final phrase in lesson.phrases)
+      if (sentenceWords(phrase.si).length > 1) phrase,
+  ]..shuffle(random);
+  SayPhrase say(Phrase phrase) {
+    final (speaker, clip) = voiceOf(lesson, phrase);
+    return SayPhrase(phrase: phrase, speaker: speaker, clip: clip);
+  }
+
+  return [for (final phrase in sentences.take(lessonSays)) say(phrase)];
 }
 
 /// A review's practice: one question per due phrase in the order given. A lesson's phrase is listen and

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiyo/core/content/content.dart';
 import 'package:kiyo/core/feedback/feedback.dart';
 import 'package:kiyo/core/progress/progress_store.dart';
+import 'package:kiyo/core/speech/speech_check.dart';
 import 'package:kiyo/features/lesson/cubit/session_cubit.dart';
 import 'package:kiyo/features/lesson/exercises.dart';
 
@@ -715,6 +716,220 @@ void main() {
       final cubit = lessonAfterSets('about-me');
       await cubit.start();
       expect(cubit.state.exercises.whereType<ReadSign>(), isEmpty);
+      await cubit.close();
+    });
+  });
+
+  group('speak and check', () {
+    SessionCubit spoken(SpeechCheck? speech, {String id = 'hello', int seed = 1}) => SessionCubit.lesson(
+      lessonId: id,
+      content: content,
+      progress: progress,
+      player: player,
+      feedback: feedback,
+      speech: speech,
+      now: () => today,
+      seed: seed,
+    );
+
+    // Answers right until the question is a Say question.
+    Future<SayPhrase> reachSay(SessionCubit cubit) async {
+      await skipToPractice(cubit);
+      while (cubit.state.current is! SayPhrase) {
+        await answer(cubit, right: true);
+        await cubit.next();
+      }
+      return cubit.state.current as SayPhrase;
+    }
+
+    int saysAfter(SessionState state) => state.exercises.skip(state.exercise + 1).whereType<SayPhrase>().length;
+
+    test('asks no Say question unless the check is offered', () async {
+      for (final speech in [FakeSpeechCheck(offer: false), null]) {
+        final cubit = spoken(speech);
+        await cubit.start();
+        expect(cubit.state.exercises.whereType<SayPhrase>(), isEmpty);
+        await cubit.close();
+      }
+    });
+
+    test('asks them when it is, knowing whether the microphone is allowed yet', () async {
+      for (final allow in [true, false]) {
+        final cubit = spoken(FakeSpeechCheck(allow: allow));
+        await cubit.start();
+        expect(cubit.state.exercises.whereType<SayPhrase>(), isNotEmpty);
+        expect(cubit.state.micAllowed, allow);
+        await cubit.close();
+      }
+    });
+
+    test('a right try rates the phrase good and gives the verdict', () async {
+      final speech = FakeSpeechCheck(allow: false);
+      final cubit = spoken(speech);
+      await cubit.start();
+      final say = await reachSay(cubit);
+      // Played as the question came up, so the learner hears it first.
+      expect(player.played.last.$1, say.clip);
+      speech.hearings.add(Heard(['?', say.phrase.si]));
+      final done = cubit.state.stepsDone;
+      final rights = plays(Cue.right);
+      await cubit.speak();
+      await settle();
+      expect(cubit.state.right, isTrue);
+      expect(cubit.state.listening, isFalse);
+      expect(cubit.state.micAllowed, isTrue);
+      expect(cubit.state.stepsDone, done + 1);
+      expect(progress.answers.last, (say.phrase.id, Rating.good));
+      expect(plays(Cue.right), rights + 1);
+      await cubit.close();
+    });
+
+    test('a miss asks again; the third ends the question unrated, and it never comes back', () async {
+      final speech = FakeSpeechCheck(
+        hearings: [
+          for (var i = 0; i < 3; i++) const Heard(['x']),
+        ],
+      );
+      final cubit = spoken(speech);
+      await cubit.start();
+      await reachSay(cubit);
+      final count = cubit.state.exercises.length;
+      final answers = progress.answers.length;
+      final wrongs = plays(Cue.wrong);
+      for (var tries = 1; tries < SessionCubit.sayTries; tries++) {
+        await cubit.speak();
+        expect(cubit.state.hint, SayHint.again);
+        expect(cubit.state.tries, tries);
+        expect(cubit.state.right, isNull);
+      }
+      await cubit.speak();
+      await settle();
+      expect(cubit.state.right, isFalse);
+      expect(cubit.state.hint, isNull);
+      expect(cubit.state.exercises, hasLength(count));
+      expect(progress.answers, hasLength(answers));
+      expect(plays(Cue.wrong), wrongs + 1);
+      await cubit.next();
+      expect(cubit.state.tries, 0);
+      await cubit.close();
+    });
+
+    test('hearing nothing is not a try', () async {
+      final cubit = spoken(FakeSpeechCheck(allow: false, hearings: [const HeardNothing()]));
+      await cubit.start();
+      await reachSay(cubit);
+      await cubit.speak();
+      expect(cubit.state.hint, SayHint.nothing);
+      expect(cubit.state.tries, 0);
+      expect(cubit.state.right, isNull);
+      expect(cubit.state.listening, isFalse);
+      expect(cubit.state.micAllowed, isTrue);
+      await cubit.close();
+    });
+
+    test('a tap while listening stops and judges what was heard, and nothing plays meanwhile', () async {
+      final speech = FakeSpeechCheck(hold: true);
+      final cubit = spoken(speech);
+      await cubit.start();
+      final say = await reachSay(cubit);
+      speech.hearings.add(Heard([say.phrase.si]));
+      final listening = cubit.speak();
+      await settle();
+      expect(cubit.state.listening, isTrue);
+      expect(cubit.state.talk, isNull);
+      expect(cubit.level.value, FakeSpeechCheck.level);
+      final played = player.played.length;
+      cubit.play();
+      expect(player.played, hasLength(played));
+      await cubit.speak();
+      await listening;
+      expect(speech.stops, 1);
+      expect(cubit.state.right, isTrue);
+      expect(cubit.level.value, 0);
+      await cubit.close();
+    });
+
+    test('no connection passes the Say questions left, unrated, and the progress still fills', () async {
+      final speech = FakeSpeechCheck(hearings: [const SpeechOffline()]);
+      final cubit = spoken(speech);
+      await cubit.start();
+      final say = await reachSay(cubit);
+      final steps = cubit.state.steps;
+      final left = saysAfter(cubit.state);
+      final answers = progress.answers.length;
+      await cubit.speak();
+      expect(cubit.state.speakEnd, SpeakEnd.offline);
+      expect(cubit.state.steps, steps - left);
+      expect(speech.turnedOff, isFalse);
+      expect(progress.answers, hasLength(answers));
+      while (cubit.state.stage == SessionStage.practice) {
+        expect(cubit.state.current, isNot(isA<SayPhrase>()));
+        await answer(cubit, right: true);
+        await cubit.next();
+      }
+      expect(cubit.state.stage, SessionStage.done);
+      expect(cubit.state.progress, 1);
+      expect(progress.answers.where((answer) => answer.$1 == say.phrase.id), hasLength(1), reason: 'its pick only');
+      await cubit.close();
+    });
+
+    test('a refused microphone, or no recognizer for Sinhala, turns speaking off', () async {
+      for (final refusal in [const SpeechDenied(), const SpeechUnavailable()]) {
+        final speech = FakeSpeechCheck(allow: false, hearings: [refusal]);
+        final cubit = spoken(speech);
+        await cubit.start();
+        await reachSay(cubit);
+        await cubit.speak();
+        expect(speech.turnedOff, isTrue);
+        expect(cubit.state.speakEnd, SpeakEnd.off);
+        expect(cubit.state.stage == SessionStage.done || cubit.state.current is! SayPhrase, isTrue);
+        await cubit.close();
+      }
+    });
+
+    test("can't speak now passes the Say questions left, cancelling a try under way", () async {
+      final speech = FakeSpeechCheck(hold: true);
+      final cubit = spoken(speech);
+      await cubit.start();
+      await reachSay(cubit);
+      final at = cubit.state.exercise;
+      final answers = progress.answers.length;
+      final listening = cubit.speak();
+      await settle();
+      await cubit.skipSpeaking();
+      await listening;
+      expect(speech.cancels, 1);
+      expect(cubit.state.speakEnd, SpeakEnd.skipped);
+      expect(cubit.state.listening, isFalse);
+      expect(cubit.state.exercise, greaterThan(at));
+      expect(progress.answers, hasLength(answers));
+      await cubit.close();
+    });
+
+    test('Say questions never lower the first rating of the phrases they ask', () async {
+      final speech = FakeSpeechCheck(
+        hearings: [
+          for (var i = 0; i < 2 * SessionCubit.sayTries; i++) const Heard(['x']),
+        ],
+      );
+      final cubit = spoken(speech);
+      await cubit.start();
+      await skipToPractice(cubit);
+      final said = cubit.state.exercises.whereType<SayPhrase>().map((say) => say.phrase.id).toList();
+      expect(said, isNotEmpty);
+      while (cubit.state.stage == SessionStage.practice) {
+        if (cubit.state.current is SayPhrase) {
+          while (cubit.state.right == null) {
+            await cubit.speak();
+          }
+        } else {
+          await answer(cubit, right: true);
+        }
+        await cubit.next();
+      }
+      for (final id in said) {
+        expect(progress.due[id], today.add(FakeProgressStore.waits[Rating.good]!), reason: id);
+      }
       await cubit.close();
     });
   });

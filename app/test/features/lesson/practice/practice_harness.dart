@@ -20,10 +20,13 @@ import '../session_helpers.dart';
 /// A real session over the packed lessons, with in-memory progress, a fake clip player and feedback
 /// sounds that only count their plays.
 class Practice {
-  Practice({this.lesson = 'hello', this.seed = 1});
+  Practice({this.lesson = 'hello', this.seed = 1, this.speech});
 
   final String lesson;
   final int seed;
+
+  /// Speak and check, for practice with Say questions; none without it.
+  final FakeSpeechCheck? speech;
   final progress = FakeProgressStore();
   final clips = FakeClipPlayer();
   final sounds = <FakeSound>[];
@@ -41,6 +44,7 @@ class Practice {
         return sound;
       },
     ),
+    speech: speech,
     now: () => DateTime(2026, 12, 2, 9),
     seed: seed,
   );

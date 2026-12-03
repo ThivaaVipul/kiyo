@@ -365,11 +365,18 @@ class _TailPainter extends CustomPainter {
 /// The main button at the foot of a stage, clear of the system bar. With [onBack], a round Back button
 /// sits to its left, as tall as it.
 class FootButton extends StatelessWidget {
-  const FootButton({super.key, required this.label, required this.onPressed, this.onBack});
+  const FootButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.onBack,
+    this.tone = KiyoButtonTone.teal,
+  });
 
   final String label;
   final VoidCallback? onPressed;
   final VoidCallback? onBack;
+  final KiyoButtonTone tone;
 
   @override
   Widget build(BuildContext context) {
@@ -408,7 +415,7 @@ class FootButton extends StatelessWidget {
               child: back,
             ),
           Expanded(
-            child: KiyoButton(label: label, onPressed: onPressed),
+            child: KiyoButton(label: label, tone: tone, onPressed: onPressed),
           ),
         ],
       ),

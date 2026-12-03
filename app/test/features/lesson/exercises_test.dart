@@ -715,4 +715,45 @@ void main() {
       expect(after([first]).map((read) => read.options.length), everyElement(2));
     });
   });
+
+  group('speak and check', () {
+    List<Exercise> spoken(int i, {int seed = 1}) =>
+        lessonPractice(course[i], earlier: course.sublist(0, i), speak: true, random: Random(seed));
+
+    test('asks up to two phrases of two or more words to be said, after their picks, in the voice met', () {
+      for (final (i, lesson) in course.indexed) {
+        final sentences = lesson.phrases.where((phrase) => sentenceWords(phrase.si).length > 1).length;
+        for (var seed = 1; seed <= 20; seed++) {
+          final practice = spoken(i, seed: seed);
+          final says = practice.whereType<SayPhrase>().toList();
+          expect(says, hasLength(min(lessonSays, sentences)), reason: '${lesson.id} seed $seed');
+          expect(says.map((say) => say.phrase.id).toSet(), hasLength(says.length));
+          for (final say in says) {
+            expect(sentenceWords(say.phrase.si).length, greaterThan(1));
+            expect(say.retry, isFalse);
+            expect(say.again(Random(seed)), same(say), reason: 'never asked again');
+            final at = practice.indexOf(say);
+            final pick = practice.indexWhere((q) => q is PickMeaning && q.phrase.id == say.phrase.id);
+            expect(pick, lessThan(at), reason: '${lesson.id} seed $seed');
+            expect((say.speaker, say.clip), voiceOf(lesson, say.phrase));
+          }
+        }
+      }
+    });
+
+    test('leaves the rest of the practice as it was', () {
+      for (final i in course.indexed.map((entry) => entry.$1)) {
+        for (final seed in [1, 2, 3]) {
+          final mixed = spoken(i, seed: seed);
+          expect(mixed.where((question) => question is! SayPhrase), unorderedEquals(practiceOf(i, seed: seed)));
+          expect(mixed.first, isA<PickMeaning>());
+        }
+      }
+    });
+
+    test('asks nothing of a lesson of single words', () {
+      final at = course.indexWhere((lesson) => lesson.id == 'numbers');
+      expect(spoken(at).whereType<SayPhrase>(), isEmpty);
+    });
+  });
 }

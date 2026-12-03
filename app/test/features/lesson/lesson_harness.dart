@@ -12,6 +12,7 @@ import 'package:kiyo/core/feedback/feedback.dart';
 import 'package:kiyo/core/progress/progress_store.dart';
 import 'package:kiyo/core/report/report_mistake.dart';
 import 'package:kiyo/core/settings/settings_store.dart';
+import 'package:kiyo/core/speech/speech_check.dart';
 import 'package:kiyo/features/lesson/cubit/session_cubit.dart';
 import 'package:kiyo/features/lesson/widgets/cast.dart';
 import 'package:kiyo/features/lesson/widgets/session_view.dart';
@@ -23,14 +24,16 @@ import '../../support/fakes.dart';
 
 /// Everything a session reads from the widget tree, as fakes, with the packed lessons.
 class SessionDeps {
-  SessionDeps({required this.content, this.reporter = const MistakeReporter(to: '')})
-    : settings = FakeSettingsStore(sound: false, vibration: false) {
+  SessionDeps({required this.content, this.reporter = const MistakeReporter(to: ''), FakeSpeechCheck? speech})
+    : settings = FakeSettingsStore(sound: false, vibration: false),
+      speech = speech ?? FakeSpeechCheck(offer: false) {
     feedback = FeedbackPlayer(settings: settings, newSound: FakeSound.new);
   }
 
   final ContentRepository content;
   final MistakeReporter reporter;
   final FakeSettingsStore settings;
+  final FakeSpeechCheck speech;
   final progress = FakeProgressStore();
   final player = FakeClipPlayer();
   late final FeedbackPlayer feedback;
@@ -43,6 +46,7 @@ class SessionDeps {
       RepositoryProvider<FeedbackPlayer>.value(value: feedback),
       RepositoryProvider<SettingsStore>.value(value: settings),
       RepositoryProvider<MistakeReporter>.value(value: reporter),
+      RepositoryProvider<SpeechCheck>.value(value: speech),
     ],
     child: child,
   );

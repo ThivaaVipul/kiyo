@@ -299,4 +299,40 @@ class AppLocalizationsTa extends AppLocalizations {
   String signRoute(String route) {
     return 'வழி இலக்கம் $route';
   }
+
+  @override
+  String get practiceSay => 'இதைச் சொல்லுங்கள்';
+
+  @override
+  String get practiceSayTap => 'தட்டிப் பேசுங்கள்';
+
+  @override
+  String get practiceSayStop => 'நிறுத்து';
+
+  @override
+  String get practiceSayListening => 'கேட்கிறது...';
+
+  @override
+  String get practiceSayAgain => 'சரியாக இல்லை. மீண்டும் சொல்லுங்கள்.';
+
+  @override
+  String get practiceSayNothing => 'கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.';
+
+  @override
+  String get practiceSayGoogle => 'சரிபார்க்க உங்கள் குரல் Google-க்குச் செல்லும்.';
+
+  @override
+  String get practiceSaySkip => 'இப்போது பேச முடியாது';
+
+  @override
+  String get practiceSayMissed => 'தொடர்ந்து பயிற்சி செய்யுங்கள்';
+
+  @override
+  String get practiceSayOffline => 'இணைப்பு இல்லை, இம்முறை பேசும் பயிற்சி இல்லை';
+
+  @override
+  String get practiceSayOff => 'பேசும் பயிற்சி அணைக்கப்பட்டது. அமைப்புகளில் மீண்டும் இயக்கலாம்.';
+
+  @override
+  String get settingsSpeaking => 'பேசும் பயிற்சி';
 }
