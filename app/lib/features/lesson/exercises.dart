@@ -13,9 +13,6 @@ const practiceMix = 2;
 /// The options a pick shows: the answer and three distractors.
 const optionCount = 4;
 
-/// The most Read the sign questions a lesson mixes in, on words of the letter sets the learner has finished.
-const lessonSigns = 2;
-
 /// The most Say questions a lesson mixes in, when Speak and check is offered.
 const lessonSays = 2;
 
@@ -299,16 +296,12 @@ List<(Line, Line)> replyPairs(Lesson lesson, Map<String, Phrase> known) {
 
 /// A lesson's practice, shuffled by [random]: listen and pick for every phrase it teaches, then build
 /// the sentence and listen and reply in turns until it holds about [practiceTarget], each after the
-/// picks it draws on. Distractors come from this lesson first, then [earlier] lessons. Up to [lessonSigns]
-/// words of the [finished] letter sets are read off their [signs] among them, the course's [others] sets
-/// filling up their options when the finished words are too few. With [speak], up to [lessonSays] phrases of
-/// two or more words are to be said too.
+/// picks it draws on. Distractors come from this lesson first, then [earlier] lessons. With [speak], up to
+/// [lessonSays] phrases of two or more words are to be said too. A lesson asks only about what it teaches: sign
+/// words come back in reviews and letter sets, never in lessons.
 List<Exercise> lessonPractice(
   Lesson lesson, {
   List<Lesson> earlier = const [],
-  List<LetterSet> finished = const [],
-  List<LetterSet> others = const [],
-  List<Sign> signs = const [],
   bool speak = false,
   required Random random,
 }) {
@@ -335,10 +328,6 @@ List<Exercise> lessonPractice(
   while (extras.length < wanted && (b < builds.length || r < replies.length)) {
     final build = r == replies.length || (b < builds.length && extras.length.isEven);
     extras.add(build ? _build(lesson, builds[b++], random) : replies[r++]);
-  }
-  // Drawn after the rest, so the lesson's own questions are the same whichever sets are finished.
-  for (final read in _signReads(lesson, finished, others, signs, random)) {
-    extras.insert(random.nextInt(extras.length + 1), read);
   }
   // Last of all, so the rest is the same whether or not the phone can listen.
   if (speak) {
@@ -491,38 +480,6 @@ ReadSign _read(Phrase word, _Pool pool, List<Sign> signs, (String, Clip?) voice,
     options: options,
     answer: answer,
   );
-}
-
-/// Up to [lessonSigns] words of the [finished] sets, read off their boards and said back by [lesson]'s
-/// narrator; wrong options come from the finished sets' words, then from the [others].
-List<ReadSign> _signReads(
-  Lesson lesson,
-  List<LetterSet> finished,
-  List<LetterSet> others,
-  List<Sign> signs,
-  Random random,
-) {
-  final words = [
-    for (final set in finished)
-      for (final word in set.words) (set, word),
-  ]..shuffle(random);
-  return [
-    for (final (set, word) in words.take(lessonSigns))
-      _read(
-        word,
-        (
-          own: set.words,
-          older: [
-            for (final other in finished)
-              if (other.id != set.id) ...other.words,
-          ],
-          spare: [for (final other in others) ...other.words],
-        ),
-        signs,
-        narrationOf(lesson, word),
-        random,
-      ),
-  ];
 }
 
 /// The options of a pick, shuffled, and where [answer] landed: [answer] and up to three distractors

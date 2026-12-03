@@ -209,7 +209,7 @@ The contract the M5 parts build to: the data in `content/`, what the tools pack,
 - **App models:** `LetterItem`, `LetterSet`, `Sign`, `PathItem`; `Course.path` and `Course.letterSets`; `ContentRepository.letterSet(id)` and `signs()`, and `phrase(id)` also finds a set's words.
 - **The course path:** Home draws the path's items in order, lessons and letter sets alike; each opens when the item before it is done (lesson 1 always open). A set's node shows its first letter instead of the play icon.
 - **A letter set session** (route `/letters/:id`): one card per letter (the Sinhala letter large, its Tamil letter, its English letters, a word of the set that uses it when there is one), then practice: a `PickLetter` for every letter (pick the Tamil letter, or the English letters in English), a `ReadSign` for every word (its board, or a notice board for a word without one; pick what it says), a miss coming back once; then done. Finishing it marks the set done (`completeLesson` with the set's id) and gives its words review cards, rated like a lesson's phrases.
-- **Read the sign elsewhere:** reviews ask a due sign word as a `ReadSign`; a lesson's practice adds up to two `ReadSign`s for words of finished sets.
+- **Read the sign elsewhere:** reviews ask a due sign word as a `ReadSign`. A lesson's practice asks only about its own phrases and dialogue (changed 2026-12-03: mixed-in sign words confused a learner replaying lesson 1).
 - **Exercise kinds:** `PickLetter` (its `phrase` is the letter as a phrase: `si` the letter, meaning its Tamil and English letters, no clip) and `ReadSign` (`phrase` the sign word, `sign` its board or null, the word's clip said back after a right answer). Both pick one of four options.
 
 ## Speak and check (M6)

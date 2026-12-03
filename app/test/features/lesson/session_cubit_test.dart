@@ -693,29 +693,17 @@ void main() {
       await cubit.close();
     });
 
-    test('a lesson after a finished set reads two of its words and rates them', () async {
+    test('a lesson after a finished set still asks only its own phrases, no signs', () async {
       final words = LettersFixture.wordsOf(LettersFixture.first);
       await progress.completeLesson(LettersFixture.first, words, today.subtract(const Duration(days: 3)));
       final cubit = lessonAfterSets('about-me');
       await cubit.start();
-      final reads = cubit.state.exercises.whereType<ReadSign>().toList();
-      expect(reads, hasLength(lessonSigns));
-      expect(reads.map((read) => read.phrase.id), everyElement(isIn(words)));
-      expect(reads.map((read) => read.options.length), everyElement(optionCount));
-      await finishAll(cubit);
-      for (final read in reads) {
-        expect(progress.answers, contains((read.phrase.id, Rating.good)));
-        expect(progress.due[read.phrase.id], today.add(FakeProgressStore.waits[Rating.good]!));
-      }
-      expect(progress.done, {LettersFixture.first, 'about-me'});
-      expect(cubit.state.learned, cubit.state.lesson!.phrases.length);
-      await cubit.close();
-    });
-
-    test('a lesson before any set is finished reads no signs', () async {
-      final cubit = lessonAfterSets('about-me');
-      await cubit.start();
+      final lesson = cubit.state.lesson!;
+      final own = {for (final phrase in lesson.phrases) phrase.id, for (final line in lesson.dialogue) line.phrase};
       expect(cubit.state.exercises.whereType<ReadSign>(), isEmpty);
+      expect(cubit.state.exercises.map((question) => question.phrase.id), everyElement(isIn(own)));
+      await finishAll(cubit);
+      expect(progress.answers.map((answer) => answer.$1), everyElement(isNot(isIn(words))));
       await cubit.close();
     });
   });

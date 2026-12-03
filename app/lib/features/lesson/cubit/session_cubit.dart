@@ -394,18 +394,8 @@ class SessionCubit extends Cubit<SessionState> {
           phrase: known[line.phrase] ?? await _content.phrase(line.phrase),
         ),
     ];
-    final (finished, others) = await _setsByDone(course);
-    final signs = finished.isEmpty ? const <Sign>[] : await _signs();
     final speak = await speaking;
-    final exercises = lessonPractice(
-      lesson,
-      earlier: earlier,
-      finished: finished,
-      others: others,
-      signs: signs,
-      speak: speak.offered,
-      random: _random,
-    );
+    final exercises = lessonPractice(lesson, earlier: earlier, speak: speak.offered, random: _random);
     if (isClosed) return;
     final ready = state.copyWith(
       lesson: lesson,
@@ -503,15 +493,6 @@ class SessionCubit extends Cubit<SessionState> {
     } on Exception {
       return none;
     }
-  }
-
-  /// The letter sets the learner has finished, whose words come back in lessons, and the others, which
-  /// fill up those words' options; both in path order, and none before a set is finished.
-  Future<(List<LetterSet>, List<LetterSet>)> _setsByDone(Course course) async {
-    final ids = _setIds(course);
-    final done = ids.isEmpty ? const <String>{} : await _progress.completedLessons();
-    if (!ids.any(done.contains)) return (const <LetterSet>[], const <LetterSet>[]);
-    return (await _loadSets(ids.where(done.contains)), await _loadSets(ids.where((id) => !done.contains(id))));
   }
 
   /// The letter sets [ids] that can be read.
