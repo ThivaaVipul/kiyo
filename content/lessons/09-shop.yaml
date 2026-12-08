@@ -1,0 +1,63 @@
+# Lesson 9: at the corner shop: asking whether they have something, buying it and paying. Sunil keeps the shop.
+id: shop
+unit: shops-and-food
+title: {ta: "கடையில்", en: "At the shop"}
+scene: shop
+dialogue:
+  - {speaker: kavya, phrase: shop.pan-thiyenawada}
+  - {speaker: sunil, phrase: shop.kiyak-onada}
+  - {speaker: kavya, phrase: shop.pan-gediyak}
+  - {speaker: sunil, phrase: shop.thawa-monawa-hari}
+  - {speaker: kavya, phrase: shop.wathura-bothalayak}
+  - {speaker: kavya, phrase: shop.ehcharayi}
+  - {speaker: sunil, phrase: three-wheeler.thunsiyayi}
+  - {speaker: kavya, phrase: shop.salli-menna}
+phrases:
+  - id: shop.pan-thiyenawada
+    si: පාන් තියෙනවද?
+    ta: பாண் இருக்கிறதா?
+    en: "Do you have bread?"
+    tip:
+      ta: "வேறு எதையும் கேட்க, பாண் இருந்த இடத்தில் அதன் பெயரைச் சொல்லுங்கள்."
+      en: "To ask for anything else, say its name in place of bread."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: shop.kiyak-onada
+    si: ඔව්, කීයක් ඕනද?
+    ta: ஆம், எத்தனை வேண்டும்?
+    en: "Yes, how many do you want?"
+    checked: [opensubtitles, google-translate]
+  - id: shop.iwarayi
+    si: නැහැ, ඉවරයි
+    ta: இல்லை, முடிந்துவிட்டது
+    en: "No, it's sold out"
+    checked: [opensubtitles, google-translate]
+  - id: shop.pan-gediyak
+    si: පාන් ගෙඩියක් දෙන්න
+    ta: ஒரு பாண் தாருங்கள்
+    en: "A loaf of bread, please"
+    checked: [opensubtitles, google-translate]
+  - id: shop.thawa-monawa-hari
+    si: තව මොනවා හරි ඕනද?
+    ta: வேறு ஏதாவது வேண்டுமா?
+    en: "Anything else?"
+    checked: [opensubtitles, google-translate]
+  - id: shop.wathura-bothalayak
+    si: වතුර බෝතලයක් දෙන්න
+    ta: ஒரு போத்தல் தண்ணீர் தாருங்கள்
+    en: "A bottle of water, please"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: shop.ehcharayi
+    si: එච්චරයි
+    ta: அவ்வளவுதான்
+    en: "That's all"
+    checked: [opensubtitles, google-translate]
+  - id: shop.bag-ekak
+    si: බෑග් එකක් දෙන්න පුළුවන්ද?
+    ta: ஒரு பை தர முடியுமா?
+    en: "Can I have a bag?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: shop.salli-menna
+    si: මෙන්න සල්ලි
+    ta: இதோ காசு
+    en: "Here's the money"
+    checked: [opensubtitles, google-translate]
