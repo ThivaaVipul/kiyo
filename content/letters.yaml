@@ -201,7 +201,7 @@ sets:
 
   - id: letters-9
     title: {ta: "கூட்டெழுத்துகள்", en: "Joined letters"}
-    after: letters-8
+    after: canteen
     letters: [ක්‍ර, ක්‍ය, ශ, ථ]
     words:
       - id: letters-9.thrikunamalaya

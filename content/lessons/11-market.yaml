@@ -1,0 +1,55 @@
+# Lesson 11: fruit and vegetables at the market: the price of a kilo, how fresh, half a kilo, all of it. Sunil sells.
+id: market
+unit: shops-and-food
+title: {ta: "சந்தையில்", en: "At the market"}
+scene: shop
+dialogue:
+  - {speaker: kavya, phrase: market.ada-genawada}
+  - {speaker: sunil, phrase: market.ada-ude-genawe}
+  - {speaker: kavya, phrase: money.meka-kiyada}
+  - {speaker: sunil, phrase: market.kilo-desiyayi}
+  - {speaker: kavya, phrase: market.kilo-bagayak}
+  - {speaker: kavya, phrase: market.dodam-thiyenawada}
+  - {speaker: sunil, phrase: market.ada-dodam-naha}
+  - {speaker: sunil, phrase: money.siyayi}
+phrases:
+  - id: market.elawalu-one
+    si: මට එළවළු ටිකක් ඕනේ
+    ta: எனக்குக் கொஞ்சம் மரக்கறி வேண்டும்
+    en: "I need some vegetables"
+    checked: [opensubtitles, google-translate]
+  - id: market.kilo-desiyayi
+    si: කිලෝ එකක් රුපියල් දෙසීයයි
+    ta: ஒரு கிலோ இருநூறு ரூபாய்
+    en: "Two hundred rupees a kilo"
+    checked: [opensubtitles, google-translate]
+  - id: market.ada-genawada
+    si: මේවා අද ගෙනාවද?
+    ta: இவை இன்று வந்தவையா?
+    en: "Did these come in today?"
+    checked: [opensubtitles, google-translate]
+  - id: market.ada-ude-genawe
+    si: ඔව්, අද උදේ ගෙනාවේ
+    ta: ஆம், இன்று காலையில்தான் கொண்டு வந்தது
+    en: "Yes, they came in this morning"
+    checked: [opensubtitles, google-translate]
+  - id: market.kilo-bagayak
+    si: කිලෝ බාගයක් දෙන්න
+    ta: அரைக் கிலோ தாருங்கள்
+    en: "Half a kilo, please"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: market.dodam-thiyenawada
+    si: දොඩම් තියෙනවද?
+    ta: தோடம்பழம் இருக்கிறதா?
+    en: "Do you have oranges?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: market.ada-dodam-naha
+    si: අද දොඩම් නැහැ
+    ta: இன்று தோடம்பழம் இல்லை
+    en: "No oranges today"
+    checked: [wikivoyage, google-translate]
+  - id: market.okkoma-kiyada
+    si: ඔක්කොම කීයද?
+    ta: எல்லாம் சேர்த்து எவ்வளவு?
+    en: "How much for all of it?"
+    checked: [opensubtitles, google-translate]

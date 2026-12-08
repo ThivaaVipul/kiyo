@@ -1,0 +1,71 @@
+# Lesson 10: lunch at the canteen: rice and curry without meat, how spicy it is, tea and the bill. Sunil serves.
+id: canteen
+unit: shops-and-food
+title: {ta: "சிற்றுண்டிச்சாலையில்", en: "At the canteen"}
+scene: canteen
+dialogue:
+  - {speaker: sunil, phrase: canteen.monawada-one}
+  - {speaker: kavya, phrase: canteen.bath-ekak}
+  - {speaker: kavya, phrase: canteen.mas-malu}
+  - {speaker: sunil, phrase: canteen.elawalu-witharayi}
+  - {speaker: kavya, phrase: canteen.kariya-sarada}
+  - {speaker: sunil, phrase: canteen.sarayi-eth-rasayi}
+  - {speaker: kavya, phrase: canteen.kiri-the}
+  - {speaker: kavya, phrase: canteen.sini-aduwen}
+phrases:
+  - id: canteen.monawada-one
+    si: මොනවද ඕනේ?
+    ta: என்ன வேண்டும்?
+    en: "What would you like?"
+    checked: [opensubtitles, google-translate]
+  - id: canteen.bath-ekak
+    si: බත් එකක් දෙන්න
+    ta: ஒரு சோறு தாருங்கள்
+    en: "One rice and curry, please"
+    tip:
+      ta: "இங்கே சோறு என்றால் சோறும் கறிகளும், வழக்கமான மதிய உணவு."
+      en: "Rice here means rice and curry, the usual lunch."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: canteen.mas-malu
+    si: මම මස් මාළු කන්නේ නැහැ
+    ta: நான் இறைச்சி, மீன் சாப்பிடுவதில்லை
+    en: "I don't eat meat or fish"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: canteen.elawalu-witharayi
+    si: මේක එළවළු විතරයි
+    ta: இதில் மரக்கறி மட்டும்தான்
+    en: "This one is just vegetables"
+    checked: [opensubtitles, google-translate]
+  - id: canteen.kariya-sarada
+    si: මේ කරිය සැරද?
+    ta: இந்தக் கறி உறைப்பா?
+    en: "Is this curry spicy?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: canteen.sarayi-eth-rasayi
+    si: ටිකක් සැරයි, ඒත් රසයි
+    ta: கொஞ்சம் உறைப்பு, ஆனால் சுவையானது
+    en: "A bit spicy, but tasty"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: canteen.kiri-the
+    si: කිරි තේ එකක් දෙන්න
+    ta: ஒரு பால் தேநீர் தாருங்கள்
+    en: "A milk tea, please"
+    tip:
+      ta: "பால் இல்லாத தேநீர் வேண்டுமானால், பிளேன் ரீ என்று கேளுங்கள்."
+      en: "For tea without milk, ask for a plain tea."
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: canteen.sini-aduwen
+    si: සීනි අඩුවෙන්
+    ta: சீனி குறைவாக
+    en: "With less sugar"
+    checked: [opensubtitles, google-translate]
+  - id: canteen.harima-rasayi
+    si: හරිම රසයි
+    ta: மிகவும் சுவையாக இருக்கிறது
+    en: "It's really tasty"
+    checked: [opensubtitles, google-translate]
+  - id: canteen.bila-genawada
+    si: බිල ගේනවද?
+    ta: பில்லைக் கொண்டு வருவீர்களா?
+    en: "Could you bring the bill?"
+    checked: [wikivoyage, google-translate]
