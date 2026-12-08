@@ -10,8 +10,8 @@ import 'package:kiyo/ui/mic_button.dart';
 import 'package:kiyo/ui/whole_word_text.dart';
 
 /// Speak and check: the speaker says the phrase, shown over its helper letters and meaning, and the learner says it
-/// into the microphone. The line under the button says it is listening or what the last try came to, and until the
-/// microphone is allowed, one more says the voice goes to Google.
+/// into the microphone. The line under the button says it is listening or what the last try came to, with what was
+/// heard after a miss, and until the microphone is allowed, one more says the voice goes to Google.
 class SayPhraseView extends StatelessWidget {
   const SayPhraseView({super.key, required this.question, required this.state});
 
@@ -67,6 +67,14 @@ class SayPhraseView extends StatelessWidget {
               style: text.titleMedium!.copyWith(color: state.hint == null ? c.inkSoft : c.coral.ink),
             ),
           ),
+          if (state.heard case final heard? when !state.listening && state.hint == SayHint.again) ...[
+            const SizedBox(height: 6),
+            WholeWordText(
+              l.practiceSayHeard(heard),
+              key: const ValueKey('say-heard'),
+              style: text.bodyLarge!.copyWith(color: c.muted),
+            ),
+          ],
           if (!state.micAllowed) ...[
             const SizedBox(height: 10),
             WholeWordText(l.practiceSayGoogle, style: text.bodyMedium!.copyWith(color: c.muted)),

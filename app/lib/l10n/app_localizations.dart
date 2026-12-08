@@ -626,6 +626,18 @@ abstract class AppLocalizations {
   /// **'Speaking practice is off. Settings can turn it back on.'**
   String get practiceSayOff;
 
+  /// No description provided for @practiceSayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t check your speaking now, so no speaking this time'**
+  String get practiceSayUnavailable;
+
+  /// No description provided for @practiceSayHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard: {words}'**
+  String practiceSayHeard(String words);
+
   /// No description provided for @settingsSpeaking.
   ///
   /// In en, this message translates to:

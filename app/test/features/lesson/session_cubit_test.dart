@@ -787,6 +787,7 @@ void main() {
       for (var tries = 1; tries < SessionCubit.sayTries; tries++) {
         await cubit.speak();
         expect(cubit.state.hint, SayHint.again);
+        expect(cubit.state.heard, 'x');
         expect(cubit.state.tries, tries);
         expect(cubit.state.right, isNull);
       }
@@ -799,6 +800,7 @@ void main() {
       expect(plays(Cue.wrong), wrongs + 1);
       await cubit.next();
       expect(cubit.state.tries, 0);
+      expect(cubit.state.heard, isNull);
       await cubit.close();
     });
 
@@ -861,15 +863,18 @@ void main() {
       await cubit.close();
     });
 
-    test('a refused microphone, or no recognizer for Sinhala, turns speaking off', () async {
-      for (final refusal in [const SpeechDenied(), const SpeechUnavailable()]) {
+    test('only a refused microphone turns speaking off; a failing recognizer passes this session only', () async {
+      for (final (refusal, end, off) in [
+        (const SpeechDenied(), SpeakEnd.off, true),
+        (const SpeechUnavailable(), SpeakEnd.unavailable, false),
+      ]) {
         final speech = FakeSpeechCheck(allow: false, hearings: [refusal]);
         final cubit = spoken(speech);
         await cubit.start();
         await reachSay(cubit);
         await cubit.speak();
-        expect(speech.turnedOff, isTrue);
-        expect(cubit.state.speakEnd, SpeakEnd.off);
+        expect(speech.turnedOff, off, reason: '$refusal');
+        expect(cubit.state.speakEnd, end);
         expect(cubit.state.stage == SessionStage.done || cubit.state.current is! SayPhrase, isTrue);
         await cubit.close();
       }

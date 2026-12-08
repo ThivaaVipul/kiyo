@@ -33,7 +33,7 @@ final class SpeechDenied extends Hearing {
   const SpeechDenied();
 }
 
-/// The phone has no speech recognizer, or none for Sinhala.
+/// The recognizer can't check Sinhala now: the phone has none, none for Sinhala, or it failed.
 final class SpeechUnavailable extends Hearing {
   const SpeechUnavailable();
 }

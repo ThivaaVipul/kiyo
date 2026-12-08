@@ -32,7 +32,10 @@ enum SpeakEnd {
   /// The recognizer couldn't be reached.
   offline,
 
-  /// Speaking practice was turned off: the microphone was refused, or the phone can't recognize Sinhala.
+  /// The recognizer couldn't check Sinhala this time; speaking stays on for later sessions.
+  unavailable,
+
+  /// Speaking practice was turned off: the microphone was refused.
   off,
 }
 
@@ -88,6 +91,7 @@ class SessionState extends Equatable {
     this.listening = false,
     this.tries = 0,
     this.hint,
+    this.heard,
     this.speakEnd,
     this.micAllowed = true,
   });
@@ -141,6 +145,9 @@ class SessionState extends Equatable {
   /// Tries at the current Say question that were heard but not right.
   final int tries;
   final SayHint? hint;
+
+  /// The recognizer's best guess at a try that missed, shown so the learner hears what went wrong.
+  final String? heard;
 
   /// Set once the session stops asking Say questions; those left are passed over.
   final SpeakEnd? speakEnd;
@@ -213,6 +220,7 @@ class SessionState extends Equatable {
     bool? listening,
     int? tries,
     Object? hint = _keep,
+    Object? heard = _keep,
     SpeakEnd? speakEnd,
     bool? micAllowed,
   }) => SessionState(
@@ -238,6 +246,7 @@ class SessionState extends Equatable {
     listening: listening ?? this.listening,
     tries: tries ?? this.tries,
     hint: identical(hint, _keep) ? this.hint : hint as SayHint?,
+    heard: identical(heard, _keep) ? this.heard : heard as String?,
     speakEnd: speakEnd ?? this.speakEnd,
     micAllowed: micAllowed ?? this.micAllowed,
   );
@@ -266,6 +275,7 @@ class SessionState extends Equatable {
     listening,
     tries,
     hint,
+    heard,
     speakEnd,
     micAllowed,
   ];
@@ -623,7 +633,8 @@ class SessionCubit extends Cubit<SessionState> {
 
   /// Speak and check: listens for a try at the current Say question, or, while listening, stops and judges what
   /// was heard so far. A right try rates the phrase good; misses don't rate it, and the third ends the question.
-  /// A lost connection passes the session's Say questions; a refused microphone also turns speaking off.
+  /// A lost connection or a failing recognizer passes the session's Say questions; only a refused microphone turns
+  /// speaking off, as the others are often gone by the next lesson.
   Future<void> speak() async {
     final s = state;
     final speech = _speech;
@@ -633,7 +644,7 @@ class SessionCubit extends Cubit<SessionState> {
     if (s.listening) return speech.stop();
     _sayBack?.cancel();
     unawaited(_player.stop().onError<Object>((_, _) {}));
-    emit(s.copyWith(listening: true, hint: null, talk: null));
+    emit(s.copyWith(listening: true, hint: null, heard: null, talk: null));
     final hearing = await speech.listen(
       onLevel: (value) {
         if (!isClosed) _level.value = value;
@@ -646,12 +657,14 @@ class SessionCubit extends Cubit<SessionState> {
     if (now.stage != SessionStage.practice || now.exercise != s.exercise || !now.listening) return;
     switch (hearing) {
       case Heard(:final guesses):
-        await _said(now, right: saidRight(question.phrase.si, guesses));
+        await _said(now, right: saidRight(question.phrase.si, guesses), heard: guesses.first);
       case HeardNothing():
         emit(now.copyWith(listening: false, hint: SayHint.nothing, micAllowed: true));
       case SpeechOffline():
         await _stopSpeaking(now, SpeakEnd.offline);
-      case SpeechDenied() || SpeechUnavailable():
+      case SpeechUnavailable():
+        await _stopSpeaking(now, SpeakEnd.unavailable);
+      case SpeechDenied():
         await speech.turnOff();
         await _stopSpeaking(now, SpeakEnd.off);
     }
@@ -665,11 +678,11 @@ class SessionCubit extends Cubit<SessionState> {
     await _stopSpeaking(s, SpeakEnd.skipped);
   }
 
-  /// A try was heard: a right one, or the last miss, ends the question; a miss before that asks again.
-  Future<void> _said(SessionState s, {required bool right}) async {
+  /// A try was heard as [heard]: a right one, or the last miss, ends the question; a miss before that asks again.
+  Future<void> _said(SessionState s, {required bool right, required String heard}) async {
     final tries = right ? s.tries : s.tries + 1;
     if (!right && tries < sayTries) {
-      return emit(s.copyWith(listening: false, tries: tries, hint: SayHint.again, micAllowed: true));
+      return emit(s.copyWith(listening: false, tries: tries, hint: SayHint.again, heard: heard, micAllowed: true));
     }
     emit(
       s.copyWith(
@@ -702,7 +715,7 @@ class SessionCubit extends Cubit<SessionState> {
 
   /// [s] moved on to question [next], unanswered.
   SessionState _asking(SessionState s, int next) =>
-      s.copyWith(exercise: next, choice: null, placed: const [], right: null, tries: 0, hint: null);
+      s.copyWith(exercise: next, choice: null, placed: const [], right: null, tries: 0, hint: null, heard: null);
 
   /// The rating each [taught] phrase's first card gets: the worst final answer among its questions, so a
   /// phrase still missed at the end comes back soonest, one right only after a miss sooner than the rest.

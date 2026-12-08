@@ -16,12 +16,16 @@ class DeviceSpeechCheck implements SpeechCheck {
   /// Sinhala as spoken in Sri Lanka.
   static const locale = 'si-LK';
 
-  /// The longest a try listens, and the pause that ends it.
-  static const listenFor = Duration(seconds: 8);
-  static const pauseFor = Duration(seconds: 3);
+  /// The longest a try listens; Google ends it sooner, once the learner stops speaking. No pause is set: the
+  /// plugin's pause counts from the last recognized words, and Sinhala often has none until the end, so it cut
+  /// learners off three seconds after the tap.
+  static const listenFor = Duration(seconds: 10);
 
   /// A try that the plugin never ends (no result, error or status) gives up after this.
-  static const giveUp = Duration(seconds: 14);
+  static const giveUp = Duration(seconds: 16);
+
+  /// How long a cancelled try takes to let go of the recognizer: Android 10 drops it 50 ms after a cancel.
+  static const settle = Duration(milliseconds: 150);
 
   final SettingsStore _settings;
   final SpeechToText _engine;
@@ -43,6 +47,16 @@ class DeviceSpeechCheck implements SpeechCheck {
   @override
   Future<Hearing> listen({void Function(double level)? onLevel}) async {
     if (await _ready() case final refused?) return refused;
+    // After its answer the plugin counts the last try as listening for a while more, and won't start another
+    // until then: a quick second tap heard nothing.
+    if (_engine.isListening) {
+      try {
+        await _engine.cancel();
+      } on Exception {
+        // It stopped meanwhile.
+      }
+      await Future<void>.delayed(settle);
+    }
     final attempt = SpeechTry(onLevel: onLevel);
     _try = attempt;
     // The plugin keeps one pair of listeners; each try takes them over.
@@ -56,7 +70,6 @@ class DeviceSpeechCheck implements SpeechCheck {
         listenOptions: SpeechListenOptions(
           localeId: locale,
           listenFor: listenFor,
-          pauseFor: pauseFor,
           cancelOnError: true,
           listenMode: ListenMode.confirmation,
         ),
@@ -68,7 +81,7 @@ class DeviceSpeechCheck implements SpeechCheck {
       giveUp,
       onTimeout: () {
         unawaited(_engine.cancel().onError<Object>((_, _) {}));
-        return const HeardNothing();
+        return attempt.heardSoFar;
       },
     );
     if (identical(_try, attempt)) _try = null;
@@ -104,50 +117,67 @@ class DeviceSpeechCheck implements SpeechCheck {
 }
 
 /// One try's events from the plugin, turned into one [Hearing]: the final result, an error, or done without either.
+/// Words recognized on the way count too, so a try that ends without its final result still judges them.
 class SpeechTry {
   SpeechTry({this.onLevel});
 
-  /// How long after done a result or error may still arrive.
-  static const grace = Duration(milliseconds: 400);
+  /// How long after listening is done the final result may still arrive: Google sends it over the network.
+  static const answerWait = Duration(seconds: 3);
 
   final void Function(double level)? onLevel;
   final _done = Completer<Hearing>();
-  Timer? _quiet;
+  Timer? _waiting;
+  var _listening = false;
+  var _partial = const <String>[];
 
   Future<Hearing> get hearing => _done.future;
 
+  /// What was heard before the final result: the last words recognized on the way, or nothing.
+  Hearing get heardSoFar => _partial.isEmpty ? const HeardNothing() : Heard(_partial);
+
   void result(SpeechRecognitionResult result) {
-    if (!result.finalResult) return;
     final guesses = [
       for (final words in result.alternates)
         if (words.recognizedWords.trim().isNotEmpty) words.recognizedWords,
     ];
-    end(guesses.isEmpty ? const HeardNothing() : Heard(guesses));
+    if (!result.finalResult) {
+      if (guesses.isNotEmpty) _partial = guesses;
+      return;
+    }
+    // The words on the way stay as guesses: a final result can drop some of them.
+    final all = {...guesses, ..._partial}.toList();
+    end(all.isEmpty ? const HeardNothing() : Heard(all));
   }
 
-  void error(SpeechRecognitionError error) => end(hearingOf(error.errorMsg));
+  /// An error ends the try, but words already recognized are still judged.
+  void error(SpeechRecognitionError error) {
+    final hearing = hearingOf(error.errorMsg);
+    end(_partial.isEmpty ? hearing : heardSoFar);
+  }
 
   void status(String status) {
-    if (status == SpeechToText.doneStatus) _quiet ??= Timer(grace, () => end(const HeardNothing()));
+    // A done before this try's own listening belongs to the last try.
+    if (status == SpeechToText.listeningStatus) _listening = true;
+    if (status == SpeechToText.doneStatus && _listening) _waiting ??= Timer(answerWait, () => end(heardSoFar));
   }
 
   void level(double rmsDb) => onLevel?.call(loudness(rmsDb));
 
   void end(Hearing hearing) {
-    _quiet?.cancel();
+    _waiting?.cancel();
     if (!_done.isCompleted) _done.complete(hearing);
   }
 }
 
 /// What an error from the plugin means for the try: the names are the plugin's for Android's SpeechRecognizer codes.
+/// The recognizer's own permission error is its app's microphone, not Kiyo's, so it reads as unavailable.
 Hearing hearingOf(String error) => switch (error) {
   'error_network' ||
   'error_network_timeout' ||
   'error_server' ||
   'error_server_disconnected' ||
   'error_too_many_requests' => const SpeechOffline(),
-  'error_permission' => const SpeechDenied(),
-  'error_language_not_supported' || 'error_language_unavailable' => const SpeechUnavailable(),
+  'error_permission' || 'error_language_not_supported' || 'error_language_unavailable' => const SpeechUnavailable(),
   // No speech, no match, a busy or confused recognizer, a microphone hiccup: worth another try.
   _ => const HeardNothing(),
 };
@@ -155,14 +185,18 @@ Hearing hearingOf(String error) => switch (error) {
 /// Android's loudness in dB (about -2 in silence to 10 when speaking up) as 0 to 1.
 double loudness(double rmsDb) => ((rmsDb + 2) / 12).clamp(0.0, 1.0);
 
-/// Whether the phone can reach the internet now: a DNS lookup of Google's host, given two seconds.
-Future<bool> lookupOnline() async {
+/// Whether the phone seems online: a DNS lookup of Google's host that fails says no. One slower than [wait] counts
+/// as online, since mobile data often answers late and a try reports a lost connection itself.
+Future<bool> lookupOnline({
+  Future<List<InternetAddress>> Function(String host) lookup = InternetAddress.lookup,
+  Duration wait = const Duration(seconds: 2),
+}) async {
   try {
-    final found = await InternetAddress.lookup('www.google.com').timeout(const Duration(seconds: 2));
+    final found = await lookup('www.google.com').timeout(wait);
     return found.isNotEmpty;
   } on SocketException {
     return false;
   } on TimeoutException {
-    return false;
+    return true;
   }
 }
