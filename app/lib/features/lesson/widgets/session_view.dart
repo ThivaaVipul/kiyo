@@ -65,6 +65,7 @@ class _SessionViewState extends State<SessionView> {
     final l = AppLocalizations.of(context);
     final note = switch (end) {
       SpeakEnd.offline => l.practiceSayOffline,
+      SpeakEnd.unavailable => l.practiceSayUnavailable,
       SpeakEnd.off => l.practiceSayOff,
       SpeakEnd.skipped || null => null,
     };

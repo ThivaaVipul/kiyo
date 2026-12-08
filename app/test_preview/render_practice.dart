@@ -178,7 +178,7 @@ void main() {
       final practice = await _open(tester, speech: speech);
       final say = await practice.reach<SayPhrase>();
       speech.hearings.addAll([
-        const Heard(['x']),
+        const Heard(['\u0d86\u0dba\u0dd4\u0db6\u0ddd\u0dc0\u0db1\u0dca \u0d9a\u0ddc\u0dc4\u0ddc\u0db8\u0daf']),
         Heard([say.phrase.si]),
       ]);
       await tester.pumpWidget(practiceScreen(practice.cubit, language: language, motion: true));

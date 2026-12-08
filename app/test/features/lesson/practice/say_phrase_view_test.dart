@@ -85,6 +85,7 @@ void main() {
     await openSay(tester, speech);
     await tapMic(tester);
     expect(find.text(l.practiceSayAgain, findRichText: true), findsOneWidget);
+    expect(find.text(l.practiceSayHeard('x'), findRichText: true), findsOneWidget);
     expect(verdict(tester), isNull);
     for (var i = 1; i < SessionCubit.sayTries; i++) {
       await tapMic(tester);
@@ -98,6 +99,7 @@ void main() {
     await openSay(tester, FakeSpeechCheck(hearings: [const HeardNothing()]));
     await tapMic(tester);
     expect(find.text(l.practiceSayNothing, findRichText: true), findsOneWidget);
+    expect(find.byKey(const ValueKey('say-heard')), findsNothing);
   });
 
   testWidgets("can't speak now moves on to a question that isn't said", (tester) async {
@@ -118,7 +120,10 @@ void main() {
       final speech = FakeSpeechCheck(
         allow: false,
         hearings: [
-          const Heard(['x']),
+          // What a learner's miss may come back as: Sinhala, and longer than the phrase.
+          const Heard([
+            '\u0db8\u0da7 \u0dad\u0dda \u0d91\u0d9a\u0d9a\u0dca \u0daf\u0dd9\u0db1\u0dca\u0db1 \u0d9a\u0ddc\u0dc4\u0dd9\u0daf',
+          ]),
         ],
         hold: true,
       );
@@ -132,6 +137,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text(wordsIn(language).practiceSayAgain, findRichText: true), findsOneWidget);
+      expect(find.byKey(const ValueKey('say-heard')), findsOneWidget);
     });
   }
 }

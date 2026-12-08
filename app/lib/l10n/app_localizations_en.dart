@@ -337,5 +337,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceSayOff => 'Speaking practice is off. Settings can turn it back on.';
 
   @override
+  String get practiceSayUnavailable => 'Can\'t check your speaking now, so no speaking this time';
+
+  @override
+  String practiceSayHeard(String words) {
+    return 'Heard: $words';
+  }
+
+  @override
   String get settingsSpeaking => 'Speaking practice';
 }

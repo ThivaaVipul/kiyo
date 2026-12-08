@@ -337,5 +337,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get practiceSayOff => 'பேசும் பயிற்சி அணைக்கப்பட்டது. அமைப்புகளில் மீண்டும் இயக்கலாம்.';
 
   @override
+  String get practiceSayUnavailable => 'இப்போது உங்கள் பேச்சைச் சரிபார்க்க முடியவில்லை, இம்முறை பேசும் பயிற்சி இல்லை';
+
+  @override
+  String practiceSayHeard(String words) {
+    return 'கேட்டது: $words';
+  }
+
+  @override
   String get settingsSpeaking => 'பேசும் பயிற்சி';
 }

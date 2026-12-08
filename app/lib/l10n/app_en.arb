@@ -175,5 +175,12 @@
   "practiceSayMissed": "Keep practising",
   "practiceSayOffline": "No connection, so no speaking this time",
   "practiceSayOff": "Speaking practice is off. Settings can turn it back on.",
+  "practiceSayUnavailable": "Can't check your speaking now, so no speaking this time",
+  "practiceSayHeard": "Heard: {words}",
+  "@practiceSayHeard": {
+    "placeholders": {
+      "words": {"type": "String"}
+    }
+  },
   "settingsSpeaking": "Speaking practice"
 }
