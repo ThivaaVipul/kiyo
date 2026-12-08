@@ -178,6 +178,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get unitGettingAround => 'பயணம்';
 
   @override
+  String get unitShopsAndFood => 'கடைகளும் உணவும்';
+
+  @override
   String homeLesson(int number) {
     return 'பாடம் $number';
   }

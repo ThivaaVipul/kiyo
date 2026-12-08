@@ -91,6 +91,7 @@
   },
   "unitFirstWords": "First words",
   "unitGettingAround": "Getting around",
+  "unitShopsAndFood": "Shops and food",
   "homeLesson": "Lesson {number}",
   "@homeLesson": {
     "placeholders": {
