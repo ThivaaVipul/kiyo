@@ -1,0 +1,61 @@
+# Lesson 15: on the phone: who's speaking, where are you, on my way, can't hear, call later, ending the call. Nuwan calls.
+id: phone
+unit: study-and-work
+title: {ta: "தொலைபேசியில்", en: "On the phone"}
+scene: street
+dialogue:
+  - {speaker: nuwan, phrase: phone.kauda-katha}
+  - {speaker: kavya, phrase: phone.mama-kavya}
+  - {speaker: nuwan, phrase: phone.koheda-inne}
+  - {speaker: kavya, phrase: phone.ena-gaman}
+  - {speaker: kavya, phrase: phone.winadi-pahakin}
+  - {speaker: nuwan, phrase: phone.hari-thiyannam}
+phrases:
+  - id: phone.kauda-katha
+    si: හලෝ, කවුද කතා කරන්නේ?
+    ta: ஹலோ, யார் பேசுவது?
+    en: "Hello, who's speaking?"
+    checked: [opensubtitles, google-translate]
+  - id: phone.mama-kavya
+    si: මම කාව්‍යා කතා කරන්නේ
+    ta: நான் காவ்யா பேசுகிறேன்
+    en: "It's Kavya speaking"
+    checked: [opensubtitles, google-translate]
+  - id: phone.koheda-inne
+    si: ඔයා දැන් කොහෙද ඉන්නේ?
+    ta: நீங்கள் இப்போது எங்கே இருக்கிறீர்கள்?
+    en: "Where are you now?"
+    checked: [opensubtitles, google-translate]
+  - id: phone.ena-gaman
+    si: මම එන ගමන්
+    ta: நான் வந்துகொண்டிருக்கிறேன்
+    en: "I'm on my way"
+    checked: [opensubtitles, google-translate]
+  - id: phone.winadi-pahakin
+    si: විනාඩි පහකින් එන්නම්
+    ta: ஐந்து நிமிடத்தில் வருகிறேன்
+    en: "I'll be there in five minutes"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: phone.ahenne-naha
+    si: මට ඇහෙන්නේ නැහැ
+    ta: எனக்குக் கேட்கவில்லை
+    en: "I can't hear you"
+    checked: [opensubtitles, google-translate]
+  - id: phone.lokuwata
+    si: ටිකක් ලොකුවට කතා කරන්න
+    ta: கொஞ்சம் சத்தமாகப் பேசுங்கள்
+    en: "Speak a bit louder"
+    checked: [opensubtitles, google-translate]
+  - id: phone.passe-call
+    si: පස්සේ කෝල් කරන්න
+    ta: பிறகு அழையுங்கள்
+    en: "Call me later"
+    checked: [opensubtitles, google-translate]
+  - id: phone.hari-thiyannam
+    si: හරි, එහෙනම් තියන්නම්
+    ta: சரி, அப்படியானால் வைக்கிறேன்
+    en: "Okay, bye then"
+    tip:
+      ta: "நேரடியாக வைக்கிறேன் என்று பொருள். அழைப்பை இப்படித்தான் முடிப்பார்கள்."
+      en: "Literally I'll put it down: how a call ends."
+    checked: [opensubtitles, google-translate]
