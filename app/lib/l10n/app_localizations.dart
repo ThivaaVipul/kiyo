@@ -380,6 +380,12 @@ abstract class AppLocalizations {
   /// **'Study and work'**
   String get unitStudyAndWork;
 
+  /// No description provided for @unitLivingThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Living there'**
+  String get unitLivingThere;
+
   /// No description provided for @homeLesson.
   ///
   /// In en, this message translates to:

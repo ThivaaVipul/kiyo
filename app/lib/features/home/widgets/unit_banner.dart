@@ -13,6 +13,7 @@ String? unitTitle(AppLocalizations l10n, String unit) => switch (unit) {
   'getting-around' => l10n.unitGettingAround,
   'shops-and-food' => l10n.unitShopsAndFood,
   'study-and-work' => l10n.unitStudyAndWork,
+  'living-there' => l10n.unitLivingThere,
   _ => null,
 };
 
