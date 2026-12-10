@@ -374,6 +374,12 @@ abstract class AppLocalizations {
   /// **'Shops and food'**
   String get unitShopsAndFood;
 
+  /// No description provided for @unitStudyAndWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Study and work'**
+  String get unitStudyAndWork;
+
   /// No description provided for @homeLesson.
   ///
   /// In en, this message translates to:
