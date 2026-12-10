@@ -1,0 +1,51 @@
+# Lesson 13: small talk with a classmate or colleague: have you eaten, studies and work, swapping numbers. Nuwan chats.
+id: small-talk
+unit: study-and-work
+title: {ta: "சிறு உரையாடல்", en: "Small talk"}
+scene: classroom
+dialogue:
+  - {speaker: nuwan, phrase: small-talk.kaawada}
+  - {speaker: kavya, phrase: small-talk.thaama-naha}
+  - {speaker: nuwan, phrase: small-talk.kanna-yamu}
+  - {speaker: kavya, phrase: three-wheeler.hari-yamu}
+  - {speaker: kavya, phrase: small-talk.number-eka}
+  - {speaker: nuwan, phrase: small-talk.hari-liyaganna}
+phrases:
+  - id: small-talk.kaawada
+    si: ඔයා කෑවද?
+    ta: நீங்கள் சாப்பிட்டீர்களா?
+    en: "Have you eaten?"
+    tip:
+      ta: "இலங்கையில் இது ஒருவரின் நலம் கேட்கும் அன்றாட வழி."
+      en: "In Sri Lanka this is an everyday way to ask how someone is."
+    checked: [opensubtitles, google-translate]
+  - id: small-talk.thaama-naha
+    si: තාම නැහැ
+    ta: இன்னும் இல்லை
+    en: "Not yet"
+    checked: [opensubtitles, google-translate]
+  - id: small-talk.kanna-yamu
+    si: එහෙනම් කන්න යමු
+    ta: அப்படியானால் சாப்பிடப் போவோம்
+    en: "Then let's go and eat"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: small-talk.monawada-igena
+    si: ඔයා මොනවද ඉගෙන ගන්නේ?
+    ta: நீங்கள் என்ன படிக்கிறீர்கள்?
+    en: "What are you studying?"
+    checked: [opensubtitles, google-translate]
+  - id: small-talk.koheda-wada
+    si: ඔයා කොහෙද වැඩ කරන්නේ?
+    ta: நீங்கள் எங்கே வேலை செய்கிறீர்கள்?
+    en: "Where do you work?"
+    checked: [opensubtitles, google-translate]
+  - id: small-talk.number-eka
+    si: ඔයාගේ ෆෝන් නම්බර් එක දෙන්න පුළුවන්ද?
+    ta: உங்கள் தொலைபேசி இலக்கத்தைத் தர முடியுமா?
+    en: "Can I have your phone number?"
+    checked: [opensubtitles, google-translate]
+  - id: small-talk.hari-liyaganna
+    si: හරි, ලියාගන්න
+    ta: சரி, எழுதிக்கொள்ளுங்கள்
+    en: "Okay, write it down"
+    checked: [opensubtitles, google-translate]

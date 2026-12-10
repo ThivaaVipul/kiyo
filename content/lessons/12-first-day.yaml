@@ -1,0 +1,50 @@
+# Lesson 12: the first day at campus or work: saying you're new, asking for help, the office and the toilet. Nuwan shows the way.
+id: first-day
+unit: study-and-work
+title: {ta: "முதல் நாள்", en: "First day"}
+scene: campus-gate
+dialogue:
+  - {speaker: kavya, phrase: first-day.palaweni-dawasa}
+  - {speaker: kavya, phrase: first-day.udaw-karanna}
+  - {speaker: nuwan, phrase: hello.ow}
+  - {speaker: kavya, phrase: first-day.office-koheda}
+  - {speaker: nuwan, phrase: first-day.uda-thattuwe}
+  - {speaker: kavya, phrase: first-day.toilet-koheda}
+  - {speaker: nuwan, phrase: first-day.pennannam}
+  - {speaker: kavya, phrase: hello.sthuthiyi}
+phrases:
+  - id: first-day.palaweni-dawasa
+    si: අද මගේ පළවෙනි දවස
+    ta: இன்று எனது முதல் நாள்
+    en: "Today is my first day"
+    checked: [opensubtitles, google-translate]
+  - id: first-day.mama-aluth
+    si: මම මෙතනට අලුත්
+    ta: நான் இங்கே புதிதாக வந்திருக்கிறேன்
+    en: "I'm new here"
+    checked: [opensubtitles, google-translate]
+  - id: first-day.udaw-karanna
+    si: ඔයාට මට උදව් කරන්න පුළුවන්ද?
+    ta: எனக்கு உதவ முடியுமா?
+    en: "Can you help me?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: first-day.office-koheda
+    si: ඔෆිස් එක කොහෙද?
+    ta: அலுவலகம் எங்கே?
+    en: "Where's the office?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: first-day.uda-thattuwe
+    si: උඩ තට්ටුවේ
+    ta: மேல் மாடியில்
+    en: "Upstairs"
+    checked: [opensubtitles, google-translate]
+  - id: first-day.toilet-koheda
+    si: ටොයිලට් එක කොහෙද තියෙන්නේ?
+    ta: கழிவறை எங்கே இருக்கிறது?
+    en: "Where's the toilet?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: first-day.pennannam
+    si: එන්න, මම පෙන්නන්නම්
+    ta: வாருங்கள், நான் காட்டுகிறேன்
+    en: "Come, I'll show you"
+    checked: [opensubtitles, google-translate]

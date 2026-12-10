@@ -1,0 +1,65 @@
+# Lesson 14: time and days: the time now, when the class is, tomorrow, the exam, being late. Nuwan knows the timetable.
+id: time
+unit: study-and-work
+title: {ta: "நேரமும் நாட்களும்", en: "Time and days"}
+scene: classroom
+dialogue:
+  - {speaker: kavya, phrase: time.parakku-wuna}
+  - {speaker: nuwan, phrase: hello.kamak-naha}
+  - {speaker: kavya, phrase: time.panthiya-kiyatada}
+  - {speaker: nuwan, phrase: time.hawasa-thunata}
+  - {speaker: kavya, phrase: time.heta-thiyenawada}
+  - {speaker: nuwan, phrase: time.heta-niwadu}
+  - {speaker: kavya, phrase: time.vibhagaya-kawadada}
+  - {speaker: nuwan, phrase: time.labana-sathiye}
+phrases:
+  - id: time.parakku-wuna
+    si: සමාවෙන්න, මට පරක්කු වුණා
+    ta: மன்னிக்கவும், எனக்குத் தாமதமாகிவிட்டது
+    en: "Sorry, I'm late"
+    checked: [opensubtitles, google-translate]
+  - id: time.welawa-kiyada
+    si: දැන් වෙලාව කීයද?
+    ta: இப்போது நேரம் என்ன?
+    en: "What time is it now?"
+    checked: [opensubtitles, google-translate]
+  - id: time.dahayi
+    si: දැන් දහයයි
+    ta: இப்போது பத்து மணி
+    en: "It's ten o'clock"
+    checked: [opensubtitles, google-translate]
+  - id: time.panthiya-kiyatada
+    si: පන්තිය පටන් ගන්නේ කීයටද?
+    ta: வகுப்பு எத்தனை மணிக்குத் தொடங்கும்?
+    en: "What time does the class start?"
+    checked: [opensubtitles, google-translate]
+  - id: time.hawasa-thunata
+    si: හවස තුනට
+    ta: பிற்பகல் மூன்று மணிக்கு
+    en: "At three in the afternoon"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: time.heta-thiyenawada
+    si: හෙට පන්ති තියෙනවද?
+    ta: நாளை வகுப்புகள் இருக்கிறதா?
+    en: "Are there classes tomorrow?"
+    checked: [opensubtitles, google-translate]
+  - id: time.heta-niwadu
+    si: නැහැ, හෙට නිවාඩු
+    ta: இல்லை, நாளை விடுமுறை
+    en: "No, tomorrow's a holiday"
+    checked: [opensubtitles, google-translate]
+  - id: time.ada-sikurada
+    si: අද සිකුරාදා
+    ta: இன்று வெள்ளிக்கிழமை
+    en: "Today is Friday"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: time.vibhagaya-kawadada
+    si: විභාගය කවදද?
+    ta: பரீட்சை எப்போது?
+    en: "When is the exam?"
+    checked: [opensubtitles, google-translate]
+  - id: time.labana-sathiye
+    si: ලබන සතියේ
+    ta: அடுத்த வாரம்
+    en: "Next week"
+    checked: [wikivoyage, opensubtitles, google-translate]
