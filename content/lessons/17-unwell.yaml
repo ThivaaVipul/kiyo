@@ -1,0 +1,63 @@
+# Lesson 17: feeling ill at the pharmacy: not well, fever, headache, medicine, how to take it, see a doctor. Sunil is the pharmacist.
+id: unwell
+unit: living-there
+title: {ta: "உடல்நலம் சரியில்லை", en: "Feeling ill"}
+scene: shop
+dialogue:
+  - {speaker: kavya, phrase: unwell.saneepa-naha}
+  - {speaker: sunil, phrase: unwell.mokada-une}
+  - {speaker: kavya, phrase: unwell.una}
+  - {speaker: kavya, phrase: unwell.behethak}
+  - {speaker: sunil, phrase: unwell.thun-parak}
+  - {speaker: sunil, phrase: unwell.kamen-passe}
+  - {speaker: sunil, phrase: unwell.dosthara}
+  - {speaker: kavya, phrase: hello.sthuthiyi}
+phrases:
+  - id: unwell.saneepa-naha
+    si: මට සනීප නැහැ
+    ta: எனக்கு உடம்பு சரியில்லை
+    en: "I'm not well"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: unwell.mokada-une
+    si: මොකද වුණේ?
+    ta: என்ன ஆனது?
+    en: "What happened?"
+    checked: [opensubtitles, google-translate]
+  - id: unwell.una
+    si: මට උණ තියෙනවා
+    ta: எனக்குக் காய்ச்சல் இருக்கிறது
+    en: "I have a fever"
+    checked: [opensubtitles, google-translate]
+  - id: unwell.oluwa-ridenawa
+    si: මගේ ඔලුව රිදෙනවා
+    ta: எனக்குத் தலை வலிக்கிறது
+    en: "I have a headache"
+    checked: [opensubtitles, google-translate]
+  - id: unwell.bade-amaruwak
+    si: මට බඩේ අමාරුවක් තියෙනවා
+    ta: எனக்கு வயிற்றுக் கோளாறு இருக்கிறது
+    en: "I have a stomach upset"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: unwell.behethak
+    si: උණට බෙහෙතක් දෙන්න
+    ta: காய்ச்சலுக்கு ஒரு மருந்து தாருங்கள்
+    en: "Some medicine for fever, please"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: unwell.thun-parak
+    si: දවසට තුන් පාරක් බොන්න
+    ta: ஒரு நாளைக்கு மூன்று முறை எடுங்கள்
+    en: "Take it three times a day"
+    tip:
+      ta: "சிங்களத்தில் மாத்திரையையும் குடிப்பதாகவே சொல்வார்கள்."
+      en: "Sinhala says you drink medicine, tablets too."
+    checked: [opensubtitles, google-translate]
+  - id: unwell.kamen-passe
+    si: කෑමෙන් පස්සේ
+    ta: சாப்பாட்டுக்குப் பிறகு
+    en: "After meals"
+    checked: [opensubtitles, google-translate]
+  - id: unwell.dosthara
+    si: දොස්තර කෙනෙක් ළඟට යන්න
+    ta: ஒரு வைத்தியரிடம் போங்கள்
+    en: "Go and see a doctor"
+    checked: [wikivoyage, opensubtitles, google-translate]

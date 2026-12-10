@@ -1,0 +1,53 @@
+# Lesson 18: getting help: help, lost, a phone lost on the bus, the police station, an emergency. Sunil is a passer-by.
+id: help
+unit: living-there
+title: {ta: "உதவி தேவை", en: "Getting help"}
+scene: bus-stop
+dialogue:
+  - {speaker: kavya, phrase: help.phone-nathi}
+  - {speaker: sunil, phrase: help.koheda-nathi-une}
+  - {speaker: kavya, phrase: help.bus-eke}
+  - {speaker: kavya, phrase: help.police-station}
+  - {speaker: sunil, phrase: the-way.ara-paththe}
+  - {speaker: kavya, phrase: hello.sthuthiyi}
+phrases:
+  - id: help.udaw
+    si: උදව් කරන්න!
+    ta: உதவுங்கள்!
+    en: "Help!"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: help.atharaman
+    si: මම අතරමං වෙලා
+    ta: நான் வழி தவறிவிட்டேன்
+    en: "I'm lost"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: help.phone-nathi
+    si: මගේ ෆෝන් එක නැති වුණා
+    ta: என் தொலைபேசி தொலைந்துவிட்டது
+    en: "I've lost my phone"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: help.koheda-nathi-une
+    si: කොහෙද නැති වුණේ?
+    ta: எங்கே தொலைந்தது?
+    en: "Where did you lose it?"
+    checked: [opensubtitles, google-translate]
+  - id: help.bus-eke
+    si: බස් එකේ
+    ta: பஸ்ஸில்
+    en: "On the bus"
+    checked: [opensubtitles, google-translate]
+  - id: help.police-station
+    si: පොලිස් ස්ටේෂන් එක කොහෙද?
+    ta: பொலிஸ் நிலையம் எங்கே?
+    en: "Where's the police station?"
+    checked: [opensubtitles, google-translate]
+  - id: help.police-katha
+    si: පොලීසියට කතා කරන්න
+    ta: பொலிஸுக்கு அழையுங்கள்
+    en: "Call the police"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: help.hadissiyak
+    si: මේක හදිස්සියක්
+    ta: இது அவசரம்
+    en: "It's an emergency"
+    checked: [wikivoyage, opensubtitles, google-translate]

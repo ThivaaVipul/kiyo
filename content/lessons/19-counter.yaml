@@ -1,0 +1,53 @@
+# Lesson 19: at the bank and post office counters: an account, the form, the ID card, signing, letters and stamps. Sunil is the clerk.
+id: counter
+unit: living-there
+title: {ta: "கருமபீடத்தில்", en: "At the counter"}
+scene: shop
+dialogue:
+  - {speaker: kavya, phrase: counter.ginumak}
+  - {speaker: sunil, phrase: counter.form-purawanna}
+  - {speaker: sunil, phrase: counter.handunumpatha}
+  - {speaker: sunil, phrase: counter.athsan}
+  - {speaker: sunil, phrase: counter.tikak-inna}
+  - {speaker: kavya, phrase: hello.sthuthiyi}
+phrases:
+  - id: counter.ginumak
+    si: මට බැංකු ගිණුමක් අරින්න ඕනේ
+    ta: நான் ஒரு வங்கிக் கணக்குத் திறக்க வேண்டும்
+    en: "I want to open a bank account"
+    checked: [opensubtitles, google-translate]
+  - id: counter.form-purawanna
+    si: මේ ෆෝම් එක පුරවන්න
+    ta: இந்தப் படிவத்தை நிரப்புங்கள்
+    en: "Fill in this form"
+    checked: [opensubtitles, google-translate]
+  - id: counter.handunumpatha
+    si: ඔයාගේ හැඳුනුම්පත දෙන්න
+    ta: உங்கள் அடையாள அட்டையைத் தாருங்கள்
+    en: "Your ID card, please"
+    checked: [opensubtitles, google-translate]
+  - id: counter.athsan
+    si: මෙතන අත්සන් කරන්න
+    ta: இங்கே கையெழுத்திடுங்கள்
+    en: "Sign here"
+    checked: [opensubtitles, google-translate]
+  - id: counter.tikak-inna
+    si: ටිකක් ඉන්න
+    ta: கொஞ்சம் இருங்கள்
+    en: "Wait a moment"
+    checked: [opensubtitles, google-translate]
+  - id: counter.liyuma
+    si: මට මේ ලියුම යවන්න ඕනේ
+    ta: நான் இந்தக் கடிதத்தை அனுப்ப வேண்டும்
+    en: "I want to send this letter"
+    checked: [opensubtitles, google-translate]
+  - id: counter.yawanna-kiyak
+    si: මේක යවන්න කීයක් වෙනවද?
+    ta: இதை அனுப்ப எவ்வளவு ஆகும்?
+    en: "How much does it cost to send this?"
+    checked: [wikivoyage, google-translate]
+  - id: counter.muddara
+    si: මුද්දර දෙකක් දෙන්න
+    ta: இரண்டு முத்திரைகள் தாருங்கள்
+    en: "Two stamps, please"
+    checked: [wikivoyage, opensubtitles, google-translate]
