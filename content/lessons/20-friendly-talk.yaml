@@ -1,0 +1,66 @@
+# Lesson 20: friendly talk with Nuwan: the heat, the rain, favourite food, going home for the New Year, and goodbye.
+id: friendly-talk
+unit: living-there
+title: {ta: "நட்புப் பேச்சு", en: "Friendly talk"}
+scene: canteen
+dialogue:
+  - {speaker: nuwan, phrase: friendly-talk.rasneyi}
+  - {speaker: kavya, phrase: friendly-talk.wahinna-wage}
+  - {speaker: nuwan, phrase: friendly-talk.awuruddata}
+  - {speaker: kavya, phrase: hello.ow}
+  - {speaker: kavya, phrase: friendly-talk.subha-awuruddak}
+  - {speaker: nuwan, phrase: friendly-talk.oyatath}
+  - {speaker: kavya, phrase: friendly-talk.gihin-ennam}
+  - {speaker: nuwan, phrase: friendly-talk.gihin-enna}
+phrases:
+  - id: friendly-talk.rasneyi
+    si: අද ගොඩක් රස්නෙයි
+    ta: இன்று மிகவும் வெக்கையாக இருக்கிறது
+    en: "It's very hot today"
+    checked: [opensubtitles, google-translate]
+  - id: friendly-talk.wahinna-wage
+    si: වහින්න වගේ
+    ta: மழை வரும் போல இருக்கிறது
+    en: "Looks like rain"
+    checked: [opensubtitles, google-translate]
+  - id: friendly-talk.kamathima-kama
+    si: ඔයා කැමතිම කෑම මොකක්ද?
+    ta: உங்களுக்கு மிகவும் பிடித்த உணவு எது?
+    en: "What's your favourite food?"
+    checked: [opensubtitles, google-translate]
+  - id: friendly-talk.koththuwata
+    si: මම කොත්තුවට කැමතියි
+    ta: எனக்குக் கொத்து பிடிக்கும்
+    en: "I like kottu"
+    checked: [wikivoyage, opensubtitles]
+  - id: friendly-talk.awuruddata
+    si: අවුරුද්දට ගෙදර යනවද?
+    ta: புத்தாண்டுக்கு வீட்டுக்குப் போகிறீர்களா?
+    en: "Are you going home for the New Year?"
+    tip:
+      ta: "சிங்கள தமிழ்ப் புத்தாண்டு ஏப்ரல் மாதத்தில் வரும்."
+      en: "The Sinhala and Tamil New Year falls in April."
+    checked: [opensubtitles, google-translate]
+  - id: friendly-talk.subha-awuruddak
+    si: සුබ අලුත් අවුරුද්දක් වේවා!
+    ta: இனிய புத்தாண்டு வாழ்த்துகள்!
+    en: "Happy New Year!"
+    checked: [opensubtitles, google-translate]
+  - id: friendly-talk.oyatath
+    si: ඔයාටත් එහෙමයි
+    ta: உங்களுக்கும் அப்படியே
+    en: "Same to you"
+    checked: [opensubtitles, google-translate]
+  - id: friendly-talk.gihin-ennam
+    si: ගිහින් එන්නම්
+    ta: போய் வருகிறேன்
+    en: "Goodbye, I'm off"
+    tip:
+      ta: "நேரடிப் பொருள் போய் வருகிறேன். விடைபெறும்போது இப்படிச் சொல்வார்கள்."
+      en: "Literally I'll go and come back: said when you leave."
+    checked: [opensubtitles, google-translate]
+  - id: friendly-talk.gihin-enna
+    si: ගිහින් එන්න
+    ta: போய் வாருங்கள்
+    en: "Goodbye, take care"
+    checked: [opensubtitles, google-translate]

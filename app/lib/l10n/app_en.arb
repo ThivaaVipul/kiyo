@@ -93,6 +93,7 @@
   "unitGettingAround": "Getting around",
   "unitShopsAndFood": "Shops and food",
   "unitStudyAndWork": "Study and work",
+  "unitLivingThere": "Living there",
   "homeLesson": "Lesson {number}",
   "@homeLesson": {
     "placeholders": {

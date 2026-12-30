@@ -1,0 +1,55 @@
+# Lesson 16: renting a boarding room: is there a room, the rent, the power bill, the house rule, the key. Sunil owns the house.
+id: boarding
+unit: living-there
+title: {ta: "தங்குமிடம்", en: "Room and boarding"}
+scene: street
+dialogue:
+  - {speaker: kavya, phrase: boarding.kamarayak}
+  - {speaker: sunil, phrase: hello.ow}
+  - {speaker: kavya, phrase: boarding.kuliya}
+  - {speaker: sunil, phrase: boarding.dahadahayi}
+  - {speaker: kavya, phrase: boarding.current-bila}
+  - {speaker: sunil, phrase: boarding.athulath}
+  - {speaker: sunil, phrase: boarding.re-dahayata}
+  - {speaker: sunil, phrase: boarding.yathura}
+phrases:
+  - id: boarding.kamarayak
+    si: කාමරයක් තියෙනවද?
+    ta: அறை இருக்கிறதா?
+    en: "Do you have a room?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: boarding.balanna
+    si: මට කාමරය බලන්න පුළුවන්ද?
+    ta: அறையைப் பார்க்கலாமா?
+    en: "Can I see the room?"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: boarding.kuliya
+    si: මාසෙට කුලිය කීයද?
+    ta: மாத வாடகை எவ்வளவு?
+    en: "How much is the rent a month?"
+    checked: [opensubtitles, google-translate]
+  - id: boarding.dahadahayi
+    si: මාසෙට රුපියල් දහදාහයි
+    ta: மாதம் பத்தாயிரம் ரூபாய்
+    en: "Ten thousand rupees a month"
+    checked: [opensubtitles, google-translate]
+  - id: boarding.current-bila
+    si: කරන්ට් බිල වෙනමද?
+    ta: மின்சாரக் கட்டணம் தனியா?
+    en: "Is the electricity bill separate?"
+    checked: [opensubtitles, google-translate]
+  - id: boarding.athulath
+    si: නැහැ, ඒක කුලියට ඇතුළත්
+    ta: இல்லை, அது வாடகையில் அடங்கும்
+    en: "No, it's included in the rent"
+    checked: [wikivoyage, opensubtitles, google-translate]
+  - id: boarding.re-dahayata
+    si: රෑ දහයට කලින් එන්න ඕනේ
+    ta: இரவு பத்து மணிக்கு முன் வர வேண்டும்
+    en: "You must be back before ten at night"
+    checked: [opensubtitles, google-translate]
+  - id: boarding.yathura
+    si: මෙන්න යතුර
+    ta: இதோ சாவி
+    en: "Here's the key"
+    checked: [opensubtitles, google-translate]

@@ -72,7 +72,7 @@ Every phrase shows the Sinhala, the same words in Tamil letters and in English l
 
 ## What's inside
 
-- **15 lessons, 130 phrases** in four units: First words, Getting around, Shops and food, Study and work
+- **20 lessons, 172 phrases** in five units: First words, Getting around, Shops and food, Study and work, Living there
 - **Nine letter sets, 45 letters,** each ending with real words to read on boards and signs
 - **Practice** that mixes listening, building sentences, replying, and reading signs
 - **Speak and check:** say a phrase and the phone checks it
@@ -89,7 +89,7 @@ Lessons, voices and reviews work offline. Only two things use the internet: Spea
 
 Kiyo tells you when a newer version is out and can install it for you.
 
-**Status:** v0.9.0, in testing with a small group. More lessons are being written, 20 in all, and Google Play comes later. The plan is in [docs/PLAN.md](docs/PLAN.md).
+**Status:** v0.10.0, in testing with a small group. All 20 lessons are in, and Google Play comes later. The plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Build it yourself
 
